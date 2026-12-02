@@ -15,7 +15,7 @@
 </head>
 <body>
 
-<!-- ===== GOOGLE AUTH GATE (bao mat toan bo web - chi email trong BX_USERS) ===== -->
+<!-- ===== GOOGLE AUTH GATE (bao mat toan bo web - may chu Apps Script quyet dinh ai duoc vao) ===== -->
 <div id="google-gate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0E131D;font-family:'Be Vietnam Pro',sans-serif">
   <div style="background:#171E2E;border:1px solid #323D57;border-radius:16px;width:360px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.08)">
     <div style="background:#121825;padding:28px 24px;text-align:center">
@@ -75,7 +75,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
   <script>
-  // FIREBASE AUTH (bao mat toan bo web - chi brian.pham@bigx.vn)
+  // FIREBASE AUTH (bao mat toan bo web)
   const firebaseConfig = {
     apiKey: "AIzaSyBX9fCTBfE0Z7WWtJaZu_n8F4NySn1Dq1U",
     authDomain: "bigx-chamcong-hr.firebaseapp.com",
@@ -88,10 +88,13 @@
   };
   firebase.initializeApp(firebaseConfig);
   const bxAuth = firebase.auth();
-  const BX_ALLOWED_EMAIL = 'brian.pham@bigx.vn';
-  // Danh sách được vào web: admin = toàn quyền, viewer = chỉ xem (không nạp CV, không chấm AI, không sửa chấm công)
-  const BX_USERS = { 'brian.pham@bigx.vn':'admin', 'kim.nguyen@bigx.vn':'viewer', 'uyen.nguyen@bigx.vn':'viewer' };
-  function bxRoleOf(email){ return BX_USERS[String(email||'').trim().toLowerCase()] || null; }
+  // [02/12/2026] Danh sách ai được vào + quyền (admin / chỉ xem) chỉ nằm ở máy chủ Apps Script (action=whoami), không còn ghi trong code công khai.
+  // Trình duyệt nhớ kết quả lần trước (bx_who) để mở nhanh, rồi hỏi lại máy chủ mỗi lần tải trang; máy chủ từ chối → đăng xuất.
+  var BX_WHO_KEY = 'bx_who_v1';
+  function bxWhoCache(){ try{ return JSON.parse(localStorage.getItem(BX_WHO_KEY)||'null'); }catch(e){ return null; } }
+  function bxRoleOf(email){ email=String(email||'').trim().toLowerCase(); var c=bxWhoCache();
+    if(c && c.email===email) return c.role;
+    return /@bigx\.vn$/.test(email) ? 'pending' : null; } // 'pending' = cho qua bước Google, máy chủ quyết định quyền thật
   // Chế độ chỉ xem: chặn mọi lệnh ghi (POST/PUT/PATCH/DELETE) từ trình duyệt — máy chủ cũng chặn lần nữa
   (function(){ var _f=window.fetch;
     window.fetch=function(url,opts){ var m=String((opts&&opts.method)||'GET').toUpperCase();
@@ -116,36 +119,56 @@
     return fetch(finalUrl, opts);
   };
 
-  bxAuth.onAuthStateChanged(function(user){
-    var gate = document.getElementById('google-gate');
-    var errEl = document.getElementById('google-gate-error');
+  function bxShowApp(who){
+    var gate = document.getElementById('google-gate'), errEl = document.getElementById('google-gate-error');
     var sb = document.getElementById('sidebar'), mn = document.getElementById('main');
-    var role = user ? bxRoleOf(user.email) : null;
-    if (user && role) {
-      window.BX_ROLE = role; window.BX_USER = String(user.email).toLowerCase();
-      document.body.classList.toggle('bx-viewer', role==='viewer');
-      if (gate) gate.style.display = 'none';
-      if (errEl) errEl.style.display = 'none';
-      if (sb) sb.style.display = 'flex';
-      if (mn) mn.style.display = 'flex';
-      // [C] app.js có thể chưa tải xong (VD vừa đổi phiên bản) → đợi tới khi có bxMainBoot rồi mới khởi động, tránh kẹt "Đang tải…"
-      if (!window.__bxAppBooted && !window.__bxBootWait) {
-        window.__bxBootWait = true;
-        (function tryBoot(n){
-          if (typeof window.bxMainBoot === 'function') { window.__bxBootWait = false; window.__bxAppBooted = true; window.bxMainBoot(); }
-          else if (n < 600) setTimeout(function(){ tryBoot(n+1); }, 50);
-          else window.__bxBootWait = false;
-        })(0);
-      }
-    } else {
-      if (user) {
-        if (errEl) { errEl.textContent = 'Tài khoản ' + user.email + ' không có quyền truy cập trang này.'; errEl.style.display = 'block'; }
-        bxAuth.signOut();
-      }
-      if (sb) sb.style.display = 'none';
-      if (mn) mn.style.display = 'none';
-      if (gate) gate.style.display = 'flex';
+    window.BX_ROLE = who.role; window.BX_USER = who.email; window.BX_NAME = who.name || ''; window.BX_XUNG = who.xung || '';
+    document.body.classList.toggle('bx-viewer', who.role==='viewer');
+    if (gate) gate.style.display = 'none';
+    if (errEl) errEl.style.display = 'none';
+    if (sb) sb.style.display = 'flex';
+    if (mn) mn.style.display = 'flex';
+    // [C] app.js có thể chưa tải xong (VD vừa đổi phiên bản) → đợi tới khi có bxMainBoot rồi mới khởi động, tránh kẹt "Đang tải…"
+    if (!window.__bxAppBooted && !window.__bxBootWait) {
+      window.__bxBootWait = true;
+      (function tryBoot(n){
+        if (typeof window.bxMainBoot === 'function') { window.__bxBootWait = false; window.__bxAppBooted = true; window.bxMainBoot(); }
+        else if (n < 600) setTimeout(function(){ tryBoot(n+1); }, 50);
+        else window.__bxBootWait = false;
+      })(0);
     }
+  }
+  function bxHideApp(msg){
+    var gate = document.getElementById('google-gate'), errEl = document.getElementById('google-gate-error');
+    var sb = document.getElementById('sidebar'), mn = document.getElementById('main');
+    if (msg && errEl) { errEl.textContent = msg; errEl.style.display = 'block'; }
+    if (sb) sb.style.display = 'none';
+    if (mn) mn.style.display = 'none';
+    if (gate) gate.style.display = 'flex';
+  }
+  // hỏi máy chủ: tài khoản này là ai, quyền gì (chờ app.js nạp API_URL)
+  function bxWhoami(){
+    return new Promise(function(res){ (function w(n){ if (typeof API_URL !== 'undefined') res(); else if (n < 400) setTimeout(function(){ w(n+1); }, 25); else res(); })(0); })
+      .then(function(){ return window.bxAuthedFetch(API_URL + '?action=whoami', { cache:'no-store' }); })
+      .then(function(r){ return r.json(); });
+  }
+  bxAuth.onAuthStateChanged(function(user){
+    if (!user) { window.BX_ROLE = null; bxHideApp(''); return; }
+    var email = String(user.email || '').toLowerCase(), c = bxWhoCache();
+    if (c && c.email === email) bxShowApp(c); // mở ngay theo lần trước, xác nhận lại bên dưới
+    bxWhoami().then(function(d){
+      if (d && d.ok && d.role) {
+        var who = { email: email, role: d.role, name: d.name || '', xung: d.xung || '' };
+        try{ localStorage.setItem(BX_WHO_KEY, JSON.stringify(who)); }catch(e){}
+        if (!c || c.email !== email || c.role !== who.role) { if (window.__bxAppBooted) location.reload(); else bxShowApp(who); }
+      } else if (d && d.error === 'unauthorized') {
+        try{ localStorage.removeItem(BX_WHO_KEY); }catch(e){}
+        window.BX_ROLE = null; bxAuth.signOut();
+        bxHideApp('Tài khoản ' + email + ' không có quyền truy cập trang này.');
+      } else if (!c || c.email !== email) {
+        bxHideApp('Chưa kiểm tra được quyền (mạng chậm?) — tải lại trang giúp em.');
+      }
+    }).catch(function(){ if (!c || c.email !== email) bxHideApp('Chưa kiểm tra được quyền (mạng chậm?) — tải lại trang giúp em.'); });
   });
 
   document.addEventListener('DOMContentLoaded', function(){
@@ -170,8 +193,8 @@
   <script src="bot-tin.js?v=4"></script>
   <script src="overview-v5.js?v=3"></script>
   <script src="phong-ai.js?v=15"></script><!-- Phòng AI · Rủi ro hệ thống (25/11/2026) - gỡ dòng này là tắt -->
-  <script src="topnav-v6.js?v=2"></script>
+  <script src="topnav-v6.js?v=3"></script>
   <script src="glass-v7.js?v=5"></script>
-  <script src="glow-v9.js?v=3"></script>
+  <script src="glow-v9.js?v=4"></script>
 </body>
 </html>
