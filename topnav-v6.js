@@ -44,7 +44,7 @@ function build(){
       '<div class="tn-menu" role="menu">'+items+'</div></div>';
     mob+='<div class="tn-mgrp">'+E(m.label)+'</div>'+items;
   });
-  var email=String(window.BX_USER||'brian.pham@bigx.vn'), ini=email==='brian.pham@bigx.vn'?'BP':email.slice(0,2).toUpperCase();
+  var email=String(window.BX_USER||''), ini=bxIni();
   var bar=document.createElement('header'); bar.id='bx-topnav';
   bar.innerHTML='<div class="tn-brand" data-go="overview"><div class="tn-logo">B</div><div><b>BigX HR</b><small>Tuyển dụng CTV</small></div></div>'+
     '<nav class="tn-nav">'+nav+'</nav>'+
@@ -84,8 +84,9 @@ var prevGo=window.go;
 if(typeof prevGo==='function'){ window.go=function(id){ var r=prevGo.apply(this,arguments); try{ mark(id); }catch(e){} return r; }; }
 
 /* tài khoản đăng nhập (có sau khi qua cổng Google) → cập nhật chữ viết tắt + nhãn Chỉ xem */
+function bxIni(){ var n=String(window.BX_NAME||'').trim().split(/\s+/).filter(Boolean); return n.length?(n[0][0]+(n.length>1?n[n.length-1][0]:'')).toUpperCase():String(window.BX_USER||'?').slice(0,2).toUpperCase(); }
 function syncUser(){ var av=document.querySelector('#bx-topnav .tn-av'); if(!av||!window.BX_USER) return false;
-  var email=String(window.BX_USER); av.title=email; av.textContent=email==='brian.pham@bigx.vn'?'BP':email.slice(0,2).toUpperCase();
+  var email=String(window.BX_USER); av.title=email; av.textContent=bxIni();
   var right=av.parentNode; if(window.BX_ROLE==='viewer' && !right.querySelector('.tn-ro')){ var r=document.createElement('span'); r.className='tn-ro'; r.textContent='Chỉ xem'; right.insertBefore(r,av); }
   return true; }
 
