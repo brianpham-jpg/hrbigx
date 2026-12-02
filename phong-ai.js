@@ -222,46 +222,11 @@ function logView(){
 var RN={ bao_cao:'Email báo cáo', truong_phong:'Gemini Điều phối', bien_tap:'Gemini Viết bài', trinh_sat:'Gemini Search', buu_ta:'Gmail gửi JD', le_tan:'Zalo soạn tin', gac_cong:'Gác cổng (quy tắc)', bao_mat:'Bảo mật', he_thong:'Hệ thống' };
 var RI={ truong_phong:'ti-user-star', bien_tap:'ti-pencil', trinh_sat:'ti-telescope', buu_ta:'ti-mail', le_tan:'ti-message-circle', gac_cong:'ti-shield-check', bao_mat:'ti-shield-lock' };
 var TS={ 'Hoàn tất':'pai-st-run','Đã duyệt':'pai-st-run','Đang làm':'pai-st-info','Chờ chạy':'pai-st-info','Chờ duyệt':'pai-st-warn','Lỗi':'pai-st-stop','Từ chối':'pai-st-off','Chưa cấu hình':'pai-st-off' };
-function whyTxt(w){ return w==='REVIEW'?'Lịch yêu cầu anh duyệt kết quả':w; }
 function tst(s){ return '<span class="pai-st '+(TS[s]||'pai-st-off')+'">'+E(s||'—')+'</span>'; }
 function P(){ return S.pai||{}; }
 function paiBar(t,sub,btn){ return '<div class="pai-bar"><div class="t">'+t+(sub?'<small>'+sub+'</small>':'')+'</div>'+(btn||'')+'</div>'; }
 function waitMsg(){ return S.paiErr?'<div class="pai-msg">'+E(S.paiErr)+'</div>':''; }
 function nl(s){ return E(s).replace(/\n/g,'<br>'); }
-function taskById(id){ return (P().tasks||[]).filter(function(t){ return String(t.id)===String(id); })[0]; }
-function decideBtns(t){
-  if(!t||t.status!=='Chờ duyệt'||window.BX_ROLE!=='admin') return '';
-  var dis=S.busy?' disabled':'';
-  return '<div class="pai-acts"><button class="pai-b ok"'+dis+' onclick="__paiDecide('+t.id+',\'approve\')"><i class="ti ti-check"></i>'+(t.robot==='bien_tap'?'Duyệt bài':'Cho phép')+'</button>'+
-    '<button class="pai-b no"'+dis+' onclick="__paiDecide('+t.id+',\'reject\')"><i class="ti ti-x"></i>Từ chối</button></div>';
-}
-function resultHtml(t){
-  if(!t||!t.result) return '';
-  if(t.robot==='bien_tap'){ var arr=null; try{ arr=JSON.parse(t.result); }catch(e){}
-    if(Array.isArray(arr)) return arr.map(function(b,i){ var r=+b.ruiRo||0;
-      return '<div class="pai-post"><div class="h"><b>Bài '+(i+1)+(b.tieuDe?' · '+E(b.tieuDe):'')+'</b><span class="pai-st '+(r>=60?'pai-st-stop':r>=30?'pai-st-warn':'pai-st-run')+'">Rủi ro '+r+'/100</span></div>'+
-        '<div class="c">'+nl(b.noiDung)+'</div>'+(b.lyDo||b.goiYSua?'<div class="n">'+(b.lyDo?E(b.lyDo):'')+(b.goiYSua?' · Gợi ý: '+E(b.goiYSua):'')+'</div>':'')+'</div>'; }).join(''); }
-  if(/^\{/.test(t.result)) return '';
-  return '<div class="pai-res">'+nl(t.result)+'</div>';
-}
-function chatView(){
-  var p=P(), C=p.chat||[], admin=window.BX_ROLE==='admin';
-  var msgs=C.map(function(m){
-    if(m.who==='Anh') return '<div class="pai-me"><div class="bx"><div class="meta"><b>Anh</b> · '+E(m.at)+'</div>'+nl(m.text)+'</div></div>';
-    var cards='', seen={};
-    String(m.text).replace(/#(\d+)/g,function(_,id){ if(seen[id]) return; seen[id]=1; var t=taskById(id); if(t&&t.status==='Chờ duyệt') cards+='<div class="pai-att"><div class="h"><b>#'+t.id+' · '+E(RN[t.robot]||t.robot)+'</b>'+tst(t.status)+'</div><div class="c">'+E(t.why||t.text)+'</div>'+resultHtml(t)+decideBtns(t)+'</div>'; });
-    return '<div class="pai-ag"><div class="meta"><b>'+E(m.who)+'</b> · '+E(m.at)+'</div><div class="tx">'+nl(m.text)+'</div>'+cards+'</div>';
-  }).join('');
-  if(!C.length) msgs='<div class="pai-empty">Nhắn cho Gemini Điều phối để bắt đầu. Ví dụ: “Tuần này có bao nhiêu CV mới?”, “Viết 3 bài tuyển CTV Booking KOC”, “Nghiên cứu mức hoa hồng CTV booking KOC”.</div>';
-  if(S.sending) msgs+='<div class="pai-ag"><div class="meta"><b>Gemini Điều phối</b></div><div class="tx pai-typing">Đang xử lý… Gemini có thể mất 1–2 phút, anh cứ để đó.</div></div>';
-  var comp=admin?'<div class="pai-comp"><textarea id="pai-in" rows="2" placeholder="Nhắn cho Gemini Điều phối… (Enter để gửi, Shift+Enter xuống dòng)" onkeydown="__paiKey(event)"'+(S.sending?' disabled':'')+'>'+E(S.draft)+'</textarea>'+
-    '<div class="bot"><div class="chips">'+['Tuần này có bao nhiêu CV mới?','Viết 3 bài tuyển CTV Booking KOC','Kiểm tra rủi ro hệ thống'].map(function(q){ return '<span onclick="__paiQ(this)">'+E(q)+'</span>'; }).join('')+'</div>'+
-    '<button class="pai-send"'+(S.sending?' disabled':'')+' onclick="__paiSend()"><i class="ti ti-send"></i>Gửi</button></div></div>'+
-    '<div class="pai-disc">Lệnh đụng dữ liệu ứng viên, gửi ra ngoài, xoá hoặc hàng loạt sẽ bị Gác cổng (quy tắc) giữ lại chờ anh duyệt.</div>'
-    :'<div class="pai-disc">Tài khoản chỉ xem — không gửi lệnh được.</div>';
-  return paiBar('Trao đổi','Gemini Điều phối'+(S.paiLoading?' · đang tải…':''), p.sheetUrl?'<a class="pai-b" href="'+E(p.sheetUrl)+'" target="_blank" rel="noopener"><i class="ti ti-table"></i>Sheet dữ liệu</a>':'')+waitMsg()+
-    '<div class="pai-thread" id="pai-thread"><div class="col">'+msgs+'</div></div>'+comp;
-}
 var RS={ run:['pai-st-run','Đang chạy'], warn:['pai-st-warn','Cần xử lý'], err:['pai-st-stop','Lỗi'], off:['pai-st-off','Chưa cấu hình'] };
 /* ---------- Bảng phân công (nguồn: agents.yaml trong repo bigx-ai-ops → Sheet AI Ops) — 02/12/2026 ---------- */
 function loadOps(){
@@ -314,23 +279,6 @@ function runsView(){
   return bar+'<div style="overflow:auto"><table class="pai-t"><thead><tr><th>Lúc</th><th>AI</th><th>Kết quả</th><th>Lượt</th><th>Ghi chú</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 window.__paiOps=function(){ S.ops=null; loadOps(); render(); };
-function taskRows(list){
-  return list.map(function(t){ var open=S.open[t.id];
-    return '<tr class="pai-row" onclick="__paiOpenT('+t.id+')"><td>#'+E(t.id)+'</td><td>'+E(t.text)+'</td><td>'+E(RN[t.robot]||t.robot)+'</td><td>'+E(t.from)+'</td><td>'+tst(t.status)+'</td><td style="white-space:nowrap">'+E(t.upd||t.at)+'</td></tr>'+
-      (open?'<tr class="pai-detail"><td></td><td colspan="5">'+(t.why?'<div class="n">'+E(whyTxt(t.why))+'</div>':'')+(resultHtml(t)||'<div class="n">Chưa có kết quả.</div>')+decideBtns(t)+'</td></tr>':''); }).join('');
-}
-function taskView(){
-  var T=P().tasks||[], f=S.tf;
-  var L=T.filter(function(t){ return f==='all'||(f==='wait'&&t.status==='Chờ duyệt')||(f==='err'&&t.status==='Lỗi')||(f==='done'&&(t.status==='Hoàn tất'||t.status==='Đã duyệt')); });
-  var tb='<div class="pai-tb">'+[['all','Tất cả'],['wait','Chờ duyệt'],['done','Hoàn tất'],['err','Lỗi']].map(function(o){ return '<span class="'+(f===o[0]?'on':'')+'" onclick="__paiTF(\''+o[0]+'\')">'+o[1]+'</span>'; }).join('')+'</div>';
-  return paiBar('Nhiệm vụ',T.length+' việc gần nhất · bấm 1 dòng để xem kết quả')+waitMsg()+tb+
-    '<table class="pai-t"><thead><tr><th>#</th><th>Việc</th><th>Robot</th><th>Từ</th><th>Trạng thái</th><th>Cập nhật</th></tr></thead><tbody>'+(taskRows(L)||'<tr><td colspan="6" class="pai-muted">Chưa có nhiệm vụ.</td></tr>')+'</tbody></table>';
-}
-function duyetView(){
-  var W=(P().tasks||[]).filter(function(t){ return t.status==='Chờ duyệt'; });
-  var cards=W.map(function(t){ return '<div class="pai-att big"><div class="h"><b>#'+t.id+' · '+E(RN[t.robot]||t.robot)+'</b><span>'+tst(t.status)+'</span></div><div class="c"><b>'+E(t.text)+'</b><br><span class="pai-muted">'+E(t.why||'')+' · '+E(t.at)+'</span></div>'+resultHtml(t)+decideBtns(t)+'</div>'; }).join('');
-  return paiBar('Chờ duyệt',W.length+' việc')+waitMsg()+'<div class="pai-pad">'+(cards||'<div class="pai-soon">Không có việc nào chờ duyệt.</div>')+'</div>';
-}
 function secView(){
   var s=P().security, admin=window.BX_ROLE==='admin';
   var btn=admin?'<button class="pai-b dk"'+(S.busy?' disabled':'')+' onclick="__paiScan()"><i class="ti ti-shield-search"></i>'+(S.busy==='scan'?'Đang quét…':'Quét ngay')+'</button>':'';
@@ -343,53 +291,6 @@ function secView(){
 
 /* ---------- Lịch & giao việc ---------- */
 var DOW=['T2','T3','T4','T5','T6','T7','CN'], RC={ bien_tap:'pqv-bt', trinh_sat:'pqv-ts', bao_mat:'pqv-bm', bao_cao:'pqv-em' };
-function pdm(s){ var m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/); return m?new Date(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0)):null; }
-function z2(n){ return (n<10?'0':'')+n; }
-function wkStart(off){ var d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)+7*off); return d; }
-function occ(s, ws){ // các lần chạy trong tuần bắt đầu ws
-  var out=[], hm=String(s.gio||'08:00').split(':'), h=+hm[0]||0, mi=+hm[1]||0, st=pdm(s.batDau), days=String(s.ngay||'').split(',');
-  for(var i=0;i<7;i++){ var d=new Date(ws); d.setDate(d.getDate()+i); d.setHours(h,mi,0,0);
-    if(st && d<new Date(st.getFullYear(),st.getMonth(),st.getDate())) continue;
-    if(s.lap==='once'){ if(st && d.toDateString()===st.toDateString()) out.push({d:i,h:h,m:mi}); }
-    else if(s.lap==='daily'||days.indexOf(DOW[i])>-1) out.push({d:i,h:h,m:mi}); }
-  return out;
-}
-function lapTxt(s){ return s.lap==='once'?'1 lần · '+String(s.batDau||'').slice(0,10)+' '+s.gio:s.lap==='daily'?'Hằng ngày '+s.gio:'Hằng tuần '+String(s.ngay||'').replace(/,/g,', ')+' · '+s.gio; }
-function lichView(){
-  var p=P(), sc=p.sched||{}, L=sc.list||[], admin=window.BX_ROLE==='admin', ws=wkStart(S.wk), today=new Date(); today.setHours(0,0,0,0);
-  var we=new Date(ws); we.setDate(we.getDate()+6);
-  var ev={}, minH=7, maxH=23;
-  L.forEach(function(s){ occ(s,ws).forEach(function(o){ if(o.h<minH) minH=o.h; var k=o.d+'_'+o.h; (ev[k]=ev[k]||[]).push(s); }); });
-  var legend='<div class="pai-legend">'+[['bien_tap','Gemini Viết bài'],['trinh_sat','Gemini Search'],['bao_mat','Bảo mật'],['bao_cao','Email báo cáo']].map(function(x){ return '<span><i class="'+RC[x[0]]+'"></i>'+x[1]+'</span>'; }).join('')+'</div>';
-  var head='<div class="pg-h"></div>'+DOW.map(function(d,i){ var dt=new Date(ws); dt.setDate(dt.getDate()+i); var t=dt.getTime()===today.getTime();
-    return '<div class="pg-h'+(t?' today':'')+'">'+d+'<b>'+dt.getDate()+'</b></div>'; }).join('');
-  var band='<div class="pg-hr" style="height:auto;padding:8px 6px 0 0">Liên tục</div><div class="pg-band">'+(sc.continuous||[]).map(function(x){ var a=x.split(' · '); return '<span><b>'+E(a[0])+'</b> '+E(a[1]||'')+'</span>'; }).join('')+'</div>';
-  var rows='';
-  for(var h=minH;h<=maxH;h++){ rows+='<div class="pg-hr">'+z2(h)+':00</div>';
-    for(var d=0;d<7;d++){ var dt=new Date(ws); dt.setDate(dt.getDate()+d); var t=dt.getTime()===today.getTime();
-      rows+='<div class="pg-c'+(t?' today':'')+'">'+(ev[d+'_'+h]||[]).map(function(s){ return '<div class="pg-ev '+(RC[s.robot]||'pqv-bt')+(s.bat?'':' off')+(S.sel===s.id?' sel':'')+'" onclick="__paiSel(\''+s.id+'\')"><b>'+E(RN[s.robot]||s.robot)+'</b>'+E(s.viec)+'</div>'; }).join('')+'</div>'; } }
-  var grid='<div class="pg-wkbar"><div class="nav2"><button class="pai-b" onclick="__paiWk(-1)"><i class="ti ti-chevron-left"></i></button>Tuần '+z2(ws.getDate())+'/'+z2(ws.getMonth()+1)+' – '+z2(we.getDate())+'/'+z2(we.getMonth()+1)+'/'+we.getFullYear()+'<button class="pai-b" onclick="__paiWk(1)"><i class="ti ti-chevron-right"></i></button></div><button class="pai-b" onclick="__paiWk(0)">Hôm nay</button></div>'+
-    '<div class="pg-grid">'+head+band+rows+'</div>';
-  // panel phải: chi tiết lịch đang chọn hoặc form
-  var side='', sel=L.filter(function(s){ return s.id===S.sel; })[0];
-  if(sel){ side='<div class="pf"><div class="pf-h"><h3>'+E(RN[sel.robot]||sel.robot)+'</h3><button class="pai-b" onclick="__paiSel(null)"><i class="ti ti-x"></i></button></div>'+
-      '<div class="pf-d"><b>'+E(sel.viec)+'</b><div>'+E(lapTxt(sel))+'</div><div>Lần tới: '+E(sel.next||'—')+'</div>'+(sel.lastRun?'<div>Chạy gần nhất: '+E(sel.lastRun)+'</div>':'')+(sel.sys?'<div class="pai-muted">Lịch hệ thống — cố định</div>':'<div>Trạng thái: '+(sel.bat?'Đang bật':'Đang tắt')+(sel.duyet?' · duyệt kết quả':'')+'</div>')+'</div>'+
-      (admin&&!sel.sys?'<div class="pf-acts"><button class="pai-b dk"'+(S.busy?' disabled':'')+' onclick="__paiSch(\'runNow\',\''+sel.id+'\')"><i class="ti ti-player-play"></i>Chạy ngay</button><button class="pai-b"'+(S.busy?' disabled':'')+' onclick="__paiSch(\'toggle\',\''+sel.id+'\')">'+(sel.bat?'Tạm dừng':'Bật lại')+'</button><button class="pai-b no"'+(S.busy?' disabled':'')+' onclick="__paiSch(\'delete\',\''+sel.id+'\')">Xoá</button></div>':'')+'</div>'; }
-  else if(admin){ var f=S.f;
-    side='<div class="pf"><h3>Giao việc mới</h3>'+
-      '<div class="fl"><label>Robot</label><select onchange="__paiFF(\'robot\',this.value)">'+[['bien_tap','Gemini Viết bài'],['trinh_sat','Gemini Search'],['bao_mat','Bảo mật'],['bao_cao','Email báo cáo']].map(function(o){ return '<option value="'+o[0]+'"'+(f.robot===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select></div>'+
-      '<div class="pai-muted" style="font-size:12px;margin-top:-6px">'+({bien_tap:'Gemini viết bài đăng tuyển dụng FB, chấm rủi ro chính sách — kết quả vào Chờ duyệt.',trinh_sat:'Gemini tra Google: thị trường, đối thủ, mức hoa hồng, rủi ro.',bao_mat:'Quét bảo mật hệ thống, có lỗi thì báo Gmail.',bao_cao:'Gửi báo cáo tuyển dụng tuần về mail anh.'}[f.robot]||'')+'</div>'+'<div class="fl"><label>Việc cần làm</label><textarea id="pf-viec" oninput="__paiFF(\'viec\',this.value,1)" placeholder="'+(f.robot==='bien_tap'?'VD: Viết 3 bài tuyển CTV Booking KOC, xoay keyword…':f.robot==='trinh_sat'?'VD: Đối thủ đang tuyển KOC với mức hoa hồng nào?':'Không cần ghi')+'">'+E(f.viec)+'</textarea></div>'+
-      '<div class="fl"><label>Lặp lại</label><div class="seg">'+[['once','1 lần'],['daily','Hằng ngày'],['weekly','Hằng tuần']].map(function(o){ return '<span class="'+(f.lap===o[0]?'on':'')+'" onclick="__paiFF(\'lap\',\''+o[0]+'\')">'+o[1]+'</span>'; }).join('')+'</div></div>'+
-      (f.lap==='weekly'?'<div class="fl"><label>Vào các ngày</label><div class="days">'+DOW.map(function(d){ return '<span class="'+(f.ngay.indexOf(d)>-1?'on':'')+'" onclick="__paiDay(\''+d+'\')">'+d+'</span>'; }).join('')+'</div></div>':'')+
-      '<div class="row2"><div class="fl"><label>Giờ chạy</label><input type="time" value="'+E(f.gio)+'" onchange="__paiFF(\'gio\',this.value,1)"></div><div class="fl"><label>'+(f.lap==='once'?'Ngày chạy':'Bắt đầu từ')+'</label><input type="date" value="'+E(f.batDau)+'" onchange="__paiFF(\'batDau\',this.value,1)"></div></div>'+
-      '<label class="tg"><span>Duyệt trước khi dùng kết quả</span><input type="checkbox"'+(f.duyet?' checked':'')+' onchange="__paiFF(\'duyet\',this.checked,1)"></label>'+
-      '<div class="hint">Việc đụng dữ liệu ứng viên, gửi ra ngoài, xoá hoặc làm hàng loạt luôn phải qua Chờ duyệt, kể cả khi đã lên lịch.</div>'+
-      '<button class="pai-b dk wide"'+(S.busy?' disabled':'')+' onclick="__paiAddSch()"><i class="ti ti-calendar-plus"></i>'+(S.busy==='sch'?'Đang lưu…':'Lên lịch')+'</button></div>'; }
-  else side='<div class="pf"><div class="pai-muted">Tài khoản chỉ xem — không giao việc được.</div></div>';
-  var up=L.filter(function(s){ return s.bat&&s.next; }).sort(function(a,b){ return pdm(a.next)-pdm(b.next); }).slice(0,5);
-  side+='<div class="pf-next"><h4>SẮP CHẠY</h4>'+(up.map(function(s){ return '<div class="nx" onclick="__paiSel(\''+s.id+'\')"><span>'+E(RN[s.robot]||s.robot)+' · '+E(s.viec)+'</span><span>'+E(s.next)+'</span></div>'; }).join('')||'<div class="pai-muted">Chưa có lịch.</div>')+'</div>';
-  return paiBar('Lịch & giao việc',(S.paiLoading?'đang tải…':''),legend)+waitMsg()+(sc.error?'<div class="pai-msg">'+E(sc.error)+'</div>':'')+'<div class="pg"><div class="pg-wk">'+grid+'</div><aside class="pg-side">'+side+'</aside></div>';
-}
 
 /* ---------- 6b. Tổng quan (mẫu GlowClaw, Brian duyệt 02/12/2026) — chỉ dùng số liệu thật từ API ---------- */
 function hcss(){
@@ -503,7 +404,6 @@ function homeView(){
     '<div class="ph-cd"><div class="ph-ch"><div><h3>Tác vụ nền</h3><p>Lần chạy gần nhất</p></div><span class="ph-bt" onclick="__paiSub(\'risk\')">Rủi ro</span></div><div class="ph-ls" style="margin-top:6px">'+jobL+'</div></div></div>';
   return waitMsg()+(S.error?'<div class="pai-msg">'+E(S.error)+'</div>':'')+'<div class="ph">'+kp+r2+r3+'</div>';
 }
-window.__phGo=function(){ var el=document.getElementById('ph-cmd'), v=el?el.value.trim():''; if(!v) return; S.sub='chat'; S.draft=v; render(); window.__paiSend(); };
 /* ---------- Số liệu Page (02/12/2026 — mockup GlowClaw đã duyệt) ----------
    Dữ liệu: API_URL?action=aiops → metrics (tab "Số liệu") + cfg (tab "Cấu hình": ngưỡng Tốt/Ổn — sửa ở Sheet, không cần sửa code).
    - Ngày của số liệu FB = ngày theo giờ Mỹ (FB chốt ngày như vậy); bài đăng & giờ đăng = giờ VN.
@@ -728,22 +628,7 @@ function page(){
 function render(){ var c=document.getElementById('content'); if(c&&window.currentTab===TAB){ c.innerHTML=page(); var th=document.getElementById('pai-thread'); if(th) th.scrollTop=th.scrollHeight; var ti=document.getElementById('pai-in'); if(ti&&!S.sending&&S.sub==='chat'){ ti.focus(); ti.selectionStart=ti.selectionEnd=ti.value.length; } } banner(); }
 
 window.__paiSub=function(s){ S.sub=s; render(); if(s!=='risk'&&s!=='log') loadPai(); };
-window.__paiKey=function(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); window.__paiSend(); } else setTimeout(function(){ var el=document.getElementById('pai-in'); if(el) S.draft=el.value; },0); };
-window.__paiQ=function(el){ S.draft=el.textContent; render(); var t=document.getElementById('pai-in'); if(t){ t.focus(); } };
-window.__paiSend=function(){ var el=document.getElementById('pai-in'), txt=(el?el.value:S.draft).trim(); if(!txt||S.sending) return;
-  S.sending=true; S.draft=''; var p=S.pai||{ok:true}; p.chat=(p.chat||[]).concat([{at:'vừa xong',who:'Anh',text:txt}]); S.pai=p; render();
-  paiPost({ action:'paiChat', text:txt }, function(){ S.sending=false; }); };
-window.__paiDecide=function(id,d){ S.busy='d'+id; render(); paiPost({ action:'paiDecide', id:id, decision:d }, function(){ S.busy=''; }); };
 window.__paiScan=function(){ S.busy='scan'; render(); paiPost({ action:'paiScan' }, function(){ S.busy=''; }); };
-window.__paiTF=function(f){ S.tf=f; render(); };
-window.__paiWk=function(d){ S.wk=d?S.wk+d:0; render(); };
-window.__paiSel=function(id){ S.sel=id; render(); };
-window.__paiFF=function(k,v,quiet){ S.f[k]=v; if(!quiet) render(); };
-window.__paiDay=function(d){ var a=S.f.ngay, i=a.indexOf(d); if(i>-1) a.splice(i,1); else a.push(d); render(); };
-window.__paiAddSch=function(){ var f=S.f, bd=f.batDau?f.batDau.split('-').reverse().join('/'):''; var el=document.getElementById('pf-viec'); if(el) f.viec=el.value;
-  S.busy='sch'; render(); paiPost({ action:'paiSched', op:'add', robot:f.robot, viec:f.viec, lap:f.lap, ngay:f.ngay, gio:f.gio, batDau:bd, duyet:f.duyet }, function(){ S.busy=''; if(!S.paiErr){ S.f.viec=''; } }); };
-window.__paiSch=function(op,id){ S.busy='s'+id; render(); paiPost({ action:'paiSched', op:op, id:id }, function(){ S.busy=''; if(op==='delete') S.sel=null; }); };
-window.__paiOpenT=function(id){ S.open[id]=!S.open[id]; render(); };
 window.__paiF=function(f){ S.filter=f; render(); };
 window.__paiAct=act;
 window.__paiOpen=function(){ S.sub='risk'; S.filter='all'; window.go(TAB); };
