@@ -135,3 +135,8 @@ html body .rv-eval h4,html body .ctv-card .v,html body .ctv-lk,html body .ctv-ev
 }
 #bx-topnav .bx9-cl{display:none}
 @media (min-width:901px){#bx-topnav .bx9-cl{display:block}}
+/* thanh tiến độ & biểu đồ SVG của các tab: xanh lá → cam (như mẫu) */
+html body #content .bar{background:#F26B3A!important;background-image:none!important}
+html body #content svg [fill="#2e8152"],html body #content svg [fill="#8db33a"]{fill:#F26B3A!important}
+html body #content svg [stroke="#2e8152"],html body #content svg [stroke="#8db33a"]{stroke:#F26B3A!important}
+html body #content svg [fill="#5f8a0e"]{fill:#1E1A17!important}
