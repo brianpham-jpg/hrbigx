@@ -350,7 +350,7 @@ function lichView(){
 function hcss(){
   if(document.getElementById('pai-home-css')) return;
   var s=document.createElement('style'); s.id='pai-home-css'; s.setAttribute('data-bx-v5',''); s.textContent=
-'.ph{display:grid;grid-template-rows:auto minmax(250px,1.2fr) minmax(210px,1fr);gap:12px;padding:12px;background:#F5F2ED;flex:1;min-height:0}'+
+'.ph{display:grid;grid-template-rows:auto 270px 228px;gap:12px;padding:12px;background:#F5F2ED;flex:1;min-height:0}'+
 '.ph-kp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.ph-k{background:#fff;border:1px solid #EEE8E0;border-radius:16px;padding:12px 14px;position:relative;overflow:hidden}'+
 '.ph-k .t{display:flex;align-items:center;gap:8px;color:#3A342F;font-weight:500}.ph-k .ic{width:26px;height:26px;border-radius:8px;border:1px solid #F0E3DB;background:#FFF6F1;color:#F26B3A;display:grid;place-items:center;font-size:14px}'+
 '.ph-k b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;margin:8px 0 5px;color:#1E1A17}.ph-k b small{font-size:12px;font-weight:500;color:#8C847B;margin-left:3px}.ph-k p{margin:0;color:#8C847B;font-size:11px;display:flex;align-items:center;gap:6px}'+
@@ -361,7 +361,7 @@ function hcss(){
 '.ph-ch{display:flex;align-items:flex-start;gap:8px}.ph-ch h3{margin:0;font-size:13px;font-weight:600;color:#1E1A17}.ph-ch p{margin:2px 0 0;color:#8C847B;font-size:11px}.ph-sp{flex:1}'+
 '.ph-lg{display:flex;gap:10px;color:#6E665E;font-size:11px;align-items:center}.ph-lg i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:4px}'+
 '.ph-big{display:flex;align-items:center;gap:8px;margin:8px 0 2px}.ph-big b{font-size:20px;color:#1E1A17}.ph-big small{color:#8C847B}'+
-'.ph-cw{flex:1;position:relative;min-height:0}.ph-cw svg{width:100%;height:100%;overflow:visible}.ph-cw text{font-size:9px;fill:#A39A90}'+
+'.ph-cw{flex:1;position:relative;min-height:0;display:grid;grid-template-columns:22px 1fr;grid-template-rows:1fr 16px;column-gap:6px}'+'.ph-yl{display:flex;flex-direction:column;justify-content:space-between;font-size:9px;color:#A39A90;text-align:right;line-height:1;margin:-4px 0}'+'.ph-pl{position:relative;min-height:0}.ph-pl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}'+'.ph-xl{grid-column:2;display:flex;justify-content:space-between;font-size:9px;color:#A39A90;padding-top:4px}'+'.ph-pl .gl{stroke:#EFE9E1!important}.ph-pl .lp{stroke:#BDB3A8!important;fill:none!important}.ph-pl .lc{stroke:#F26B3A!important;fill:none!important}.ph-pl .pk{stroke:#F26B3A!important}.ph-pl .ar{fill:url(#phg)!important}.ph-pl .s0{stop-color:#F26B3A!important;stop-opacity:.28}.ph-pl .s1{stop-color:#F26B3A!important;stop-opacity:0}'+
 '.ph-tip{position:absolute;background:#1E1A17;color:#fff;border-radius:8px;padding:5px 9px;transform:translate(calc(-100% - 12px),-50%);white-space:nowrap;pointer-events:none}.ph-tip small{display:block;font-size:9.5px;color:#C9C1B8}.ph-tip b{font-size:13px}'+
 '.ph-rc{display:flex;flex-direction:column;gap:12px;min-height:0}'+
 '.ph-dk{background:#1E1A17;color:#fff;border-radius:16px;padding:12px 14px;flex:1.3;display:flex;flex-direction:column;position:relative;overflow:hidden;min-height:0}.ph-dk:after{content:"";position:absolute;right:-40px;top:-40px;width:130px;height:130px;border-radius:50%;border:20px solid rgba(255,255,255,.04);pointer-events:none}'+
@@ -375,6 +375,7 @@ function hcss(){
 '.ph-r3{display:grid;grid-template-columns:.95fr 1.15fr .9fr;gap:12px;min-height:0}.ph-bt{margin-left:auto;border:1px solid #E6E0D8;border-radius:8px;padding:4px 9px;font-weight:500;font-size:11px;white-space:nowrap;cursor:pointer;background:#fff;color:#1E1A17}'+
 '.ph-stk{display:flex;gap:3px;height:9px;margin:10px 0 4px}.ph-stk i{border-radius:3px}'+
 '.ph-wr{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #F5F1EC;color:#3A342F;font-size:12px}.ph-wr:last-child{border-bottom:0}.ph-wr b{margin-left:auto;color:#1E1A17}.ph-wr small{color:#8C847B;margin-left:auto;font-size:11px;white-space:nowrap}'+
+'.ph-c-prev{background:#BDB3A8!important}.ph-c-run{background:#F26B3A!important}.ph-c-warn{background:#F7A27F!important}.ph-c-stop{background:#1E1A17!important}.ph-c-off{background:#D9D2C9!important}.ph-j-run{background:#2E7D4F!important}.ph-j-warn{background:#F7A27F!important}.ph-j-stop{background:#C8362A!important}'+
 '.ph-dt{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}.ph-ls{overflow:auto;min-height:0;scrollbar-width:thin}'+
 '.ph-hm{display:grid;grid-template-columns:18px repeat(24,1fr);gap:2px;margin-top:10px;flex:1;align-content:center}.ph-hm i{height:12px;border-radius:2px}.ph-hm span{font-size:9px;color:#A39A90;line-height:12px}'+
 '.ph-h0{background:#F7F2EC}.ph-h1{background:#FCDCCD}.ph-h2{background:#F9B898}.ph-h3{background:#F58A5E}.ph-h4{background:#F26B3A}'+
@@ -413,12 +414,12 @@ function homeView(){
   function pts(a){ return a.map(function(v,i){ return [Math.round(i*Wd/13*10)/10, Math.round((Hd-Hd*v/mx)*10)/10]; }); }
   function path(q){ var d='M'+q[0][0]+','+q[0][1]; for(var i=1;i<q.length;i++){ var cx=(q[i-1][0]+q[i][0])/2; d+=' C'+cx+','+q[i-1][1]+' '+cx+','+q[i][1]+' '+q[i][0]+','+q[i][1]; } return d; }
   var pc=pts(cur), pp=pts(prev), lc=path(pc), pk=cur.indexOf(Math.max.apply(null,cur));
-  var grid=''; for(var g=0;g<=4;g++){ var v=mx*g/4, y=Hd-Hd*v/mx; grid+='<line x1="0" x2="'+Wd+'" y1="'+y+'" y2="'+y+'" stroke="#EFE9E1" stroke-dasharray="3 4"/><text x="-8" y="'+(y+3)+'" text-anchor="end">'+Math.round(v)+'</text>'; }
-  var xl=''; for(var x=0;x<14;x+=2) xl+='<text x="'+pc[x][0]+'" y="'+(Hd+16)+'" text-anchor="middle">'+lab[x]+'</text>';
-  var svg='<svg viewBox="-28 -6 '+(Wd+36)+' '+(Hd+24)+'" preserveAspectRatio="none"><defs><linearGradient id="phg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F26B3A" stop-opacity=".28"/><stop offset="1" stop-color="#F26B3A" stop-opacity="0"/></linearGradient></defs>'+grid+xl+
-    '<path d="'+path(pp)+'" fill="none" stroke="#BDB3A8" stroke-width="1.6" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/><path d="'+lc+' L'+Wd+','+Hd+' L0,'+Hd+' Z" fill="url(#phg)"/><path d="'+lc+'" fill="none" stroke="#F26B3A" stroke-width="2.4" vector-effect="non-scaling-stroke"/>'+
-    (tot?'<line x1="'+pc[pk][0]+'" x2="'+pc[pk][0]+'" y1="'+pc[pk][1]+'" y2="'+Hd+'" stroke="#F26B3A" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>':'')+'</svg>'+
-    (tot?'<div class="ph-tip" style="left:'+((pc[pk][0]+28)/(Wd+36)*100)+'%;top:'+((pc[pk][1]+6)/(Hd+24)*100)+'%"><small>'+lab[pk]+' · cao nhất</small><b>'+cur[pk]+' hoạt động</b></div>':'');
+  var grid='', yl=''; for(var g=4;g>=0;g--){ var v=mx*g/4, y=Hd-Hd*v/mx; grid+='<line class="gl" x1="0" x2="'+Wd+'" y1="'+y+'" y2="'+y+'" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>'; yl+='<span>'+Math.round(v)+'</span>'; }
+  var xl=''; for(var x=0;x<14;x+=2) xl+='<span>'+lab[x]+'</span>'; xl+='<span>'+lab[13]+'</span>';
+  var svg='<div class="ph-yl">'+yl+'</div><div class="ph-pl"><svg viewBox="0 0 '+Wd+' '+Hd+'" preserveAspectRatio="none"><defs><linearGradient id="phg" x1="0" x2="0" y1="0" y2="1"><stop class="s0" offset="0"/><stop class="s1" offset="1"/></linearGradient></defs>'+grid+
+    '<path class="lp" d="'+path(pp)+'" stroke-width="1.6" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/><path class="ar" d="'+lc+' L'+Wd+','+Hd+' L0,'+Hd+' Z"/><path class="lc" d="'+lc+'" stroke-width="2.4" vector-effect="non-scaling-stroke"/>'+
+    (tot?'<line class="pk" x1="'+pc[pk][0]+'" x2="'+pc[pk][0]+'" y1="'+pc[pk][1]+'" y2="'+Hd+'" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>':'')+'</svg>'+
+    (tot?'<div class="ph-tip" style="'+(pk<4?'transform:translate(12px,-50%);':'')+'left:'+(pc[pk][0]/Wd*100)+'%;top:'+(pc[pk][1]/Hd*100)+'%"><small>'+lab[pk]+' · cao nhất</small><b>'+cur[pk]+' hoạt động</b></div>':'')+'</div><div class="ph-xl">'+xl+'</div>';
   var chg=ptot?Math.round((tot-ptot)/ptot*100):null;
   var chgH=chg==null?'':'<span class="'+(chg>=0?'ph-up':'ph-dn')+'">'+(chg>=0?'▲ ':'▼ ')+Math.abs(chg)+'%</span>';
   /* heatmap: thứ x giờ, 14 ngày */
@@ -428,10 +429,10 @@ function homeView(){
   var DN=['T2','T3','T4','T5','T6','T7','CN'], hmH='';
   hm.forEach(function(r,ri){ hmH+='<span>'+DN[ri]+'</span>'+r.map(function(v){ var c=!v?0:hmx<=1?4:Math.min(4,Math.ceil(v/hmx*4)); return '<i class="ph-h'+c+'" title="'+v+'"></i>'; }).join(''); });
   /* trạng thái đội */
-  var stk=[[nRun,'#F26B3A'],[nWarn,'#F7A27F'],[nStop,'#1E1A17'],[nOff,'#D9D2C9']].filter(function(x){return x[0];}).map(function(x){ return '<i style="flex:'+x[0]+';background:'+x[1]+'"></i>'; }).join('');
+  var stk=[[nRun,'run'],[nWarn,'warn'],[nStop,'stop'],[nOff,'off']].filter(function(x){return x[0];}).map(function(x){ return '<i class="ph-c-'+x[1]+'" style="flex:'+x[0]+'"></i>'; }).join('');
   var SN={run:['ph-s-run','Đang chạy'],warn:['ph-s-warn','Cảnh báo'],stop:['ph-s-stop','Đã dừng'],off:['ph-s-off','Chưa cấu hình']}, ORD={stop:0,warn:1,off:2,run:3};
-  var teamL=team.slice().sort(function(a,b){ return ORD[a.st]-ORD[b.st]; }).map(function(x){ var s=SN[x.st]; return '<div class="ph-wr"><span class="ph-dt" style="background:'+({run:'#F26B3A',warn:'#F7A27F',stop:'#1E1A17',off:'#D9D2C9'}[x.st])+'"></span>'+E(x.name)+'<span class="ph-sn '+s[0]+'">'+s[1]+'</span></div>'; }).join('');
-  var jobL=jobs().map(function(j){ return '<div class="ph-wr"><span class="ph-dt" style="background:'+(j.status==='stop'?'#C8362A':j.status==='warn'?'#F7A27F':'#2E7D4F')+'"></span>'+E(j.name)+'<small>'+E(j.last||'—')+'</small></div>'; }).join('')||'<div class="ph-emp">Đang tải…</div>';
+  var teamL=team.slice().sort(function(a,b){ return ORD[a.st]-ORD[b.st]; }).map(function(x){ var s=SN[x.st]; return '<div class="ph-wr"><span class="ph-dt ph-c-'+x.st+'"></span>'+E(x.name)+'<span class="ph-sn '+s[0]+'">'+s[1]+'</span></div>'; }).join('');
+  var jobL=jobs().map(function(j){ return '<div class="ph-wr"><span class="ph-dt ph-j-'+(j.status==='stop'?'stop':j.status==='warn'?'warn':'run')+'"></span>'+E(j.name)+'<small>'+E(j.last||'—')+'</small></div>'; }).join('')||'<div class="ph-emp">Đang tải…</div>';
   /* chờ duyệt */
   var ap=W.slice(0,2).map(function(t){ var dis=S.busy?' disabled':'';
     return '<div class="ph-ap"><b>#'+E(t.id)+' · '+E(t.text)+'</b><p>'+E(RN[t.robot]||t.robot)+' · '+E(t.at||'')+'</p>'+(admin?'<div class="ph-ab"><button class="y"'+dis+' onclick="__paiDecide('+t.id+',\'approve\')">Duyệt</button><button class="n"'+dis+' onclick="__paiDecide('+t.id+',\'reject\')">Từ chối</button></div>':'')+'</div>'; }).join('')||'<div class="ph-emp">Không có việc nào chờ anh duyệt.</div>';
@@ -441,7 +442,7 @@ function homeView(){
     '<div class="ph-k"><div class="t"><span class="ic"><i class="ti ti-list-check"></i></span>Nhiệm vụ đã giao</div><b>'+ld(T.length)+'<small>việc</small></b><p><span class="ph-up">'+done+' xong</span>'+(err?'<span class="ph-dn">'+err+' lỗi</span>':'')+'</p></div>'+
     '<div class="ph-k"><div class="t"><span class="ic"><i class="ti ti-hourglass"></i></span>Chờ anh duyệt</div><b>'+ld(W.length)+'<small>việc</small></b><p>'+(W.length?'Duyệt ở thẻ đen bên phải':'Không có việc tồn')+'</p></div>'+
     '<div class="ph-k"><div class="t"><span class="ic"><i class="ti ti-shield-lock"></i></span>Điểm bảo mật</div><b>'+(sec&&sec.score!=null?E(sec.score):na)+'<small>/100</small></b><p>'+(sec&&sec.at?'Quét lúc '+E(sec.at):'Chưa quét')+'</p></div></div>';
-  var r2='<div class="ph-r2"><div class="ph-cd"><div class="ph-ch"><div><h3>Hoạt động theo ngày</h3><p>Tin Trao đổi, nhiệm vụ và nhật ký giám sát của Phòng AI</p></div><span class="ph-sp"></span><span class="ph-lg"><span><i style="background:#F26B3A"></i>14 ngày này</span><span><i style="background:#BDB3A8"></i>14 ngày trước</span></span></div>'+
+  var r2='<div class="ph-r2"><div class="ph-cd"><div class="ph-ch"><div><h3>Hoạt động theo ngày</h3><p>Tin Trao đổi, nhiệm vụ và nhật ký giám sát của Phòng AI</p></div><span class="ph-sp"></span><span class="ph-lg"><span><i class="ph-c-run"></i>14 ngày này</span><span><i class="ph-c-prev"></i>14 ngày trước</span></span></div>'+
     '<div class="ph-big"><b>'+tot+'</b>'+chgH+'<small>hoạt động trong 14 ngày</small></div><div class="ph-cw">'+svg+'</div></div>'+
     '<div class="ph-rc"><div class="ph-dk"><div class="ph-ch"><span class="i2"><i class="ti ti-circle-check"></i></span><h3>Chờ duyệt · '+W.length+' việc</h3><span class="mg" onclick="__paiSub(\'duyet\')">Xem tất cả</span></div>'+ap+'</div>'+
     '<div class="ph-gv"><div class="ph-ch"><span class="i3">&gt;_</span><h3>Giao việc nhanh</h3><a onclick="__paiSub(\'chat\')">Mở Trao đổi →</a></div><p>Gõ 1 câu, Gemini Điều phối tự chia cho đúng AI.</p>'+

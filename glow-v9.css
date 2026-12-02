@@ -97,3 +97,41 @@ html body #content th{color:#6E665E!important}
 html body #content table{border-color:#F0EBE4}
 html body .pill.teal,html body .x5-p-ok,html body .ix-chip.c-ok,html body .rv-chip.rv-ok,html body .tone-ok{color:#2E7D4F!important}
 html body .rv-eval h4,html body .ctv-card .v,html body .ctv-lk,html body .ctv-ev b,html body .x5-p-acc{color:#1E1A17!important}
+
+/* ---------- v9b: bám sát mẫu GlowClaw (02/12/2026) ---------- */
+/* nền kem, các thẻ trắng nằm trực tiếp trên nền (bỏ khung trắng bao ngoài) */
+.content{background:transparent!important;border:0!important;box-shadow:none!important;padding:2px 2px 24px!important}
+/* tiêu đề trang kiểu "Welcome back, Valerio." */
+.topbar{height:auto!important;min-height:0!important;margin-top:14px!important;padding:4px 4px 12px 0!important;align-items:center!important}
+.topbar .tb-left,.topbar .tb-right{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
+.topbar .tb-icon{display:none!important}
+.topbar .tb-title{font-size:24px!important;font-weight:700!important;letter-spacing:-.02em!important;color:#1E1A17!important;line-height:1.2!important}
+.topbar .tb-title span{color:#F26B3A}
+.topbar .tb-crumb{text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;color:#8C847B!important;margin-top:2px}
+.topbar .tb-right{gap:8px!important}
+.topbar .tb-note{background:#fff!important;border:1px solid #E6E0D8!important;border-radius:20px!important;padding:7px 13px!important;color:#1E1A17!important;font-size:12px!important}
+.topbar .tb-tag{background:#F26B3A!important;color:#fff!important;border:0!important;border-radius:20px!important;padding:7px 14px!important;font-weight:600!important}
+.topbar .tb-tag .dot{background:#fff!important}
+#pai-alert{margin:0 14px 12px 0!important}
+/* thẻ chỉ số Bảng điều khiển: thẻ lớn, thẻ đầu màu cam */
+.x5-top{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px!important;margin-bottom:16px!important}
+.x5-chip{display:grid!important;grid-template-columns:28px 1fr;align-items:center;column-gap:9px;row-gap:10px;background:#fff!important;border:1px solid #EEE8E0!important;border-radius:16px!important;padding:14px 16px!important;font-size:12.5px!important;font-weight:500!important;color:#3A342F!important;height:auto!important;box-shadow:none!important}
+.x5-chip>svg{width:28px!important;height:28px!important;padding:6px;border-radius:8px;background:#FFF6F1;border:1px solid #F0E3DB;color:#F26B3A!important;stroke:#F26B3A;box-sizing:border-box}
+.x5-chip>b{grid-column:1/-1;font-size:28px!important;font-weight:700!important;letter-spacing:-.02em;color:#1E1A17!important;line-height:1}
+.x5-chip:first-child{background:#F26B3A!important;border-color:#F26B3A!important;color:#fff!important;position:relative;overflow:hidden}
+.x5-chip:first-child>b{color:#fff!important}
+.x5-chip:first-child>svg{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.3);stroke:#fff;color:#fff!important}
+.x5-chip:first-child:before{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;border:18px solid rgba(255,255,255,.08)}
+@media (max-width:1100px){.x5-top{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* thẻ trạng thái hệ thống ở chân thanh bên (như "Credits left") */
+@media (min-width:901px){
+  #bx-topnav .bx9-cl{margin-top:8px;background:#FFF6F1;border:1px solid #FBE0D3;border-radius:12px;padding:10px;cursor:pointer}
+  #bx-topnav .bx9-cl .h{display:flex;justify-content:space-between;color:#6E665E;font-size:11px}
+  #bx-topnav .bx9-cl .h a{color:#F26B3A;font-weight:600}
+  #bx-topnav .bx9-cl b{display:block;font-size:19px;color:#1E1A17;margin:3px 0 6px;font-weight:700}
+  #bx-topnav .bx9-cl .pb{height:5px;background:#F6DCD0;border-radius:3px;overflow:hidden}
+  #bx-topnav .bx9-cl .pb i{display:block;height:100%;background:#F26B3A;border-radius:3px}
+  #bx-topnav .bx9-cl small{display:block;color:#8C847B;font-size:10px;margin-top:5px}
+}
+#bx-topnav .bx9-cl{display:none}
+@media (min-width:901px){#bx-topnav .bx9-cl{display:block}}
