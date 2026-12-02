@@ -14,20 +14,20 @@ try{ new MutationObserver(function(){ if(document.documentElement.getAttribute('
   .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']}); }catch(e){}
 
 function E(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
-var NAME={ 'brian.pham@bigx.vn':'Brian Pham', 'kim.nguyen@bigx.vn':'Kim Nguyễn', 'uyen.nguyen@bigx.vn':'Uyên Nguyễn' };
+function myName(){ return String(window.BX_NAME||''); } // tên & cách xưng hô do máy chủ trả (whoami)
 function me(){
   var right=document.querySelector('#bx-topnav .tn-right'), av=right&&right.querySelector('.tn-av'); if(!av) return false;
   var email=String(window.BX_USER||''); if(!email) return false;
   var box=right.querySelector('.bx9-me');
   if(!box){ box=document.createElement('div'); box.className='bx9-me'; av.parentNode.insertBefore(box,av.nextSibling); }
-  box.innerHTML='<b>'+E(NAME[email]||email)+'</b><small>'+(window.BX_ROLE==='viewer'?'Chỉ xem':'Admin · toàn quyền')+'</small>';
+  box.innerHTML='<b>'+E(myName()||email)+'</b><small>'+(window.BX_ROLE==='viewer'?'Chỉ xem':'Admin · toàn quyền')+'</small>';
   return true;
 }
 var n=0;(function tick(){ var ok=me(); if(!ok && n++<300) setTimeout(tick,100); })();
 /* tiêu đề Bảng điều khiển: lời chào kiểu mẫu */
 function greet(){ if(window.currentTab!=='overview') return; var t=document.getElementById('tb-title'), c=document.getElementById('tb-crumb'); if(!t) return;
-  var email=String(window.BX_USER||''), nm=(NAME[email]||'').split(' ')[0]||'bạn';
-  t.innerHTML=(email==='brian.pham@bigx.vn'?'Chào anh, ':'Chào chị, ')+'<span>'+E(email==='brian.pham@bigx.vn'?'Brian':nm==='Kim'?'Kim':'Uyên')+'.</span>';
+  var nm=myName().split(' ')[0]||'bạn', x=String(window.BX_XUNG||'');
+  t.innerHTML='Chào '+(x?E(x)+', ':'')+'<span>'+E(nm)+'.</span>';
   if(c) c.textContent='Đây là tình hình tuyển dụng của BigX hôm nay.'; }
 var pg=window.go; if(typeof pg==='function' && !pg.__g9){ var w=function(id){ var r=pg.apply(this,arguments); try{ greet(); }catch(e){} return r; }; w.__g9=1; window.go=w; }
 /* thẻ chân thanh bên: tác vụ nền đang chạy (số liệu thật từ Rủi ro hệ thống) */
