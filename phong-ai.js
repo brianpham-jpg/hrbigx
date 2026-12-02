@@ -174,9 +174,9 @@ function banner(){
 
 /* ---------- 6. Trang ---------- */
 var MENU=[
-  ['home','ti-layout-grid','Tổng quan'],['chat','ti-message-2','Trao đổi'],['robot','ti-robot','Robot'],['task','ti-list-check','Nhiệm vụ'],['lich','ti-calendar-event','Lịch & giao việc'],['duyet','ti-clipboard-check','Chờ duyệt'],
+  ['home','ti-layout-grid','Tổng quan'],['chat','ti-message-2','Trao đổi'],['robot','ti-robot','Bảng phân công'],['task','ti-list-check','Nhiệm vụ'],['lich','ti-calendar-event','Lịch & giao việc'],['duyet','ti-clipboard-check','Chờ duyệt'],['runs','ti-player-play','Nhật ký chạy'],
   '|GIÁM SÁT',['risk','ti-alert-triangle','Rủi ro hệ thống'],['sec','ti-shield-lock','Bảo mật'],['log','ti-history','Nhật ký'] ];
-var LIVE={ home:1, chat:1, robot:1, task:1, lich:1, duyet:1, risk:1, sec:1, log:1 };
+var LIVE={ home:1, runs:1, chat:1, robot:1, task:1, lich:1, duyet:1, risk:1, sec:1, log:1 };
 function side(){
   var ns=stopped().length;
   return '<aside class="pai-side"><div class="pai-ws"><b>AI</b>Phòng AI</div>'+MENU.map(function(m){
@@ -184,7 +184,7 @@ function side(){
     var on=S.sub===m[0], live=LIVE[m[0]];
     var P=S.pai||{}, nT=(P.tasks||[]).length, nW=(P.tasks||[]).filter(function(t){return t.status==='Chờ duyệt';}).length;
     var cnt=m[0]==='risk'&&ns?'<span class="c hot">'+ns+'</span>':m[0]==='duyet'&&nW?'<span class="c hot">'+nW+'</span>':m[0]==='task'&&nT?'<span class="c">'+nT+'</span>':
-      m[0]==='robot'?'<span class="c">'+((P.robots||[]).length||'')+'</span>':m[0]==='sec'&&P.security?'<span class="c">'+P.security.score+'</span>':(!live?'<span class="c">Sắp có</span>':'');
+      m[0]==='robot'?'<span class="c">'+(((S.ops&&S.ops.registry)||[]).length||(P.robots||[]).length||'')+'</span>':m[0]==='sec'&&P.security?'<span class="c">'+P.security.score+'</span>':(!live?'<span class="c">Sắp có</span>':'');
     return '<div class="pai-it'+(on?' on':'')+(live?'':' off')+'"'+(live?' onclick="__paiSub(\''+m[0]+'\')"':'')+'><i class="ti '+m[1]+'"></i>'+m[2]+cnt+'</div>';
   }).join('')+'</aside>';
 }
@@ -263,12 +263,57 @@ function chatView(){
     '<div class="pai-thread" id="pai-thread"><div class="col">'+msgs+'</div></div>'+comp;
 }
 var RS={ run:['pai-st-run','Đang chạy'], warn:['pai-st-warn','Cần xử lý'], err:['pai-st-stop','Lỗi'], off:['pai-st-off','Chưa cấu hình'] };
-function robotView(){
-  var R=P().robots||[];
-  var rows=R.map(function(r){ var s=RS[r.status]||RS.run;
-    return '<tr><td><div class="pai-nm"><span class="ic"><i class="ti '+(RI[r.id]||'ti-robot')+'"></i></span><div><b>'+E(r.name)+'</b><br><small>'+E(r.job)+'</small></div></div></td><td>'+E(r.tool)+'</td><td>'+E(r.sched)+'</td><td><span class="pai-st '+s[0]+'">'+s[1]+'</span></td><td>'+E(r.note)+'</td></tr>'; }).join('');
-  return paiBar('Robot',R.length+' robot')+waitMsg()+(R.length?'<table class="pai-t"><thead><tr><th>Robot</th><th>Công cụ</th><th>Lịch chạy</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="pai-soon">Đang tải…</div>');
+/* ---------- Bảng phân công (nguồn: agents.yaml trong repo bigx-ai-ops → Sheet AI Ops) — 02/12/2026 ---------- */
+function loadOps(){
+  if(S.opsLoading||!window.BX_ROLE) return; S.opsLoading=true; S.opsErr=null;
+  var url=API_URL+'?action=aiops';
+  (window.bxAuthedFetch?window.bxAuthedFetch(url,{cache:'no-store'}):fetch(url,{cache:'no-store'}))
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(d){ if(!d||!d.ok) throw new Error((d&&(d.error||d.reason))||'API lỗi'); S.ops=d; })
+    .catch(function(e){ S.opsErr=e.message||'Lỗi kết nối'; })
+    .then(function(){ S.opsLoading=false; if(window.currentTab===TAB&&(S.sub==='robot'||S.sub==='runs')) render(); });
 }
+var OPS_ST={ 'dang-chay':['pai-st-run','Đang chạy'], 'chua-cau-hinh':['pai-st-off','Chưa cấu hình'], 'sap-co':['pai-st-info','Sắp có'], 'tam-dung':['pai-st-warn','Tạm dừng'] };
+/* trạng thái sống: robot Apps Script lỗi / tác vụ nền tự dừng → ghi đè trạng thái khai báo */
+function liveSt(id){
+  var r=(P().robots||[]).filter(function(x){ return x.id===id; })[0]; if(r&&r.status==='err') return ['pai-st-stop','Lỗi'];
+  var j=jobs().filter(function(x){ return x.id===id; })[0]; if(j&&j.status==='stop') return ['pai-st-stop','Đã dừng']; if(j&&j.status==='warn') return ['pai-st-warn','Cảnh báo'];
+  return null;
+}
+function robotView(){
+  hcss(); if(!S.ops&&!S.opsLoading) setTimeout(loadOps,0);
+  var O=S.ops||{}, R=O.registry||[], Q={}; (O.quota||[]).forEach(function(q){ Q[q.id]=q; });
+  var bar=paiBar('Bảng phân công',(S.opsLoading?'đang tải…':R.length+' AI · 3 phòng · mỗi AI một hạn mức riêng'),
+    (O.sheetUrl?'<a class="pai-b" href="'+E(O.sheetUrl)+'" target="_blank" rel="noopener"><i class="ti ti-table"></i>Sheet AI Ops</a>':''));
+  if(S.opsErr) return bar+'<div class="pai-msg">Không tải được Bảng phân công: '+E(S.opsErr)+'</div>';
+  if(!R.length) return bar+'<div class="pai-soon">'+(S.opsLoading||!S.ops?'Đang tải…':'Chưa có Bảng phân công — vào repo bigx-ai-ops › Actions › chạy “Đồng bộ Bảng phân công”.')+'</div>';
+  var nRun=0,nOff=0,gem=0,gcap=0;
+  var groups={}; R.forEach(function(a){ (groups[a.phong]=groups[a.phong]||[]).push(a); });
+  var rows=['Tuyển dụng','Truyền thông','Hệ thống'].concat(Object.keys(groups).filter(function(k){ return ['Tuyển dụng','Truyền thông','Hệ thống'].indexOf(k)<0; })).filter(function(k){ return groups[k]; }).map(function(k){
+    return '<tr class="ph-gh"><td colspan="7">'+E(k)+' <span>'+groups[k].length+' AI</span></td></tr>'+groups[k].map(function(a){
+      var st=liveSt(a.id)||OPS_ST[a.trangThai]||OPS_ST['dang-chay'], cap=Number(a.hanMuc)||0, q=Q[a.id], used=q?Number(q.dung)||0:0;
+      if(st[1]==='Đang chạy') nRun++; if(a.trangThai==='chua-cau-hinh'||a.trangThai==='sap-co') nOff++;
+      if(/^gemini/i.test(a.model)&&cap){ gcap+=cap; gem+=used; }
+      var qh=cap?'<div class="ph-q"><b>'+used+'</b>/'+cap+' '+E(a.donVi)+'<span class="ph-qb"><i class="'+(used>=cap?'ph-c-stop':used>=cap*.8?'ph-c-warn':'ph-c-run')+'" style="width:'+Math.min(100,Math.round(used/cap*100))+'%"></i></span></div>':'<span class="pai-muted">—</span>';
+      return '<tr><td><div class="pai-nm"><div><b>'+E(a.ten)+'</b> <span class="ph-role">'+E(a.vaiTro)+'</span><br><small>'+E(a.chayO)+'</small></div></div></td><td class="ph-mono">'+E(a.model)+'</td><td>'+qh+'</td><td>'+E(a.dauVao)+'</td><td>'+E(a.dauRa)+'</td><td><small>'+E(a.lich)+'</small></td><td><span class="pai-st '+st[0]+'">'+st[1]+'</span></td></tr>';
+    }).join('');
+  }).join('');
+  var kp='<div class="pai-kp"><div><small>AI đang chạy</small><b>'+nRun+' / '+R.length+'</b></div><div><small>Lượt Gemini hôm nay (repo)</small><b>'+gem+' / '+gcap+'</b></div><div><small>Chưa cấu hình / sắp có</small><b>'+nOff+'</b></div><div><small>Cập nhật</small><b style="font-size:15px;padding-top:6px">'+E((R[0]&&R[0].capNhat)||'—')+'</b></div></div>';
+  var note='<div class="pai-rules"><h4>CÁCH SỬA</h4><div>Sửa model, hạn mức, đầu vào/đầu ra ở file <b>agents.yaml</b> trong repo <b>bigx-ai-ops</b> → tự đồng bộ lên đây.</div><div>Hạn mức đếm theo ngày giờ Việt Nam; tới trần thì chỉ AI đó dừng, các AI khác vẫn chạy.</div></div>';
+  return bar+kp+'<div style="overflow:auto"><table class="pai-t"><thead><tr><th>AI · vai trò</th><th>Model</th><th>Hạn mức hôm nay</th><th>Đầu vào</th><th>Đầu ra</th><th>Lịch</th><th>Trạng thái</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+note;
+}
+var RUN_ST={ 'xong':['pai-st-run','Xong'], 'loi':['pai-st-stop','Lỗi'], 'bo-qua':['pai-st-off','Bỏ qua'], 'het-han-muc':['pai-st-warn','Hết hạn mức'] };
+function runsView(){
+  hcss(); if(!S.ops&&!S.opsLoading) setTimeout(loadOps,0);
+  var O=S.ops||{}, L=O.log||[], N={}; (O.registry||[]).forEach(function(a){ N[a.id]=a.ten; });
+  var bar=paiBar('Nhật ký chạy',(S.opsLoading?'đang tải…':'mỗi lần AI chạy ghi 1 dòng · 200 dòng gần nhất'),'<button class="pai-b" onclick="__paiOps()"><i class="ti ti-refresh"></i>Tải lại</button>');
+  if(S.opsErr) return bar+'<div class="pai-msg">Không tải được: '+E(S.opsErr)+'</div>';
+  if(!L.length) return bar+'<div class="pai-soon">'+(S.opsLoading||!S.ops?'Đang tải…':'Chưa có lần chạy nào.')+'</div>';
+  var rows=L.map(function(x){ var st=RUN_ST[x.ketQua]||['pai-st-off',x.ketQua];
+    return '<tr><td style="white-space:nowrap">'+E(x.luc)+'</td><td><b>'+E(N[x.id]||x.id)+'</b></td><td><span class="pai-st '+st[0]+'">'+E(st[1])+'</span></td><td>'+E(x.dung||'0')+'</td><td>'+E(x.ghiChu)+(x.link?' · <a href="'+E(x.link)+'" target="_blank" rel="noopener">mở</a>':'')+'</td></tr>'; }).join('');
+  return bar+'<div style="overflow:auto"><table class="pai-t"><thead><tr><th>Lúc</th><th>AI</th><th>Kết quả</th><th>Lượt</th><th>Ghi chú</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+window.__paiOps=function(){ S.ops=null; loadOps(); render(); };
 function taskRows(list){
   return list.map(function(t){ var open=S.open[t.id];
     return '<tr class="pai-row" onclick="__paiOpenT('+t.id+')"><td>#'+E(t.id)+'</td><td>'+E(t.text)+'</td><td>'+E(RN[t.robot]||t.robot)+'</td><td>'+E(t.from)+'</td><td>'+tst(t.status)+'</td><td style="white-space:nowrap">'+E(t.upd||t.at)+'</td></tr>'+
@@ -382,6 +427,9 @@ function hcss(){
 '.ph-hf{display:flex;justify-content:space-between;align-items:center;color:#A39A90;font-size:10px;margin-top:6px}.ph-hf span{display:flex;gap:2px;align-items:center}.ph-hf span i{width:9px;height:9px;border-radius:2px}.ph-hf b{color:#1E1A17;font-size:11px}'+
 '.ph-sn{font-size:10.5px;font-weight:500;border-radius:20px;padding:1px 8px 1px 7px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;margin-left:auto}.ph-sn:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}'+
 '.ph-s-run{background:#E5F4EA;color:#2E7D4F}.ph-s-warn{background:#FCEFD9;color:#A55A0A}.ph-s-stop{background:#FCE6E1;color:#C8362A}.ph-s-off{background:#F0EBE4;color:#6E665E}'+
+'.ph-gh td{background:#FBF8F3;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1E1A17;padding:9px 16px}.ph-gh span{color:#8C847B;font-weight:500;letter-spacing:0;text-transform:none;margin-left:6px}'+
+'.ph-role{font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:4px;background:#FFF6F1;color:#C4471A;margin-left:4px}.ph-mono{font-size:12px;white-space:nowrap}'+
+'.ph-q{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:11.5px;color:#8C847B}.ph-q b{color:#1E1A17}.ph-qb{display:inline-block;width:70px;height:5px;background:#EEE6DA;border-radius:3px;overflow:hidden}.ph-qb i{display:block;height:100%}'+
 '@media(max-width:1100px){.ph{grid-template-rows:auto auto auto}.ph-kp{grid-template-columns:1fr 1fr}.ph-r2,.ph-r3{grid-template-columns:1fr}.ph-cw{height:200px;flex:none}}';
   document.head.appendChild(s);
 }
@@ -455,7 +503,7 @@ function homeView(){
 window.__phGo=function(){ var el=document.getElementById('ph-cmd'), v=el?el.value.trim():''; if(!v) return; S.sub='chat'; S.draft=v; render(); window.__paiSend(); };
 function page(){
   css();
-  var V={home:homeView, chat:chatView, robot:robotView, task:taskView, lich:lichView, duyet:duyetView, sec:secView, log:logView, risk:riskView};
+  var V={home:homeView, runs:runsView, chat:chatView, robot:robotView, task:taskView, lich:lichView, duyet:duyetView, sec:secView, log:logView, risk:riskView};
   var body=(V[S.sub]||riskView)();
   return '<div class="pai-app">'+side()+'<section class="pai-main">'+body+'</section></div>';
 }
