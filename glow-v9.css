@@ -1,0 +1,99 @@
+/* ============================================================
+   BigX HR — glow-v9.css  (giao diện kiểu GlowClaw: cam · đen · kem — Brian duyệt 02/12/2026)
+   - Lớp phủ CUỐI CÙNG (sau earth-v8). KHÔNG sửa file cũ, không đổi dữ liệu/logic.
+   - Màn hình ≥ 901px: thanh menu ngang (#bx-topnav) chuyển thành thanh bên trái màu trắng.
+   - Gỡ dòng glow-v9.css + glow-v9.js khỏi index.html là web về y như earth-v8.
+   Palette: Cam #F26B3A · Đen #1E1A17 · Kem #F5F2ED / #EFEBE5 · Trắng
+   ============================================================ */
+:root,:root[data-theme=light],:root[data-theme=dark]{
+  --g-or:#F26B3A; --g-or2:#F7A27F; --g-orsoft:#FFF6F1; --g-orline:#F0E3DB; --g-ink:#1E1A17; --g-cream:#EFEBE5; --g-cream2:#F5F2ED;
+  --e-brown:#1E1A17; --e-cream:#EFEBE5; --e-blue:#F26B3A;
+  --x-bg:#EFEBE5; --x-app:#F5F2ED; --x-s1:#FFFFFF; --x-s2:#F7F3EE; --x-s3:#F0EBE4;
+  --x-line:#E6E0D8; --x-line2:#F0EBE4;
+  --x-tx:#1E1A17; --x-tx2:#3A342F; --x-mu:#6E665E; --x-fa:#8C847B;
+  --x-acc:#F26B3A; --x-accink:#C4471A; --x-acctx:#FFFFFF; --x-accsoft:rgba(242,107,58,.12);
+  --x-crit:#C8362A; --x-critbg:#FCE6E1; --x-high:#A55A0A; --x-highbg:#FCEFD9;
+  --x-norm:#2F5F8F; --x-normbg:#E6EEF6; --x-ok:#2E7D4F; --x-okbg:#E5F4EA;
+  --x-glass:#FFFFFF; --x-shadow:0 1px 2px rgba(30,26,23,.04),0 12px 30px -22px rgba(30,26,23,.28);
+  --x-sans:'Inter',-apple-system,'Segoe UI',sans-serif; --x-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --serif:'Inter',-apple-system,'Segoe UI',sans-serif; --sans:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --bg:#F5F2ED; --paper:#FFFFFF; --paper-2:#F7F3EE; --card2:#F7F3EE;
+  --line:#E6E0D8; --line-soft:#F0EBE4; --grid:#F0EBE4;
+  --ink:#1E1A17; --text:#3A342F; --muted:#6E665E; --faint:#8C847B;
+  --teal:#1E1A17; --teal-2:#1E1A17; --s1:#F26B3A; --s2:#1E1A17; --s3:#F7A27F; --s4:#A59C92;
+  --rust:#C8362A; --bad:#C8362A; --clay:#A55A0A; --warn:#A55A0A; --gold:#A55A0A; --good:#2E7D4F;
+  color-scheme:light;
+}
+
+/* ---------- chữ: Inter cho toàn web (trừ icon) ---------- */
+html body, html body *:not(.ti):not([class^="ti-"]):not(code):not(kbd):not(pre){font-family:'Inter',-apple-system,'Segoe UI',sans-serif!important}
+html body code,html body kbd,html body pre{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace!important}
+html,body{background:#EFEBE5!important;color:#3A342F}
+html body h1,html body h2,html body h3,html body .tb-title{letter-spacing:-.015em}
+
+/* ---------- khung nội dung: thẻ trắng bo 16 ---------- */
+.content{background:#FFFFFF!important;border:1px solid #E6E0D8!important;border-radius:18px!important;box-shadow:var(--x-shadow)!important}
+.topbar .tb-left,.topbar .tb-right{background:#FFFFFF!important;border:1px solid #E6E0D8!important;border-radius:14px!important;box-shadow:none!important}
+.topbar .tb-title{font-weight:700!important;color:#1E1A17!important}
+.topbar .tb-crumb{color:#8C847B!important;letter-spacing:.06em}
+.topbar .tb-icon{background:#FFF6F1!important;border:1px solid #F0E3DB!important;color:#F26B3A!important;border-radius:10px!important}
+.topbar .tb-tag{background:#FFF6F1!important;color:#C4471A!important;border-color:#F0E3DB!important}
+.topbar .tb-tag .dot{background:#F26B3A!important}
+
+/* ---------- nút / tab đang chọn: đen chữ trắng; nút chính: cam ---------- */
+html body .ctv-sub button.on,html body .ctv-seg button.on,html body .rv-sc.on{background:#1E1A17!important;color:#FFFFFF!important;border-color:#1E1A17!important}
+html body .bc-pdf{background:#F26B3A!important;color:#FFFFFF!important;border-color:#F26B3A!important}
+html body .ctv-card .t>i,html body .rv-prog>div{background:#F26B3A!important}
+html body .kcv-new{background:#F26B3A!important}
+
+/* ---------- menu: thanh bên trái kiểu GlowClaw (chỉ màn ≥ 901px) ---------- */
+@media (min-width:901px){
+  body.bx-topnav-on #main{padding-left:240px!important;box-sizing:border-box}
+  #bx-topnav{position:fixed!important;left:14px;top:14px;bottom:14px;width:214px;height:auto!important;margin:0!important;z-index:80;
+    flex-direction:column;align-items:stretch;gap:0;padding:14px 10px 12px!important;background:#FFFFFF!important;
+    border:1px solid #E6E0D8!important;border-radius:18px!important;box-shadow:var(--x-shadow)!important;overflow:hidden}
+  #bx-topnav .tn-brand{padding:2px 4px 12px;margin-bottom:6px;border-bottom:1px solid #F0EBE4}
+  #bx-topnav .tn-brand b{font-weight:700;color:#1E1A17}
+  #bx-topnav .tn-brand small{color:#8C847B}
+  #bx-topnav .tn-nav{flex-direction:column;align-items:stretch;gap:1px;flex:1;min-height:0;overflow-y:auto;padding-top:6px;scrollbar-width:none}
+  #bx-topnav .tn-nav::-webkit-scrollbar{display:none}
+  /* mục đơn (Bảng điều khiển) */
+  #bx-topnav .tn-nav>.tn-it{height:34px;padding:0 10px;border-radius:9px;font-size:13px;font-weight:500;color:#3A342F;justify-content:flex-start}
+  #bx-topnav .tn-nav>.tn-it>i.ti:first-child{font-size:16px;color:#6E665E}
+  /* nhóm (Vận hành, Phân tích, Phòng AI): thành tiêu đề nhỏ + danh sách luôn mở */
+  #bx-topnav .tn-dd{position:static}
+  #bx-topnav .tn-dd>.tn-grp{height:auto;padding:14px 10px 4px;background:transparent!important;color:#A39A90!important;font-size:10px;font-weight:600;
+    letter-spacing:.08em;text-transform:uppercase;pointer-events:none;border-radius:0}
+  #bx-topnav .tn-dd>.tn-grp>i{display:none}
+  #bx-topnav .tn-menu{position:static;opacity:1;transform:none;pointer-events:auto;min-width:0;padding:0;background:transparent!important;border:0!important;box-shadow:none!important}
+  #bx-topnav .tn-mi{gap:10px;padding:7px 10px;border-radius:9px}
+  #bx-topnav .tn-mi .tn-ico{width:auto;height:auto;background:none!important;color:#6E665E!important;border-radius:0}
+  #bx-topnav .tn-mi .tn-ico i{font-size:16px}
+  #bx-topnav .tn-mi .tn-tx b{font-size:13px;font-weight:500;color:#3A342F}
+  #bx-topnav .tn-mi .tn-tx b em{background:#FFF6F1;color:#F26B3A}
+  #bx-topnav .tn-mi .tn-tx small{display:none}
+  #bx-topnav .tn-mi:hover,#bx-topnav .tn-nav>.tn-it:hover{background:#F5F2ED!important}
+  /* đang chọn: nền đen chữ trắng */
+  #bx-topnav .tn-mi.on,#bx-topnav .tn-nav>.tn-it.on{background:#1E1A17!important}
+  #bx-topnav .tn-mi.on .tn-tx b,#bx-topnav .tn-nav>.tn-it.on{color:#FFFFFF!important}
+  #bx-topnav .tn-mi.on .tn-ico,#bx-topnav .tn-nav>.tn-it.on>i.ti:first-child{color:#FFFFFF!important}
+  /* chân: thẻ tài khoản */
+  #bx-topnav .tn-right{margin-top:8px;padding:10px 4px 0;border-top:1px solid #F0EBE4;gap:8px;flex-wrap:wrap}
+  #bx-topnav .tn-right .bx9-me{flex:1;min-width:0}
+  #bx-topnav .tn-right .bx9-me b{display:block;font-size:12px;color:#1E1A17;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #bx-topnav .tn-right .bx9-me small{display:block;font-size:10.5px;color:#8C847B}
+  #bx-topnav .tn-burger,#bx-topnav .tn-mob{display:none!important}
+  #bx-topnav .tn-theme-slot{display:none!important}
+  body.bx-topnav-on .content{margin:0 14px 14px 0!important}
+}
+.tn-av{background:#F26B3A!important;color:#FFFFFF!important}
+.tn-ro{background:#FFF6F1!important;color:#C4471A!important}
+
+/* ---------- banner tác vụ tự dừng ---------- */
+#pai-alert{background:#FCE6E1!important;border-color:#F5C9BF!important;color:#8E2A1A!important}
+
+/* ---------- bảng / nhãn ---------- */
+html body #content th{color:#6E665E!important}
+html body #content table{border-color:#F0EBE4}
+html body .pill.teal,html body .x5-p-ok,html body .ix-chip.c-ok,html body .rv-chip.rv-ok,html body .tone-ok{color:#2E7D4F!important}
+html body .rv-eval h4,html body .ctv-card .v,html body .ctv-lk,html body .ctv-ev b,html body .x5-p-acc{color:#1E1A17!important}
