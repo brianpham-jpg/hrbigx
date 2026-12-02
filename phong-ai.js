@@ -290,17 +290,17 @@ function robotView(){
   var nRun=0,nOff=0,gem=0,gcap=0;
   var groups={}; R.forEach(function(a){ (groups[a.phong]=groups[a.phong]||[]).push(a); });
   var rows=['Tuyển dụng','Truyền thông','Hệ thống'].concat(Object.keys(groups).filter(function(k){ return ['Tuyển dụng','Truyền thông','Hệ thống'].indexOf(k)<0; })).filter(function(k){ return groups[k]; }).map(function(k){
-    return '<tr class="ph-gh"><td colspan="7">'+E(k)+' <span>'+groups[k].length+' AI</span></td></tr>'+groups[k].map(function(a){
+    return '<tr class="ph-gh"><td colspan="6">'+E(k)+' <span>'+groups[k].length+' AI</span></td></tr>'+groups[k].map(function(a){
       var st=liveSt(a.id)||OPS_ST[a.trangThai]||OPS_ST['dang-chay'], cap=Number(a.hanMuc)||0, q=Q[a.id], used=q?Number(q.dung)||0:0;
       if(st[1]==='Đang chạy') nRun++; if(a.trangThai==='chua-cau-hinh'||a.trangThai==='sap-co') nOff++;
       if(/^gemini/i.test(a.model)&&cap){ gcap+=cap; gem+=used; }
       var qh=cap?'<div class="ph-q"><b>'+used+'</b>/'+cap+' '+E(a.donVi)+'<span class="ph-qb"><i class="'+(used>=cap?'ph-c-stop':used>=cap*.8?'ph-c-warn':'ph-c-run')+'" style="width:'+Math.min(100,Math.round(used/cap*100))+'%"></i></span></div>':'<span class="pai-muted">—</span>';
-      return '<tr><td><div class="pai-nm"><div><b>'+E(a.ten)+'</b> <span class="ph-role">'+E(a.vaiTro)+'</span><br><small>'+E(a.chayO)+'</small></div></div></td><td class="ph-mono">'+E(a.model)+'</td><td>'+qh+'</td><td>'+E(a.dauVao)+'</td><td>'+E(a.dauRa)+'</td><td><small>'+E(a.lich)+'</small></td><td><span class="pai-st '+st[0]+'">'+st[1]+'</span></td></tr>';
+      return '<tr><td class="ph-ai"><b>'+E(a.ten)+'</b> <span class="ph-role">'+E(a.vaiTro)+'</span><small>'+E(a.chayO)+'</small></td><td class="ph-mono">'+E(a.model)+'</td><td>'+qh+'</td><td class="ph-io"><span><em>Vào</em>'+E(a.dauVao)+'</span><span><em>Ra</em>'+E(a.dauRa)+'</span></td><td><small>'+E(a.lich)+'</small></td><td class="ph-stc"><span class="pai-st '+st[0]+'">'+st[1]+'</span></td></tr>';
     }).join('');
   }).join('');
   var kp='<div class="pai-kp"><div><small>AI đang chạy</small><b>'+nRun+' / '+R.length+'</b></div><div><small>Lượt Gemini hôm nay (repo)</small><b>'+gem+' / '+gcap+'</b></div><div><small>Chưa cấu hình / sắp có</small><b>'+nOff+'</b></div><div><small>Cập nhật</small><b style="font-size:15px;padding-top:6px">'+E((R[0]&&R[0].capNhat)||'—')+'</b></div></div>';
   var note='<div class="pai-rules"><h4>CÁCH SỬA</h4><div>Sửa model, hạn mức, đầu vào/đầu ra ở file <b>agents.yaml</b> trong repo <b>bigx-ai-ops</b> → tự đồng bộ lên đây.</div><div>Hạn mức đếm theo ngày giờ Việt Nam; tới trần thì chỉ AI đó dừng, các AI khác vẫn chạy.</div></div>';
-  return bar+kp+'<div style="overflow:auto"><table class="pai-t"><thead><tr><th>AI · vai trò</th><th>Model</th><th>Hạn mức hôm nay</th><th>Đầu vào</th><th>Đầu ra</th><th>Lịch</th><th>Trạng thái</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+note;
+  return bar+kp+'<div style="overflow:auto"><table class="pai-t ph-reg"><thead><tr><th>AI · vai trò</th><th>Model</th><th>Hạn mức hôm nay</th><th>Đầu vào → Đầu ra</th><th>Lịch</th><th>Trạng thái</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+note;
 }
 var RUN_ST={ 'xong':['pai-st-run','Xong'], 'loi':['pai-st-stop','Lỗi'], 'bo-qua':['pai-st-off','Bỏ qua'], 'het-han-muc':['pai-st-warn','Hết hạn mức'] };
 function runsView(){
@@ -428,6 +428,8 @@ function hcss(){
 '.ph-sn{font-size:10.5px;font-weight:500;border-radius:20px;padding:1px 8px 1px 7px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;margin-left:auto}.ph-sn:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}'+
 '.ph-s-run{background:#E5F4EA;color:#2E7D4F}.ph-s-warn{background:#FCEFD9;color:#A55A0A}.ph-s-stop{background:#FCE6E1;color:#C8362A}.ph-s-off{background:#F0EBE4;color:#6E665E}'+
 '.ph-gh td{background:#FBF8F3;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1E1A17;padding:9px 16px}.ph-gh span{color:#8C847B;font-weight:500;letter-spacing:0;text-transform:none;margin-left:6px}'+
+'.ph-reg td{padding:10px 12px;vertical-align:top}.ph-reg th{padding:9px 12px;white-space:nowrap}.ph-ai{min-width:170px}.ph-ai b{white-space:nowrap}.ph-ai small{display:block;color:#8C847B;margin-top:2px}'+
+'.ph-io{min-width:220px;font-size:12px;line-height:1.45}.ph-io span{display:block}.ph-io em{font-style:normal;font-size:10px;font-weight:600;color:#8C847B;display:inline-block;width:26px}.ph-stc{white-space:nowrap}.ph-reg .ph-mono{white-space:normal;min-width:110px}'+
 '.ph-role{font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:4px;background:#FFF6F1;color:#C4471A;margin-left:4px}.ph-mono{font-size:12px;white-space:nowrap}'+
 '.ph-q{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:11.5px;color:#8C847B}.ph-q b{color:#1E1A17}.ph-qb{display:inline-block;width:70px;height:5px;background:#EEE6DA;border-radius:3px;overflow:hidden}.ph-qb i{display:block;height:100%}'+
 '@media(max-width:1100px){.ph{grid-template-rows:auto auto auto}.ph-kp{grid-template-columns:1fr 1fr}.ph-r2,.ph-r3{grid-template-columns:1fr}.ph-cw{height:200px;flex:none}}';
