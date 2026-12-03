@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '3';
+  var VER = '4';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -70,6 +70,7 @@
 
   /* ---------- biểu đồ + nhận xét + KPI ---------- */
   var base = { textStyle: { fontFamily: 'Inter' }, animationDuration: 1200, animationEasing: 'cubicOut', tooltip: { trigger: 'axis', confine: true } };
+  BX.kmax = function (k) { return function (v) { return Math.max(v.max, Math.ceil(k * 1.15)); }; };
   BX.ax = { axisLine: { lineStyle: { color: C.ln } }, axisTick: { show: false }, axisLabel: { color: C.mu, fontSize: 10 } };
   BX.ay = { splitLine: { lineStyle: { color: C.ln, type: 'dashed' } }, axisLabel: { color: C.mu, fontSize: 10 } };
   BX.chart = function (el, opt) {
