@@ -194,8 +194,8 @@ function riskView(){
   var bar='<div class="pai-bar"><div class="t">Rủi ro hệ thống'+(S.loading?'<small>đang tải…</small>':'')+'</div>'+
     (admin?'<button class="pai-b" '+(S.busy?'disabled':'')+' onclick="__paiAct(\'guardCheckNow\')"><i class="ti ti-refresh"></i>Kiểm tra ngay</button>':'')+'</div>';
   if(!d) return bar+(S.error?'<div class="pai-msg">Không tải được: '+E(S.error)+'</div>':'<div class="pai-soon">Đang tải…</div>');
-  var kp='<div class="pai-kp"><div><small>Tác vụ đang chạy</small><b>'+nRun+'</b></div><div><small>Đã tự dừng</small><b'+(nStop?' style="color:#A3301E"':'')+'>'+nStop+'</b></div>'+
-    '<div><small>Cảnh báo</small><b'+(nWarn?' style="color:#7A4F08"':'')+'>'+nWarn+'</b></div><div><small>Kiểm tra gần nhất</small><b style="font-size:15px;padding-top:6px">'+E(d.checkedAt||'—')+' · mỗi '+(d.every||15)+' phút</b></div></div>';
+  var kp='<div class="pai-kp"><div><small>Tác vụ đang chạy</small><b>'+nRun+'</b></div><div><small>Đã tự dừng</small><b'+(nStop?' style="color:#c8402f"':'')+'>'+nStop+'</b></div>'+
+    '<div><small>Cảnh báo</small><b'+(nWarn?' style="color:#b07810"':'')+'>'+nWarn+'</b></div><div><small>Kiểm tra gần nhất</small><b style="font-size:15px;padding-top:6px">'+E(d.checkedAt||'—')+' · mỗi '+(d.every||15)+' phút</b></div></div>';
   var F=S.filter, tb='<div class="pai-tb">'+[['all','Tất cả'],['stop','Đã dừng'],['warn','Cảnh báo']].map(function(o){ return '<span class="'+(F===o[0]?'on':'')+'" onclick="__paiF(\''+o[0]+'\')">'+o[1]+'</span>'; }).join('')+'</div>';
   var rows=J.filter(function(j){ return F==='all'||j.status===F; }).map(function(j){
     var btn='';
@@ -205,7 +205,7 @@ function riskView(){
     }
     var note=j.status==='stop'?'<span class="err">'+E(j.note)+'</span>':E(j.note||'—');
     return '<tr'+(j.status==='stop'?' class="stop"':'')+'><td><b>'+E(j.name)+'</b><br><small>'+E(j.sub)+'</small></td><td>'+E(j.check)+'</td><td>'+st(j.status)+'</td><td>'+E(j.last||'—')+'</td><td>'+note+'</td><td style="text-align:right">'+btn+'</td></tr>';
-  }).join('')||'<tr><td colspan="6" style="color:var(--x-fa,#7A6252)">Không có tác vụ nào.</td></tr>';
+  }).join('')||'<tr><td colspan="6" style="color:var(--x-fa,#555559)">Không có tác vụ nào.</td></tr>';
   var tbl='<table class="pai-t"><thead><tr><th>Tác vụ</th><th>Kiểm tra</th><th>Trạng thái</th><th>Lần chạy cuối</th><th>Ghi chú</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>';
   var rules='<div class="pai-rules"><h4>QUY TẮC TỰ DỪNG</h4>'+(d.rules||[]).map(function(r){ return '<div>'+E(r)+'</div>'; }).join('')+'</div>';
   return bar+(S.error?'<div class="pai-msg">'+E(S.error)+'</div>':'')+kp+tb+tbl+rules;
@@ -214,7 +214,7 @@ function logView(){
   var L=(S.data&&S.data.log)||[];
   return '<div class="pai-bar"><div class="t">Nhật ký<small>Rủi ro hệ thống · 20 dòng gần nhất</small></div></div>'+
     '<div class="pai-log"><table class="pai-t"><thead><tr><th>Lúc</th><th>Tác vụ</th><th>Sự kiện</th></tr></thead><tbody>'+
-    (L.map(function(x){ return '<tr><td style="white-space:nowrap">'+E(x.at)+'</td><td>'+E(x.who)+'</td><td>'+E(x.msg)+'</td></tr>'; }).join('')||'<tr><td colspan="3" style="color:var(--x-fa,#7A6252)">Chưa có sự kiện.</td></tr>')+
+    (L.map(function(x){ return '<tr><td style="white-space:nowrap">'+E(x.at)+'</td><td>'+E(x.who)+'</td><td>'+E(x.msg)+'</td></tr>'; }).join('')||'<tr><td colspan="3" style="color:var(--x-fa,#555559)">Chưa có sự kiện.</td></tr>')+
     '</tbody></table></div>';
 }
 
@@ -284,7 +284,7 @@ function secView(){
   var btn=admin?'<button class="pai-b dk"'+(S.busy?' disabled':'')+' onclick="__paiScan()"><i class="ti ti-shield-search"></i>'+(S.busy==='scan'?'Đang quét…':'Quét ngay')+'</button>':'';
   if(!s) return paiBar('Bảo mật','')+waitMsg()+'<div class="pai-soon">Chưa có kết quả quét.</div>';
   var ok=s.checks.filter(function(c){return c.ok;}).length;
-  var kp='<div class="pai-kp"><div><small>Điểm bảo mật</small><b'+(s.score<100?' style="color:#A3301E"':'')+'>'+s.score+'</b></div><div><small>Đạt</small><b>'+ok+'/'+s.checks.length+'</b></div><div><small>Lịch quét</small><b style="font-size:15px;padding-top:6px">Mỗi ngày 22:00</b></div><div><small>Quét gần nhất</small><b style="font-size:15px;padding-top:6px">'+E(s.at)+'</b></div></div>';
+  var kp='<div class="pai-kp"><div><small>Điểm bảo mật</small><b'+(s.score<100?' style="color:#c8402f"':'')+'>'+s.score+'</b></div><div><small>Đạt</small><b>'+ok+'/'+s.checks.length+'</b></div><div><small>Lịch quét</small><b style="font-size:15px;padding-top:6px">Mỗi ngày 22:00</b></div><div><small>Quét gần nhất</small><b style="font-size:15px;padding-top:6px">'+E(s.at)+'</b></div></div>';
   var rows=s.checks.map(function(c){ return '<tr'+(c.ok?'':' class="stop"')+'><td><b>'+E(c.name)+'</b></td><td><span class="pai-st '+(c.ok?'pai-st-run':'pai-st-stop')+'">'+(c.ok?'Đạt':'Không đạt')+'</span></td><td>'+E(c.detail)+'</td></tr>'; }).join('');
   return paiBar('Bảo mật','quét tự động, không đọc dữ liệu ứng viên',btn)+waitMsg()+kp+'<table class="pai-t"><thead><tr><th>Hạng mục</th><th>Kết quả</th><th>Chi tiết</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
@@ -602,11 +602,11 @@ document.addEventListener('click',function(e){ if(!S.pgPop) return; if(e.target.
 
 /* ---------- Sức khoẻ hệ thống: gộp Rủi ro · Bảo mật · Nhật ký chạy · Nhật ký giám sát ---------- */
 var HEALTH=[['risk','Rủi ro'],['sec','Bảo mật'],['runs','Nhật ký chạy'],['log','Nhật ký giám sát']];
-function healthTabs(){ return '<div class="pai-tb" style="background:#fff">'+HEALTH.map(function(h){ return '<span class="'+(S.sub===h[0]?'on':'')+'" onclick="__paiSub(\''+h[0]+'\')">'+h[1]+'</span>'; }).join('')+'</div>'; }
+function healthTabs(){ return '<div class="pai-tb" style="background:#fbfbfb">'+HEALTH.map(function(h){ return '<span class="'+(S.sub===h[0]?'on':'')+'" onclick="__paiSub(\''+h[0]+'\')">'+h[1]+'</span>'; }).join('')+'</div>'; }
 
 function pgHome7(){ if(!S.ops) return null; var D=pgData(), last=Object.keys(D).filter(function(d){ return D[d].v!=null; }).sort().pop(); if(!last) return null;
   var L=pgDays(pgAdd(last,-6),last), PL=pgDays(pgAdd(last,-13),pgAdd(last,-7)); return { s:pgSum(D,L), ps:pgSum(D,PL), last:last }; }
-function pgHome(pg){ if(!pg) return '<div class="ph-emp" style="color:#B8AFA6">'+(S.opsErr?'Không tải được số liệu':'Đang tải…')+'</div>';
+function pgHome(pg){ if(!pg) return '<div class="ph-emp" style="color:#636369">'+(S.opsErr?'Không tải được số liệu':'Đang tải…')+'</div>';
   var r=pg.s.v?pg.s.e/pg.s.v*100:0;
   return '<div class="ph-pgv">'+
     [['Lượt xem',pgNf(pg.s.v)],['Tương tác',pgNf(r)+'%'],['Bài đăng',pgNf(pg.s.p)]].map(function(x){ return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'; }).join('')+'</div>'+
