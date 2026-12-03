@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '2';
+  var VER = '3';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -86,7 +86,7 @@
   BX.kcard = function (o) { return '<div class="k' + (o.hl ? ' or' : '') + '"><div class="t"><i class="ti ' + o.icon + '"></i>' + o.label + '</div><b>' + o.value + '</b>' + (o.pill ? '<span class="pill ' + (o.pc || '') + '">' + o.pill + '</span>' : '') + (o.spark ? '<div class="sk" id="' + o.spark + '"></div>' : '') + '</div>'; };
   /* KPI tiến độ: thực tế / mục tiêu, kèm dự báo cuối kỳ theo nhịp hiện tại */
   BX.kpi = function (o) {
-    var p = o.target ? Math.min(100, o.value / o.target * 100) : 0, fc = o.elapsed > 0 ? o.value / o.elapsed : 0, cls = fc >= 1 ? 'up' : fc >= .8 ? 'w' : 'dn';
+    var p = o.target ? Math.min(100, o.value / o.target * 100) : 0, fc = o.elapsed > 0 && o.target ? o.value / o.elapsed / o.target : 0, cls = fc >= 1 ? 'up' : fc >= .8 ? 'w' : 'dn';
     var dub = o.elapsed > 0 ? 'Dự báo cuối ' + o.period + ': <b>' + BX.n(o.value / o.elapsed) + '</b> / ' + BX.n(o.target) + (fc >= 1 ? ' — đạt KPI.' : ' — thiếu ' + BX.n(o.target - o.value / o.elapsed) + ', cần tăng tốc.') : '';
     return '<div class="kpi"><div class="r"><span>' + o.label + '</span></div><div class="r"><b>' + BX.n(o.value) + '</b><small>/ ' + BX.n(o.target) + ' ' + (o.unit || '') + '</small><span class="pill ' + cls + '">' + BX.n(p, 0) + '%</span></div>' +
       '<div class="bar"><i style="width:0" data-w="' + p + '"></i></div><p>' + dub + '</p></div>';
