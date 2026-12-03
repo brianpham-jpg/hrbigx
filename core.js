@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '5';
+  var VER = '6';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -53,7 +53,10 @@
       if (!opt.noCache) { try { localStorage.setItem(key, JSON.stringify(d)); } catch (e) { /* đầy bộ nhớ: bỏ qua lưu tạm */ } }
       return d;
     });
-    if (opt.cached) { try { var c = JSON.parse(localStorage.getItem(key) || 'null'); if (c) opt.cached(c); } catch (e) { localStorage.removeItem(key); } }
+    var c = null; try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { localStorage.removeItem(key); }
+    if (c && opt.cached) opt.cached(c);
+    /* fast: có bản lưu thì trả ngay, bản mới tải ngầm để lần mở sau dùng */
+    if (c && opt.fast) { p.catch(function () { /* giữ bản lưu khi mạng lỗi */ }); return Promise.resolve(c); }
     return p;
   };
   BX.post = function (body) {
@@ -65,7 +68,7 @@
   /* dữ liệu tuyển dụng dùng chung (Bảng điều khiển + Tuyển dụng + Kho CV) */
   BX.td = function (fresh) {
     if (BX.data.td && !fresh) return Promise.resolve(BX.data.td);
-    return BX.api('', fresh ? { fresh: 1 } : null).then(function (d) { BX.data.td = d; return d; });
+    return BX.api('', fresh ? { fresh: 1 } : null, { fast: !fresh }).then(function (d) { BX.data.td = d; return d; });
   };
 
   /* ---------- biểu đồ + nhận xét + KPI ---------- */
