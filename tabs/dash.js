@@ -49,7 +49,7 @@
         series: [{ type: 'bar', barWidth: '48%', data: weeks.map(function (w, i) { var v = wk[w]; return { value: v, itemStyle: { color: i === weeks.length - 1 ? C.or : v >= KPI_CTV_TUAN ? C.ink : C.or3, borderRadius: [6, 6, 0, 0] } }; }),
           markLine: { symbol: 'none', data: [{ yAxis: KPI_CTV_TUAN }], lineStyle: { color: C.bad, type: 'dashed' }, label: { formatter: 'KPI 50', position: 'insideEndTop', color: C.bad, fontSize: 10 } } }] });
       funnel('d2', F); funnel('d4', TF);
-      BX.chart('d3', { grid: { left: 40, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: days }, BX.ax), yAxis: Object.assign({ type: 'value' }, BX.ay),
+      BX.chart('d3', { grid: { left: 44, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: days }, BX.ax), yAxis: Object.assign({ type: 'value', max: BX.kmax(KPI_VIEW_THANG / dim) }, BX.ay),
         series: [{ type: 'line', data: vals, smooth: true, symbol: 'none', lineStyle: { color: C.or, width: 2.4 }, areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(242,107,58,.3)' }, { offset: 1, color: 'rgba(242,107,58,0)' }] } },
           markLine: { symbol: 'none', data: [{ yAxis: Math.round(KPI_VIEW_THANG / dim) }], lineStyle: { color: C.bad, type: 'dashed' }, label: { formatter: 'cần/ngày', color: C.bad, fontSize: 10 } } }] });
     }
