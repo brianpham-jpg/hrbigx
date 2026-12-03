@@ -28,7 +28,7 @@ window.go=function(id){
 };
 
 /* ---------- 2. Tiện ích ---------- */
-var C={s1:'#9377E6',s2:'#CF7F3F',s3:'#6A80DB',s4:'#2FB59E',s5:'#6B7488',light:'#3A4560',ink:'#E8ECF3',mut:'#A7B0C2',grid:'#263045',er:'#E36B6B',wa:'#E0A84A',ok:'#4FBF8F',in:'#8FA0F0'};
+var C={s1:'#9377E6',s2:'#CF7F3F',s3:'#6A80DB',s4:'#2FB59E',s5:'#6B7488',light:'#3A4560',ink:'#E8ECF3',mut:'#A7B0C2',grid:'#263045',er:'#c8402f',wa:'#b07810',ok:'#2e8152',in:'#8FA0F0'};
 var F='"Be Vietnam Pro",system-ui,sans-serif';
 function E(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 function vn(x,d){ if(x==null||isNaN(x)) return '—'; var v=(d==null?Math.round(x*10)/10:Number(x).toFixed(d)); return String(v).replace('.',','); }
@@ -44,7 +44,7 @@ function evalBox(items,rule){
   return '<div class="ix-eval"><h4>ĐÁNH GIÁ TỰ ĐỘNG</h4>'+items.map(function(x){ return '<div class="ix-ev"><span class="ix-chip '+CHIP[x[0]][0]+'">'+CHIP[x[0]][1]+'</span><div>'+x[1]+'</div></div>'; }).join('')+
     (rule?'<div class="ix-rule">Cách đánh giá: '+rule+'</div>':'')+'</div>';
 }
-function kpi(v,l,d,tone){ return '<div class="ix-kpi"><div class="v">'+v+'</div><div class="l">'+l+'</div>'+(d?'<div class="d" style="color:'+({ok:C.ok,wa:C.wa,er:C.er}[tone]||C.mut)+'">'+d+'</div>':'')+'</div>'; }
+function kpi(v,l,d,tone){ return '<div class="ix-kpi"><div class="v">'+v+'</div><div class="l">'+l+'</div>'+(d?'<div class="d" style="color:'+({ok:C.ok,wa:C.wa,er:C.er}[tone]||'#636369')+'">'+d+'</div>':'')+'</div>'; }
 function card(id,title,sub,h){ return '<div class="ix-card"><div class="ct">'+title+'</div><div class="cs">'+sub+'</div>'+(id?'<div id="'+id+'" class="ix-chart'+(h?' '+h:'')+'"></div>':'')+'</div>'; }
 function block(title,tab,q,inner){ return '<div class="ix-block"><div class="ix-bh"><h2>'+title+'</h2><span class="ix-tab">'+tab+'</span></div><div class="ix-q">'+q+'</div>'+inner+'</div>'; }
 
@@ -116,8 +116,8 @@ function blockRecruit(){
     var h='<tr><th class="l">Vị trí</th>'+STEPS.map(function(s){return '<th>'+s+'</th>';}).join('')+'</tr>';
     rows.concat([{k:'Toàn công ty',f:tot,total:true}]).forEach(function(p){ var v=p.f, worst=-1, wv=2;
       for(var i=1;i<v.length;i++){ if(v[i-1]>=3){ var r=v[i]/v[i-1]; if(r<wv){wv=r;worst=i;} } }
-      h+='<tr'+(p.total?' class="tot"':'')+'><td class="l">'+E(p.k)+'</td>'+v.map(function(x,i){ if(!i) return '<td style="background:#1C2436"><b>'+x+'</b></td>';
-        var r=v[i-1]?x/v[i-1]:null, bg=i===worst?'rgba(227,107,107,.16)':(r==null?'#1C2436':(r>=0.5?'rgba(47,181,158,.16)':'#1C2436'));
+      h+='<tr'+(p.total?' class="tot"':'')+'><td class="l">'+E(p.k)+'</td>'+v.map(function(x,i){ if(!i) return '<td style="background:#f6f6f6"><b>'+x+'</b></td>';
+        var r=v[i-1]?x/v[i-1]:null, bg=i===worst?'rgba(200,64,47,0.16)':(r==null?'#f6f6f6':(r>=0.5?'rgba(46,129,82,0.16)':'#f6f6f6'));
         return '<td style="background:'+bg+(i===worst?';color:'+C.er:'')+'"><b>'+x+'</b><small>'+(r==null?'—':vn(r*100)+'%')+'</small></td>'; }).join('')+'</tr>'; });
     var t=document.getElementById('ix-b1'); if(t) t.innerHTML=h;
     hbar('ix-b2',offPos.map(function(p){return p.k;}),[{name:'Nhận offer',data:offPos.map(function(p){return p.hire;}),color:C.s1},{name:'Từ chối',data:offPos.map(function(p){return p.off-p.hire;}),color:C.s2}],
@@ -148,31 +148,31 @@ function blockRecruit(){
 function injectCss(){
   if(document.getElementById('ix-css')) return;
   var s=document.createElement('style'); s.id='ix-css'; s.textContent=
-  '.ix{font-family:"Be Vietnam Pro",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#D2D8E3;max-width:1180px}'+
-  '.ix-block{background:#1C2436;border:1px solid #263045;border-radius:14px;padding:18px 20px 16px;margin:26px 0 8px}'+
-  '.ix-bh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ix-bh h2{font-size:17px;color:#E8ECF3;margin:0;font-weight:600}'+
-  '.ix-tab{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(106,128,219,.16);color:#8FA0F0}'+
-  '.ix-q{font-size:12.5px;color:#A7B0C2;margin:4px 0 12px}'+
+  '.ix{font-family:"Be Vietnam Pro",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#414144;max-width:1180px}'+
+  '.ix-block{background:#f6f6f6;border:1px solid #dedee0;border-radius:14px;padding:18px 20px 16px;margin:26px 0 8px}'+
+  '.ix-bh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ix-bh h2{font-size:17px;color:#161618;margin:0;font-weight:600}'+
+  '.ix-tab{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(42,114,181,0.16);color:#2a72b5}'+
+  '.ix-q{font-size:12.5px;color:#636369;margin:4px 0 12px}'+
   '.ix-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}'+
-  '.ix-kpi{border:1px solid #263045;border-radius:10px;padding:10px 12px}.ix-kpi .v{font-size:22px;font-weight:700;color:#E8ECF3;line-height:1.15}'+
-  '.ix-kpi .l{font-size:11.5px;color:#A7B0C2;margin-top:2px}.ix-kpi .d{font-size:11.5px;font-weight:600;margin-top:4px}'+
+  '.ix-kpi{border:1px solid #dedee0;border-radius:10px;padding:10px 12px}.ix-kpi .v{font-size:22px;font-weight:700;color:#161618;line-height:1.15}'+
+  '.ix-kpi .l{font-size:11.5px;color:#636369;margin-top:2px}.ix-kpi .d{font-size:11.5px;font-weight:600;margin-top:4px}'+
   '.ix-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ix-g3{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}.ix-mt{margin-top:14px}'+
-  '.ix-card{border:1px solid #263045;border-radius:12px;padding:12px 14px 8px;min-width:0;background:#1C2436}'+
-  '.ix-card .ct{font-size:13.8px;font-weight:600;color:#E8ECF3}.ix-card .cs{font-size:11.5px;color:#A7B0C2;margin:2px 0 6px}'+
+  '.ix-card{border:1px solid #dedee0;border-radius:12px;padding:12px 14px 8px;min-width:0;background:#f6f6f6}'+
+  '.ix-card .ct{font-size:13.8px;font-weight:600;color:#161618}.ix-card .cs{font-size:11.5px;color:#636369;margin:2px 0 6px}'+
   '.ix-chart{width:100%;height:260px}.ix-chart.sm{height:210px}.ix-chart.tall{height:300px}'+
-  '.ix-eval{margin-top:14px;border-top:1px dashed #263045;padding-top:12px}.ix-eval h4{font-size:12px;letter-spacing:.06em;color:#A7B0C2;margin:0 0 8px;font-weight:600}'+
-  '.ix-ev{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.55;margin:6px 0}.ix-ev b{color:#E8ECF3}'+
+  '.ix-eval{margin-top:14px;border-top:1px dashed #dedee0;padding-top:12px}.ix-eval h4{font-size:12px;letter-spacing:.06em;color:#636369;margin:0 0 8px;font-weight:600}'+
+  '.ix-ev{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.55;margin:6px 0}.ix-ev b{color:#161618}'+
   '.ix-chip{flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:1px;white-space:nowrap}'+
-  '.c-ok{background:rgba(47,181,158,.14);color:#4FBF8F}.c-wa{background:rgba(224,168,74,.14);color:#E0A84A}.c-er{background:rgba(227,107,107,.14);color:#E36B6B}.c-in{background:rgba(106,128,219,.16);color:#8FA0F0}'+
-  '.ix-rule{font-size:11.3px;color:#A7B0C2;margin-top:8px;font-style:italic}.ix-foot{font-size:11.8px;color:#A7B0C2;margin-top:10px;line-height:1.5}'+
+  '.c-ok{background:rgba(46,129,82,0.14);color:#2e8152}.c-wa{background:rgba(176,120,16,0.14);color:#b07810}.c-er{background:rgba(200,64,47,0.14);color:#c8402f}.c-in{background:rgba(42,114,181,0.16);color:#2a72b5}'+
+  '.ix-rule{font-size:11.3px;color:#636369;margin-top:8px;font-style:italic}.ix-foot{font-size:11.8px;color:#636369;margin-top:10px;line-height:1.5}'+
   '.ix-scroll{overflow-x:auto}table.ix-t{width:100%;border-collapse:separate;border-spacing:2px;font-size:12px}'+
-  'table.ix-t th{font-weight:600;color:#A7B0C2;font-size:10.8px;padding:4px;text-align:center;white-space:nowrap;background:none;border:0}'+
-  'table.ix-t th.l,table.ix-t td.l{text-align:left;color:#E8ECF3;font-weight:500;white-space:nowrap}'+
-  'table.ix-t td{text-align:center;padding:6px 4px;border-radius:5px;color:#E8ECF3;border:0}table.ix-t td small{display:block;font-size:10px;color:#A7B0C2}table.ix-t tr.tot td{font-weight:700}'+
+  'table.ix-t th{font-weight:600;color:#636369;font-size:10.8px;padding:4px;text-align:center;white-space:nowrap;background:none;border:0}'+
+  'table.ix-t th.l,table.ix-t td.l{text-align:left;color:#161618;font-weight:500;white-space:nowrap}'+
+  'table.ix-t td{text-align:center;padding:6px 4px;border-radius:5px;color:#161618;border:0}table.ix-t td small{display:block;font-size:10px;color:#636369}table.ix-t tr.tot td{font-weight:700}'+
   'table.ix-ls{width:100%;border-collapse:collapse;font-size:12.3px;margin-top:6px;border:0;background:none}'+
-  'table.ix-ls th{text-align:left;color:#A7B0C2;font-weight:600;font-size:11px;padding:5px 6px;border-bottom:1px solid #263045;background:none}'+
-  'table.ix-ls td{padding:5px 6px;border-bottom:1px solid #263045;color:#E8ECF3}'+
-  '.ix-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600}.p-er{background:rgba(227,107,107,.14);color:#E36B6B}.p-wa{background:rgba(224,168,74,.14);color:#E0A84A}.p-in{background:rgba(106,128,219,.16);color:#8FA0F0}'+
+  'table.ix-ls th{text-align:left;color:#636369;font-weight:600;font-size:11px;padding:5px 6px;border-bottom:1px solid #dedee0;background:none}'+
+  'table.ix-ls td{padding:5px 6px;border-bottom:1px solid #dedee0;color:#161618}'+
+  '.ix-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600}.p-er{background:rgba(200,64,47,0.14);color:#c8402f}.p-wa{background:rgba(176,120,16,0.14);color:#b07810}.p-in{background:rgba(42,114,181,0.16);color:#2a72b5}'+
   '@media(max-width:900px){.ix-kpis{grid-template-columns:repeat(2,1fr)}.ix-g2,.ix-g3{grid-template-columns:1fr}}';
   document.head.appendChild(s);
 }
