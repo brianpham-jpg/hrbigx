@@ -45,7 +45,7 @@ var prevGo=window.__v3PrevGo||window.go; window.__v3PrevGo=prevGo;
 window.go=function(id){ prevGo.apply(this,arguments); try{ markRail(id); }catch(e){} };
 
 /* ================= 2. TIỆN ÍCH ================= */
-var C={s1:'#9377E6',s2:'#CF7F3F',s3:'#6A80DB',s4:'#23A08C',ink:'#E8ECF3',ink2:'#D2D8E3',mute:'#A7B0C2',line:'#263045',grid:'#222B3D',card:'#171E2E',good:'#4FBF8F',warn:'#E0A84A',bad:'#E36B6B',slate:'#2C3650'};
+var C={s1:'#9377E6',s2:'#CF7F3F',s3:'#6A80DB',s4:'#2e8152',ink:'#E8ECF3',ink2:'#D2D8E3',mute:'#A7B0C2',line:'#263045',grid:'#222B3D',card:'#171E2E',good:'#4FBF8F',warn:'#E0A84A',bad:'#E36B6B',slate:'#2C3650'};
 var FONT='"Be Vietnam Pro",system-ui,sans-serif';
 var ANIM={animationDuration:1000,animationEasing:'cubicOut',animationDurationUpdate:600};
 var TIP={trigger:'axis',backgroundColor:'#0B0F17',borderColor:'#2A3348',borderWidth:1,padding:[8,11],textStyle:{color:'#D5DAE3',fontFamily:FONT,fontSize:12},extraCssText:'border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.4)'};
@@ -186,7 +186,7 @@ R.rec=function(){
   drawAI();
   var f=d.fun, h='', drops=[];
   f.forEach(function(s,i){ if(i){ var r=P(s.n,f[i-1].n); drops.push(r); h+='<div class="v3-drop'+(r<20?' big':'')+'">↓ '+r+'% đi tiếp</div>'; }
-    h+='<div class="v3-fs"><div class="lab"><span>'+s.label+'</span><b>'+s.n+'</b></div><div class="v3-bar"><span data-w="'+(f[0].n?s.n/f[0].n*100:0)+'" style="background:'+(i===f.length-1?C.s4:['#7B4FD6','#8C66DC','#9A7FE3','#A48CE6','#B09BEA'][i])+'"></span></div></div>'; });
+    h+='<div class="v3-fs"><div class="lab"><span>'+s.label+'</span><b>'+s.n+'</b></div><div class="v3-bar"><span data-w="'+(f[0].n?s.n/f[0].n*100:0)+'" style="background:'+(i===f.length-1?C.s4:['#8db33a','#8db33a','#8db33a','#8db33a','#8db33a'][i])+'"></span></div></div>'; });
   document.getElementById('v3fun').innerHTML=h; grow('#v3fun .v3-bar span');
   var wi=drops.indexOf(Math.min.apply(0,drops));
   evalBox('ve_fun',[wi>=0?['r','Rơi nhiều nhất: <b>'+f[wi].label+' → '+f[wi+1].label+'</b>, chỉ '+drops[wi]+'% đi tiếp.']:null,
