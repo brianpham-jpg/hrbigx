@@ -24,7 +24,7 @@
       var drop = BX.drop(F);
       /* --- Page: lượt xem theo ngày (30 ngày) + tháng này --- */
       var pv = {}; ops.metrics.forEach(function (m) { if (m.nguon === 'Page' && m.chiSo === 'Lượt xem nội dung') pv[m.ngay] = Number(m.giaTri) || 0; });
-      var days = [], vals = []; for (var j = 29; j >= 0; j--) { var dd = new Date(now); dd.setDate(dd.getDate() - j - 1); var key = dBX.key(d); days.push(key.slice(8) + '/' + key.slice(5, 7)); vals.push(pv[key] || 0); }
+      var days = [], vals = []; for (var j = 29; j >= 0; j--) { var dd = new Date(now); dd.setDate(dd.getDate() - j - 1); var key = BX.key(dd); days.push(key.slice(8) + '/' + key.slice(5, 7)); vals.push(pv[key] || 0); }
       var ym = BX.key(now).slice(0, 7), viewMonth = 0; Object.keys(pv).forEach(function (k) { if (k.slice(0, 7) === ym) viewMonth += pv[k]; });
       var dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), dayIdx = Math.max(1, now.getDate() - 1);
       var peak = vals.indexOf(Math.max.apply(null, vals));
