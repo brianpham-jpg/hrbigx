@@ -7,7 +7,8 @@
   function pv(ops, chiSo) { var o = {}; (ops.metrics || []).forEach(function (m) { if (m.nguon === 'Page' && m.chiSo === chiSo) o[m.ngay] = Number(m.giaTri) || 0; }); return o; }
   function lastDays(n, today) { var a = []; for (var i = today ? n - 1 : n; i >= (today ? 0 : 1); i--) { var d = new Date(); d.setDate(d.getDate() - i); a.push(BX.key(d)); } return a; }
   function dm(k) { return k.slice(8) + '/' + k.slice(5, 7); }
-  function head(el, t, BX) { el.innerHTML = '<div class="hd"><h1>' + t + '</h1><div class="sp"></div><small id="b-up"></small></div><div id="b-body"><div class="load">Đang tải…</div></div>'; return el.querySelector('#b-body'); }
+  var PAGE_SUB = '<div class="tg"><button data-go="bot-dang">Bài đăng</button><button data-go="so-lieu-page">Số liệu Page</button></div>';
+  function head(el, t, BX, sub) { el.innerHTML = '<div class="hd"><h1>' + t + '</h1>' + (sub ? PAGE_SUB : '') + '<div class="sp"></div><small id="b-up"></small></div><div id="b-body"><div class="load">Đang tải…</div></div>'; var h = location.hash.replace(/^#\/?/, ''); el.querySelectorAll('.tg [data-go]').forEach(function (b) { b.classList.toggle('on', b.dataset.go === h); }); return el.querySelector('#b-body'); }
   function fail(body, e) { body.innerHTML = '<div class="cd empty">' + BX.esc(e.message) + '</div>'; }
   function botCard(o) { return '<div class="bot"><div class="ic"><i class="ti ' + o.icon + '"></i></div><div><h3>' + o.t + ' <span class="st ' + (o.cls || '') + '">' + o.st + '</span></h3><p>' + o.p + '</p><div class="fl">' + o.fl.map(function (f) { return '<span>' + f + '</span>'; }).join('') + '</div></div><div class="nx"><small>' + o.nl + '</small><b>' + o.nv + '</b><small>' + (o.ns || '') + '</small></div></div>'; }
 
@@ -53,7 +54,7 @@
 
   /* ---------- Bot đăng bài: Page (Graph API) + group (Chrome) ---------- */
   BX.tabs['bot-dang'] = function (el, BX) {
-    var body = head(el, 'Bot đăng bài', BX), C = BX.C;
+    var body = head(el, 'Bot đăng bài', BX, 1), C = BX.C;
     Promise.all([BX.api('aiops'), BX.api('bot')]).then(function (r) {
       var ops = r[0], bot = r[1], P = ops.page || [], cfg = bot.config || {}, posts = bot.posts || [], days = lastDays(14, 1);
       var pageDay = pv(ops, 'Bài đã đăng'); P.forEach(function (p) { var d = BX.dmy(p.ngay) || BX.ymd(p.ngay); if (d) { var k = BX.key(d); pageDay[k] = Math.max(pageDay[k] || 0, 1); } });
@@ -81,7 +82,7 @@
 
   /* ---------- Số liệu Page (bot Đo lường 21h) ---------- */
   BX.tabs['so-lieu-page'] = function (el, BX) {
-    var body = head(el, 'Số liệu Page · Phố Remote BX', BX), C = BX.C;
+    var body = head(el, 'Bot đăng bài', BX, 1), C = BX.C;
     BX.api('aiops').then(function (ops) {
       var V = pv(ops, 'Lượt xem nội dung'), U = pv(ops, 'Người xem (theo ngày)'), I = pv(ops, 'Tương tác bài viết'), VD = pv(ops, 'Lượt xem video'), FL = pv(ops, 'Theo dõi mới');
       var days = lastDays(30), now = new Date(), ym = BX.key(now).slice(0, 7), dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
