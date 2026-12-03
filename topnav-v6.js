@@ -78,7 +78,8 @@ function mark(id){
 }
 /* nút Sáng/Tối của theme-v5 → chuyển lên thanh ngang */
 function moveTheme(){ var b=document.getElementById('bx-v5-theme'), slot=document.querySelector('#bx-topnav .tn-theme-slot');
-  if(b&&slot&&b.parentNode!==slot){ slot.appendChild(b); return true; } return !!(b&&slot); }
+  if(!b) return !!slot; /* 03/12/2026: đã bỏ nút Sáng/Tối (theme-v5) */
+  if(slot&&b.parentNode!==slot){ slot.appendChild(b); return true; } return !!slot; }
 
 var prevGo=window.go;
 if(typeof prevGo==='function'){ window.go=function(id){ var r=prevGo.apply(this,arguments); try{ mark(id); }catch(e){} return r; }; }
