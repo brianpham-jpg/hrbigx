@@ -21,7 +21,7 @@
       var F = [{ name: 'Đăng ký form', n: R.length }, { name: 'HR duyệt PASS', n: R.filter(function (r) { return r.hrReview === 'PASS'; }).length },
         { name: 'Đã liên hệ', n: R.filter(function (r) { return r.lienHe && r.lienHe !== 'Loại'; }).length },
         { name: 'Nhận CTV', n: nhan.length }, { name: 'Có KOC đầu tiên', n: Object.keys(koc).length }];
-      var drop = BX.drop(F);
+      var noKoc = !F[4].n, drop = BX.drop(noKoc ? F.slice(0, 4) : F);
       /* --- Page: lượt xem theo ngày (30 ngày) + tháng này --- */
       var pv = {}; ops.metrics.forEach(function (m) { if (m.nguon === 'Page' && m.chiSo === 'Lượt xem nội dung') pv[m.ngay] = Number(m.giaTri) || 0; });
       var days = [], vals = []; for (var j = 29; j >= 0; j--) { var dd = new Date(now); dd.setDate(dd.getDate() - j - 1); var key = BX.key(dd); days.push(key.slice(8) + '/' + key.slice(5, 7)); vals.push(pv[key] || 0); }
@@ -41,7 +41,7 @@
         BX.kcard({ icon: 'ti-user-plus', label: 'CTV đăng ký', value: BX.n(R.length), pill: BX.pct(F[3].n, R.length) + ' được nhận', pc: 'up' }) +
         BX.kcard({ icon: 'ti-building', label: 'Vị trí nội bộ', value: '0', pill: 'Đang đóng', pc: 'w' }) + '</div>' +
         '<div class="g2">' + BX.card('Nhận CTV theo tuần', 'd1', 'Tuần này <b>' + thisWeek + '/' + KPI_CTV_TUAN + '</b>. ' + weekNote(weeks, wk), { note: 'đường đỏ: KPI 50' }) +
-        BX.card('Phễu CTV Booking KOC', 'd2', drop ? 'Rơi mạnh nhất ở <b>' + drop.from + ' → ' + drop.to + '</b>: chỉ giữ ' + BX.n(drop.keep * 100, 0) + '% (mất ' + BX.n(drop.lost) + ' người).' : '', { note: BX.n(F[0].n) + ' → ' + BX.n(F[4].n) }) + '</div>' +
+        BX.card('Phễu CTV Booking KOC', 'd2', (drop ? 'Rơi mạnh nhất ở <b>' + drop.from + ' → ' + drop.to + '</b>: chỉ giữ ' + BX.n(drop.keep * 100, 0) + '% (mất ' + BX.n(drop.lost) + ' người).' : '') + (noKoc ? ' Cột <b>KOC đầu tiên</b> trong Theo dõi Group chưa có dữ liệu nên chưa đo được bước cuối.' : ''), { note: BX.n(F[0].n) + ' → ' + BX.n(F[4].n) }) + '</div>' +
         '<div class="g2">' + BX.card('Lượt xem Page 30 ngày', 'd3', 'Đỉnh <b>' + days[peak] + '</b> (' + BX.n(vals[peak]) + ' lượt). Tháng này đạt <b>' + BX.pct(viewMonth, KPI_VIEW_THANG) + '</b> KPI, trung bình cần <b>' + BX.n(KPI_VIEW_THANG / dim) + '</b> lượt/ngày.') +
         BX.card('Tuyển dụng nội bộ (đang đóng)', 'd4', tdrop ? 'Lịch sử ' + BX.n(TF[0].n) + ' CV: rơi mạnh nhất ở <b>' + tdrop.from + ' → ' + tdrop.to + '</b>, giữ ' + BX.n(tdrop.keep * 100, 0) + '%.' : '', { note: 'tất cả vị trí đang đóng' }) + '</div>';
       BX.animate(el);
