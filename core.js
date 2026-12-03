@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '1';
+  var VER = '2';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -137,10 +137,10 @@
   firebase.initializeApp({ apiKey: 'AIzaSyBX9fCTBfE0Z7WWtJaZu_n8F4NySn1Dq1U', authDomain: 'bigx-chamcong-hr.firebaseapp.com', projectId: 'bigx-chamcong-hr', appId: '1:576164766996:web:37dcc1e67b61ac661cce01' });
   var WHO = 'bx2_who';
   function show(who) {
-    BX.role = who.role; BX.user = who.email;
+    BX.role = who.role; BX.user = who.email; BX.name = who.name || '';
     $('#gate').classList.add('hide'); $('#app').classList.remove('hide');
     $('#uname').textContent = who.name || who.email.split('@')[0]; $('#urole').textContent = who.role === 'admin' ? 'Quản trị' : 'Chỉ xem';
-    $('#uava').textContent = (who.name || who.email).slice(0, 2).toUpperCase();
+    $('#uava').textContent = (who.name || who.email).split(/[\s.@]+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase();
     if (!BX._booted) { BX._booted = true; route(); }
   }
   function gate(msg) { $('#app').classList.add('hide'); $('#gate').classList.remove('hide'); var e = $('#gerr'); e.textContent = msg || ''; e.classList.toggle('hide', !msg); }
