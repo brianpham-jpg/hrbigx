@@ -117,7 +117,7 @@ function series(rows,view){
 
 /* ---------- 5. Đánh giá tự động ---------- */
 function ev(items){ if(!items.length) items=[['in','Chưa đủ dữ liệu để đánh giá.']];
-  var col={er:'var(--rust)',wa:'var(--clay)',ok:'var(--teal-2)',in:'#8FA0F0'};
+  var col={er:'var(--rust)',wa:'var(--clay)',ok:'var(--teal-2)',in:'#2a72b5'};
   return '<div class="ctv-ev"><b>● ĐÁNH GIÁ TỰ ĐỘNG</b>'+items.map(function(x){ return '<div><span class="ctv-dot" style="background:'+col[x[0]]+'"></span>'+x[1]+'</div>'; }).join('')+'</div>'; }
 function evFunnel(k){
   var it=[], f=k.funnel; if(!k.n) return ev([]);
@@ -147,29 +147,29 @@ function css(){ if(document.getElementById('ctv-css')) return; var s=document.cr
 '.ctv-g2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-bottom:14px}.ctv-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}'+
 '.ctv-h{font-family:var(--serif);font-size:16px;font-weight:600;color:var(--ink)}.ctv-s{font-size:11px;color:var(--faint);margin:2px 0 12px}'+
 '.ctv-fun .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--text);margin-bottom:3px}.ctv-fun .row{margin-bottom:9px}'+
-'.ctv-fun .bar{height:16px;border-radius:4px;background:linear-gradient(90deg,#7B4FD6,#9B7BEA);min-width:3px;transition:width .8s cubic-bezier(.2,.8,.2,1)}.ctv-fun .dr{font-size:10.5px;color:var(--faint);margin-top:2px}'+
-'.ctv-ev{margin-top:12px;border-top:1px solid var(--line);padding-top:9px;font-size:12px;line-height:1.75;color:var(--text)}.ctv-ev>b{display:block;font-size:10px;letter-spacing:.12em;color:#9B7BEA}'+
+'.ctv-fun .bar{height:16px;border-radius:4px;background:linear-gradient(90deg,#8db33a,#8db33a);min-width:3px;transition:width .8s cubic-bezier(.2,.8,.2,1)}.ctv-fun .dr{font-size:10.5px;color:var(--faint);margin-top:2px}'+
+'.ctv-ev{margin-top:12px;border-top:1px solid var(--line);padding-top:9px;font-size:12px;line-height:1.75;color:var(--text)}.ctv-ev>b{display:block;font-size:10px;letter-spacing:.12em;color:#5f8a0e}'+
 '.ctv-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}'+
 '.ctv-hb .r{display:grid;grid-template-columns:96px 1fr 28px;gap:8px;align-items:center;font-size:11.5px;color:var(--text);margin-bottom:7px}'+
-'.ctv-hb .t{height:9px;background:var(--paper-2);border-radius:4px;overflow:hidden}.ctv-hb .t i{display:block;height:100%;background:#9B7BEA;border-radius:4px}.ctv-hb .n{text-align:right;color:var(--muted)}'+
-'.ctv-seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;float:right}.ctv-seg button{background:none;border:none;color:var(--muted);font:inherit;font-size:11.5px;padding:4px 10px;cursor:pointer}.ctv-seg button.on{background:#7B4FD6;color:#fff}'+
+'.ctv-hb .t{height:9px;background:var(--paper-2);border-radius:4px;overflow:hidden}.ctv-hb .t i{display:block;height:100%;background:#8db33a;border-radius:4px}.ctv-hb .n{text-align:right;color:var(--muted)}'+
+'.ctv-seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;float:right}.ctv-seg button{background:none;border:none;color:var(--muted);font:inherit;font-size:11.5px;padding:4px 10px;cursor:pointer}.ctv-seg button.on{background:#8db33a;color:#161618}'+
 '.ctv-empty{padding:16px;border:1px dashed var(--line);border-radius:var(--radius);color:var(--muted);font-size:13px;margin-bottom:14px}'+
-'.ctv-lk{color:#9B7BEA;text-decoration:underline}'+
+'.ctv-lk{color:#5f8a0e;text-decoration:underline}'+
 '.ctv-wk td,.ctv-wk th{text-align:center}'+
 '.bt-hid{font-size:12px;color:var(--faint);border:1px dashed var(--line);border-radius:8px;padding:9px 12px;margin-bottom:14px}'+
-'.bt-host td,.bt-host th{text-align:center!important}.bt-host td.ov{color:var(--rust)!important;font-weight:700;background:rgba(227,107,107,.08)}.bt-host td.z{color:#4A5469!important}.bt-host tr.tt td{border-top:1px solid var(--muted)}.bt-host .nt{font-size:11px;color:var(--faint);margin-top:6px}'+
+'.bt-host td,.bt-host th{text-align:center!important}.bt-host td.ov{color:var(--rust)!important;font-weight:700;background:rgba(200,64,47,0.08)}.bt-host td.z{color:#555559!important}.bt-host tr.tt td{border-top:1px solid var(--muted)}.bt-host .nt{font-size:11px;color:var(--faint);margin-top:6px}'+
 '.bt-ctvtodo{margin:0;padding-left:18px;font-size:13px;line-height:1.8}'+
-'.ctv-sub{display:inline-flex;gap:6px;margin:0 0 14px}.ctv-sub button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:7px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}.ctv-sub button.on{background:#7B4FD6;border-color:#7B4FD6;color:#fff}'+
-'.inv-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}.inv-c{margin-bottom:14px}.inv-st{display:inline-flex;width:20px;height:20px;border-radius:50%;background:#7B4FD6;color:#fff;font-size:11px;align-items:center;justify-content:center;margin-right:8px;vertical-align:2px;font-family:inherit}'+
+'.ctv-sub{display:inline-flex;gap:6px;margin:0 0 14px}.ctv-sub button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:7px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}.ctv-sub button.on{background:#8db33a;border-color:#5f8a0e;color:#161618}'+
+'.inv-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}.inv-c{margin-bottom:14px}.inv-st{display:inline-flex;width:20px;height:20px;border-radius:50%;background:#8db33a;color:#161618;font-size:11px;align-items:center;justify-content:center;margin-right:8px;vertical-align:2px;font-family:inherit}'+
 '.inv-l{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:10px 0 5px}.inv-i{width:100%;box-sizing:border-box;background:var(--paper-2);border:1px solid var(--line);border-radius:7px;color:var(--ink);font:inherit;padding:8px 10px}.inv-ta{min-height:150px;resize:vertical;line-height:1.6}'+
 '.inv-r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.inv-fx{border:1px dashed var(--line);border-radius:7px;padding:8px 10px;color:var(--muted)}.inv-scroll{max-height:340px;overflow:auto}'+
-'.inv-chips{display:flex;flex-wrap:wrap;gap:8px}.inv-chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:5px 11px;font-size:12px;cursor:pointer;color:var(--text)}.inv-chip.on{border-color:#9B7BEA;background:rgba(155,123,234,.12);color:var(--ink)}.inv-chip.fix{cursor:default}'+
-'.inv-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}.inv-b{border:1px solid var(--line);background:none;color:var(--text);border-radius:7px;padding:9px 16px;font:inherit;cursor:pointer}.inv-b.pri{background:#7B4FD6;border-color:#7B4FD6;color:#fff;font-weight:500}.inv-b[disabled]{opacity:.45;cursor:not-allowed}'+
+'.inv-chips{display:flex;flex-wrap:wrap;gap:8px}.inv-chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:5px 11px;font-size:12px;cursor:pointer;color:var(--text)}.inv-chip.on{border-color:#5f8a0e;background:rgba(141,179,58,0.12);color:var(--ink)}.inv-chip.fix{cursor:default}'+
+'.inv-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}.inv-b{border:1px solid var(--line);background:none;color:var(--text);border-radius:7px;padding:9px 16px;font:inherit;cursor:pointer}.inv-b.pri{background:#8db33a;border-color:#5f8a0e;color:#161618;font-weight:500}.inv-b[disabled]{opacity:.45;cursor:not-allowed}'+
 '.inv-msg{margin-top:10px;font-size:12.5px;color:var(--text)}'+
-'.inv-note{margin-top:12px;border:1px solid rgba(224,168,74,.45);background:rgba(224,168,74,.08);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.7;color:var(--text)}.inv-note>b{color:#E0A84A}.inv-note.ok{border-color:var(--line);background:none;color:var(--faint)}'+
+'.inv-note{margin-top:12px;border:1px solid rgba(176,120,16,0.45);background:rgba(176,120,16,0.08);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.7;color:var(--text)}.inv-note>b{color:#b07810}.inv-note.ok{border-color:var(--line);background:none;color:var(--faint)}'+
 '.ctv-hero{display:grid;grid-template-columns:1fr 150px;gap:20px;align-items:center;margin-bottom:14px}.ctv-ring{width:140px;height:140px}'+
 '.ctv-ml{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.ctv-big{font-size:46px;font-weight:700;color:var(--ink);line-height:1;margin-top:8px;letter-spacing:-.02em}.ctv-big small{font-size:20px;font-weight:500;color:var(--muted);letter-spacing:0}'+
-'.ctv-bds{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 26px}.ctv-bd{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}.ctv-bd.ok{background:rgba(35,160,140,.14);color:var(--teal-2)}.ctv-bd.wa{background:rgba(224,168,74,.16);color:#C08A2E}.ctv-bd.er{background:rgba(227,107,107,.14);color:var(--rust)}.ctv-bd.in{background:rgba(155,123,234,.14);color:#9B7BEA}'+
+'.ctv-bds{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 26px}.ctv-bd{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}.ctv-bd.ok{background:rgba(46,129,82,0.14);color:var(--teal-2)}.ctv-bd.wa{background:rgba(176,120,16,0.16);color:#b07810}.ctv-bd.er{background:rgba(200,64,47,0.14);color:var(--rust)}.ctv-bd.in{background:rgba(141,179,58,0.14);color:#5f8a0e}'+
 '.ctv-pbar{position:relative;height:18px;border-radius:6px;background:var(--paper-2);border:1px solid var(--line)}.ctv-pbar>i{display:block;height:100%;border-radius:6px;background:var(--teal-2);transition:width .8s cubic-bezier(.2,.8,.2,1)}.ctv-pbar>b{position:absolute;top:-7px;bottom:-7px;border-left:2px dashed var(--ink)}.ctv-pbar>b span{position:absolute;top:-17px;left:-50px;width:100px;text-align:center;font-size:10px;font-weight:500;color:var(--ink);white-space:nowrap}'+
 '.ctv-lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--muted)}.ctv-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}'+
 '.ctv-mb{position:relative;height:8px;border-radius:4px;background:var(--paper-2);min-width:90px}.ctv-mb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.ctv-mb b{position:absolute;right:0;top:-3px;bottom:-3px;border-left:2px solid var(--ink)}'+
@@ -178,7 +178,7 @@ function css(){ if(document.getElementById('ctv-css')) return; var s=document.cr
 '.ctv-sep{display:flex;align-items:center;gap:10px;margin:22px 0 12px}.ctv-sep>b{font-family:var(--serif);font-size:17px;color:var(--ink);white-space:nowrap}.ctv-sep .ln{flex:1;border-top:1px solid var(--line)}'+
 '.ctv-sbar{display:flex;border-radius:6px;overflow:hidden;background:var(--paper-2);border:1px solid var(--line)}.ctv-sbar i{display:block;height:100%}'+
 '.ctv-mk{position:absolute;top:-7px;bottom:-7px;border-left:2px dashed var(--ink)}.ctv-mk span{position:absolute;top:-17px;left:-50px;width:100px;text-align:center;font-size:10px;font-weight:500;color:var(--ink);white-space:nowrap}'+
-'.ctv-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.ctv-day{border:1px solid var(--line);border-radius:9px;padding:8px 6px;text-align:center}.ctv-day.td{border-color:#9B7BEA;box-shadow:inset 0 0 0 1px #9B7BEA}.ctv-day .n{font-size:20px;font-weight:700;color:var(--ink);margin:2px 0 6px}.ctv-day .x{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.35}'+
+'.ctv-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.ctv-day{border:1px solid var(--line);border-radius:9px;padding:8px 6px;text-align:center}.ctv-day.td{border-color:#5f8a0e;box-shadow:inset 0 0 0 1px rgba(0,0,0,0.35)}.ctv-day .n{font-size:20px;font-weight:700;color:var(--ink);margin:2px 0 6px}.ctv-day .x{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.35}'+
 '@media(max-width:820px){.ctv-hero{grid-template-columns:1fr}.ctv-ring{margin:0 auto}.ctv-days{grid-template-columns:repeat(4,minmax(0,1fr))}}'+
 '@media(max-width:900px){.inv-grid,.inv-r3{grid-template-columns:1fr}}'+
 '@media(max-width:1100px){.ctv-g4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:820px){.ctv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ctv-g2,.ctv-g4{grid-template-columns:1fr}}';
@@ -206,7 +206,7 @@ function page(){
     kpi('Đăng ký',k.n,'tổng số đơn')+
     kpi('Đã review',k.rev,(k.n?pc(k.rev,k.n)+'% · ':'')+'còn '+k.chua+' chờ')+
     kpi('PASS',k.pass,k.rev?pc(k.pass,k.rev)+'% số đã review':'—','var(--teal-2)')+
-    kpi('Đã nhận CTV',k.nhan,k.n?pc(k.nhan,k.n)+'% số đăng ký':'—','#9B7BEA')+
+    kpi('Đã nhận CTV',k.nhan,k.n?pc(k.nhan,k.n)+'% số đăng ký':'—','#5f8a0e')+
     kpi('Ngày xử lý TB',k.gapAvg==null?'—':vn(k.gapAvg,1),'từ đăng ký → phỏng vấn')+'</div>';
   var top=f[0][1]||1;
   h+='<div class="ctv-g2"><div class="ctv-card"><div class="ctv-h">Phễu tuyển CTV</div><div class="ctv-s">Mỗi bước = số người đã qua bước trước</div><div class="ctv-fun">'+
@@ -367,8 +367,8 @@ window.ctvReport=function(p,pv){
   var K=[['Đơn đăng ký',k.n,dl(k.n,kp.n)],['HR đã review',k.rev,(k.n?pc(k.rev,k.n)+'% · ':'')+'còn '+k.chua],['PASS',k.pass,k.rev?pc(k.pass,k.rev)+'% số review':'—'],
     ['Hẹn phỏng vấn',pvF,dl(pvF,pvFP)],['CTV bắt đầu',bd,dl(bd,bdP)],['Có KOC đầu',kocAll,'/ '+nhanAll+' CTV đã nhận']];
   function hostTable(cls){
-    if(!EV) return '<div style="font-size:11px;color:#8A93A7">'+(Rp.error?'Chưa đọc được lịch HR BIGX ('+E(Rp.error)+').':'Đang đọc lịch HR BIGX…')+'</div>';
-    if(!host.n) return '<div style="font-size:11px;color:#8A93A7">Kỳ này chưa có lịch phỏng vấn CTV trên lịch HR BIGX.</div>';
+    if(!EV) return '<div style="font-size:11px;color:'+(cls==='ht'?'#8A93A7':'#727278')+'">'+(Rp.error?'Chưa đọc được lịch HR BIGX ('+E(Rp.error)+').':'Đang đọc lịch HR BIGX…')+'</div>';
+    if(!host.n) return '<div style="font-size:11px;color:'+(cls==='ht'?'#8A93A7':'#727278')+'">Kỳ này chưa có lịch phỏng vấn CTV trên lịch HR BIGX.</div>';
     var s='<table class="'+cls+'"><tr><th style="text-align:left">Host</th>'+cols.map(function(c){return '<th>'+c.lab+'</th>';}).join('')+'<th>Tổng</th></tr>';
     host.rows.forEach(function(r){ s+='<tr><td style="text-align:left">'+r.h.split('@')[0]+'</td>'+r.v.map(function(v){ return '<td'+(W&&v>TD_MAX?' class="ov"':!v?' class="z"':'')+'>'+v+'</td>'; }).join('')+'<td><b>'+r.t+'</b></td></tr>'; });
     s+='<tr class="tt"><td style="text-align:left"><b>Tổng buổi</b></td>'+host.tot.map(function(v){return '<td><b>'+v+'</b></td>';}).join('')+'<td><b>'+host.n+'</b></td></tr></table>';
@@ -449,7 +449,7 @@ function invDayLabel(){ var ds=(S.inv.date||'').split('-'); return ds.length===3
 function invDayBadge(g,adding){
   var D=S.inv.day; if(!D || D.date!==S.inv.date || D.loading) return ' <span class="inv-cnt" style="color:var(--faint)">…</span>';
   if(D.error || !D.counts) return ' <span class="inv-cnt" style="color:var(--faint)">?</span>';
-  var t=(D.counts[g]||0)+adding, c=t>INV_MAX_DAY?'var(--rust)':t===INV_MAX_DAY?'#E0A84A':'var(--faint)';
+  var t=(D.counts[g]||0)+adding, c=t>INV_MAX_DAY?'var(--rust)':t===INV_MAX_DAY?'#b07810':'var(--faint)';
   return ' <span class="inv-cnt" style="color:'+c+';font-weight:600">'+t+'/'+INV_MAX_DAY+(t>INV_MAX_DAY?' ⚠':t===INV_MAX_DAY?' (đầy)':'')+'</span>';
 }
 function invLoad(){
@@ -488,7 +488,7 @@ function invPage(rows){
     (L.length?L.map(function(r){ var d=pd(r.ngay);
       return '<tr><td><input type="checkbox" '+(I.sel[r.maCtv]?'checked':'')+' onchange="__ctvInv.sel(\''+E(r.maCtv)+'\',this.checked)"></td><td class="nw">'+E(r.maCtv)+'</td><td class="nw">'+E(r.ten)+'</td><td class="nw">'+(d?dd(d):'—')+'</td><td class="nw">'+E(one(r.kinhNghiem,KN)||'—')+'</td><td class="nw">'+pill(HRP,hrOf(r),r.hrReview)+'</td></tr>'; }).join('')
       :'<tr><td colspan="6" class="dt-empty">Không có ai PASS + Đã liên hệ mà chưa có lịch.</td></tr>')+'</tbody></table></div>'+
-    '<div class="ctv-s" style="margin:10px 0 0">Đã chọn <b style="color:#9B7BEA">'+SEL.length+'</b> người</div>'+invNotice(rows)+'</div></div><div>';
+    '<div class="ctv-s" style="margin:10px 0 0">Đã chọn <b style="color:#5f8a0e">'+SEL.length+'</b> người</div>'+invNotice(rows)+'</div></div><div>';
   h+='<div class="ctv-card inv-c"><div class="ctv-h"><span class="inv-st">2</span>Thời gian &amp; nội dung</div><div class="ctv-s">Mỗi người 1 lịch riêng · 15 phút cố định · tự xếp nối tiếp · {Họ tên}, {Ngày}, {Giờ bắt đầu}, {Giờ kết thúc} tự điền cho từng người</div>'+
     '<label class="inv-l">Tiêu đề</label><input class="inv-i" value="'+E(I.title)+'" oninput="__ctvInv.set(\'title\',this.value)">'+
     '<div class="inv-r3"><div><label class="inv-l">Ngày phỏng vấn</label><input class="inv-i" type="date" value="'+E(I.date)+'" onchange="__ctvInv.set(\'date\',this.value,1)"></div>'+
@@ -505,14 +505,14 @@ function invPage(rows){
   h+='<div class="ctv-card inv-c"><div class="ctv-h"><span class="inv-st">4</span>Xem trước lịch</div><div class="ctv-s">Mỗi dòng = 1 thư mời Google Calendar kèm link Meet</div>'+
     '<div class="table-wrap inv-scroll"><table class="dt"><thead><tr><th>#</th><th>Giờ</th><th>Mã CTV</th><th>Ứng viên</th><th>Tiêu đề</th><th>Người tham gia</th></tr></thead><tbody>'+
     (SEL.length?SEL.map(function(r,i){ var a=m0+i*(INV_MIN+gap);
-      var cf=invSlotConf(i+1); return '<tr'+(cf?' style="background:rgba(227,107,107,.08)"':'')+'><td>'+(i+1)+'</td><td class="nw"><b>'+dlab+' · '+hm(a)+' – '+hm(a+INV_MIN)+'</b>'+(cf?' <span style="color:var(--rust)" title="'+E(cf)+'">⚠ trùng: '+E(cf)+'</span>':'')+'</td><td class="nw">'+E(r.maCtv)+'</td><td class="nw">'+E(r.ten)+'</td><td class="nw" style="color:var(--faint)">'+E(I.title.replace(/\{Họ tên\}/g,r.ten))+'</td><td class="nw">Ứng viên + '+ng+' mail BigX</td></tr>'; }).join('')
+      var cf=invSlotConf(i+1); return '<tr'+(cf?' style="background:rgba(200,64,47,0.08)"':'')+'><td>'+(i+1)+'</td><td class="nw"><b>'+dlab+' · '+hm(a)+' – '+hm(a+INV_MIN)+'</b>'+(cf?' <span style="color:var(--rust)" title="'+E(cf)+'">⚠ trùng: '+E(cf)+'</span>':'')+'</td><td class="nw">'+E(r.maCtv)+'</td><td class="nw">'+E(r.ten)+'</td><td class="nw" style="color:var(--faint)">'+E(I.title.replace(/\{Họ tên\}/g,r.ten))+'</td><td class="nw">Ứng viên + '+ng+' mail BigX</td></tr>'; }).join('')
       :'<tr><td colspan="6" class="dt-empty">Chưa chọn người nhận.</td></tr>')+'</tbody></table></div>';
   var end=m0+SEL.length*(INV_MIN+gap)-gap;
-  if(SEL.length) h+='<div class="ctv-s" style="margin:8px 0 0">Kết thúc lúc <b>'+hm(end)+'</b>'+(end>18*60?' · <span style="color:var(--warn,#E0A84A)">quá 18:00, nên chia sang ngày khác</span>':'')+(SEL.length>40?' · <span style="color:var(--rust)">tối đa 40 người / lần</span>':'')+'</div>';
+  if(SEL.length) h+='<div class="ctv-s" style="margin:8px 0 0">Kết thúc lúc <b>'+hm(end)+'</b>'+(end>18*60?' · <span style="color:var(--warn,#b07810)">quá 18:00, nên chia sang ngày khác</span>':'')+(SEL.length>40?' · <span style="color:var(--rust)">tối đa 40 người / lần</span>':'')+'</div>';
   h+=invConfHtml(SEL.length);
   if(I.msg) h+='<div class="inv-msg">'+I.msg+'</div>';
   if(I.res) h+='<div class="table-wrap" style="margin-top:10px"><table class="dt"><thead><tr><th>Mã CTV</th><th>Kết quả</th></tr></thead><tbody>'+I.res.map(function(x){
-      return '<tr><td class="nw">'+E(x.ma)+'</td><td>'+(x.ok?'<span style="color:var(--teal-2)">Đã gửi · '+E(x.time)+(x.meet?' · có Meet':'')+'</span>'+(x.warn?'<br><span style="color:#E0A84A">'+E(x.warn)+'</span>':''):'<span style="color:var(--rust)">'+E(x.error)+'</span>')+'</td></tr>'; }).join('')+'</tbody></table></div>';
+      return '<tr><td class="nw">'+E(x.ma)+'</td><td>'+(x.ok?'<span style="color:var(--teal-2)">Đã gửi · '+E(x.time)+(x.meet?' · có Meet':'')+'</span>'+(x.warn?'<br><span style="color:#b07810">'+E(x.warn)+'</span>':''):'<span style="color:var(--rust)">'+E(x.error)+'</span>')+'</td></tr>'; }).join('')+'</tbody></table></div>';
   var dis=(I.sending||!SEL.length||SEL.length>40)?' disabled':'';
   h+='<div class="inv-btns"><button class="inv-b" onclick="__ctvInv.send(true)"'+(I.sending||!SEL.length?' disabled':'')+' title="Tạo 1 lịch mời riêng brian.pham@bigx.vn để xem thư hiển thị thế nào; không mời ứng viên, không ghi file">Gửi thử cho tôi</button>'+
     (I.confirm?'<button class="inv-b" onclick="__ctvInv.set(\'confirm\',false,1)">Huỷ</button><button class="inv-b pri"'+dis+' onclick="__ctvInv.send(false)">Xác nhận gửi '+SEL.length+' thư mời</button>'
@@ -621,7 +621,7 @@ function tdLoad(force){
 }
 var DAY_TGT=Math.round(KPI_WEEK/7);
 function dlk(k){ var p=k.split('-'); return p[2]+'/'+p[1]; }
-function dayCol(v,k,today){ return k>today?'var(--faint)':v>=DAY_TGT?'var(--teal-2)':k<today?'var(--rust)':'#E0A84A'; }
+function dayCol(v,k,today){ return k>today?'var(--faint)':v>=DAY_TGT?'var(--teal-2)':k<today?'var(--rust)':'#b07810'; }
 function kpiHero(K,keys){
   var cur=!K.past&&!K.future, ok=!K.thieu, b1, b2='';
   if(K.past) b1=ok?['ok','Đạt KPI tuần']:['er','Thiếu '+K.thieu+' lịch · '+K.pct+'%'];
@@ -649,8 +649,8 @@ function paceChart(K,N,keys,today){
   g+='<polyline points="'+keys.map(function(k,i){ return X(i)+','+Y(KPI_WEEK*(i+1)/7); }).join(' ')+'" style="fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4"/>';
   if(lastI>=0){ var pts=cum.slice(0,lastI+1).map(function(v,i){ return X(i)+','+Y(v); });
     g+='<polyline points="'+pts.join(' ')+'" style="fill:none;stroke:var(--teal-2);stroke-width:3"/>'+pts.map(function(p){ var q=p.split(','); return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4" style="fill:var(--teal-2)"/>'; }).join(''); }
-  if(K.thieu && !K.past && lastI>=0) g+='<line x1="'+X(6)+'" x2="'+X(6)+'" y1="'+Y(cum[lastI])+'" y2="'+Y(KPI_WEEK)+'" style="stroke:#E0A84A;stroke-width:2"/><text x="'+(X(6)-8)+'" y="'+((+Y(cum[lastI])+ +Y(KPI_WEEK))/2+4)+'" text-anchor="end" style="fill:#E0A84A;font-size:11px;font-weight:600">thiếu '+K.thieu+' tới hạn CN</text>';
-  keys.forEach(function(k,i){ g+='<text x="'+X(i)+'" y="214" text-anchor="middle" style="fill:'+(k===today?'#9B7BEA':'var(--faint)')+';font-size:10px">'+DW[i]+(k===today?' · nay':'')+'</text>'; });
+  if(K.thieu && !K.past && lastI>=0) g+='<line x1="'+X(6)+'" x2="'+X(6)+'" y1="'+Y(cum[lastI])+'" y2="'+Y(KPI_WEEK)+'" style="stroke:#b07810;stroke-width:2"/><text x="'+(X(6)-8)+'" y="'+((+Y(cum[lastI])+ +Y(KPI_WEEK))/2+4)+'" text-anchor="end" style="fill:#b07810;font-size:11px;font-weight:600">thiếu '+K.thieu+' tới hạn CN</text>';
+  keys.forEach(function(k,i){ g+='<text x="'+X(i)+'" y="214" text-anchor="middle" style="fill:'+(k===today?'#8db33a':'var(--faint)')+';font-size:10px">'+DW[i]+(k===today?' · nay':'')+'</text>'; });
   return '<div class="ctv-card"><div class="ctv-h">Nhịp tích luỹ trong tuần</div><div class="ctv-s">Đường đậm = lịch đã tạo cộng dồn · đường đứt = nhịp chuẩn '+KPI_WEEK+' ÷ 7 ngày · cột = số lịch trong ngày</div>'+
     '<svg viewBox="0 0 560 222" width="100%" role="img" aria-label="Nhịp tích luỹ">'+g+'</svg></div>';
 }
@@ -660,16 +660,16 @@ function weekHist(){
   var rows='';
   for(var i=0;i<CAL_WEEKS;i++){ var a=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()-7*i), b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+6), ka=ymd(a), kb=ymd(b);
     var n=S.cal.ev.filter(function(e){ return e.d>=ka && e.d<=kb; }).length, pct=Math.round(n/KPI_WEEK*100), now=i===0, ok=n>=KPI_WEEK;
-    var col=ok?'var(--teal-2)':now?'var(--teal-2)':pct>=80?'#E0A84A':'var(--rust)';
+    var col=ok?'var(--teal-2)':now?'var(--teal-2)':pct>=80?'#b07810':'var(--rust)';
     var st=now?'<span class="ctv-bd '+(ok?'ok':'wa')+'">'+(ok?'Đạt':'Đang chạy')+' · '+pct+'%</span>':ok?'<span class="ctv-bd ok">Đạt · '+pct+'%</span>':'<span class="ctv-bd '+(pct>=80?'wa':'er')+'">Thiếu '+(KPI_WEEK-n)+' · '+pct+'%</span>';
-    rows+='<tr style="cursor:pointer'+(S.td.view==='tuan'&&S.td.off===-i?';background:rgba(155,123,234,.08)':'')+'" onclick="__ctvTd.week('+(-i)+')"><td class="nw">'+dd(a)+' – '+dd(b)+'</td><td style="text-align:center;font-weight:600">'+n+'</td><td><div class="ctv-mb"><i style="width:'+Math.min(100,pct)+'%;background:'+col+'"></i><b></b></div></td><td class="nw">'+st+'</td></tr>'; }
+    rows+='<tr style="cursor:pointer'+(S.td.view==='tuan'&&S.td.off===-i?';background:rgba(141,179,58,0.08)':'')+'" onclick="__ctvTd.week('+(-i)+')"><td class="nw">'+dd(a)+' – '+dd(b)+'</td><td style="text-align:center;font-weight:600">'+n+'</td><td><div class="ctv-mb"><i style="width:'+Math.min(100,pct)+'%;background:'+col+'"></i><b></b></div></td><td class="nw">'+st+'</td></tr>'; }
   return '<div class="ctv-card"><div class="ctv-h">Lịch sử KPI theo tuần</div><div class="ctv-s">So với KPI '+KPI_WEEK+' meeting/tuần · vạch = '+KPI_WEEK+' · bấm 1 tuần để xem tuần đó</div>'+
     '<div class="table-wrap"><table class="dt"><thead><tr><th>Tuần</th><th style="text-align:center">Meeting</th><th>Tiến độ</th><th>Kết quả</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
 }
 /* [04/11/2026] KPI nhận CTV — TÁCH RIÊNG khỏi KPI meeting: nguồn = file Đăng ký (rows từ ?action=ctv),
    tuần = tuần (T2–CN) của cột "Ngày phỏng vấn" (ngayLienHe), kết quả = cột "Trạng thái liên hệ". KPI 50 người nhận/tuần. */
 var KPI_NHAN=50;
-var NK={ nhan:['Nhận CTV','var(--teal-2)'], loai:['Loại','var(--rust)'], tuchoi:['Từ chối','#D98A7E'], khongph:['Không phản hồi','#C98A8A'], cho:['Chờ kết quả','#E0A84A'] };
+var NK={ nhan:['Nhận CTV','var(--teal-2)'], loai:['Loại','var(--rust)'], tuchoi:['Từ chối','#c8402f'], khongph:['Không phản hồi','#636369'], cho:['Chờ kết quả','#b07810'] };
 function nkOf(r){ var v=lhOf(r); return v==='nhan'||v==='loai'||v==='tuchoi'||v==='khongph'?v:'cho'; }
 function nhanWeek(rows,a,b){ var o={pv:0,nhan:0,loai:0,tuchoi:0,khongph:0,cho:0,byDay:{}};
   rows.forEach(function(r){ var d=pd(r.ngayLienHe); if(!d) return; var k=ymd(d0(d)); if(k<a||k>b) return; var c=nkOf(r); o.pv++; o[c]++;
@@ -697,7 +697,7 @@ function nhanBlock(rows,keys,today){
   h+='<div class="ctv-kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+
     kpi('Nhận CTV tuần này',o.nhan+' / '+KPI_NHAN,K.thieu?(K.past?'thiếu '+K.thieu:'còn thiếu '+K.thieu+(K.left&&cur?' · cần ≈'+K.per+'/ngày':'')):'đã đủ KPI',K.past&&K.thieu?'var(--rust)':'var(--teal-2)')+
     kpi('Tỷ lệ nhận (đã có kết quả)',rate==null?'—':Math.round(rate*100)+'%',o.kq?o.nPv+' nhận / '+o.kq+' có kết quả':'chưa ai có kết quả')+
-    kpi('Chờ kết quả',o.cho,'"Đã liên hệ" / chưa cập nhật',o.cho?'#E0A84A':'')+
+    kpi('Chờ kết quả',o.cho,'"Đã liên hệ" / chưa cập nhật',o.cho?'#b07810':'')+
     kpi('Dự kiến cuối tuần',du==null?'—':'≈ '+du,du==null?'chưa đủ dữ liệu':o.nhan+' + '+o.cho+' chờ × '+Math.round(rate*100)+'% · nếu giữ tỷ lệ')+'</div>';
   var DW=['T2','T3','T4','T5','T6','T7','CN'];
   var days='<div class="ctv-days">'+keys.map(function(k,i){ var D=o.byDay[k]; var tx=D?['nhan','loai','tuchoi','khongph','cho'].filter(function(c){return D[c];}).map(function(c){ return D[c]+' '+({nhan:'nhận',loai:'loại',tuchoi:'từ chối',khongph:'không PH',cho:'chờ'})[c]; }).join(' · '):'';
@@ -709,7 +709,7 @@ function nhanBlock(rows,keys,today){
   if(o.cho) it.push(['wa',o.cho+' người đã phỏng vấn / hẹn phỏng vấn còn chờ kết quả (cột Trạng thái liên hệ chưa ghi Nhận / Loại / Từ chối).']);
   if(rate!=null && o.kq>=5) it.push(['in','Trong số đã có kết quả, tỷ lệ nhận '+Math.round(rate*100)+'% ('+o.nPv+'/'+o.kq+').'+(du!=null&&!K.past&&o.cho?' Nếu giữ tỷ lệ này, cuối tuần dự kiến ≈'+du+' CTV.':'')]);
   if(!K.past && o.pv<KPI_NHAN) it.push(['wa','Mới có '+o.pv+' người phỏng vấn trong tuần — dù nhận hết vẫn chưa đủ '+KPI_NHAN+'; cần thêm ít nhất '+(KPI_NHAN-o.pv)+' người phỏng vấn.']);
-  var col={er:'var(--rust)',wa:'#E0A84A',ok:'var(--teal-2)',in:'#9B7BEA'};
+  var col={er:'var(--rust)',wa:'#b07810',ok:'var(--teal-2)',in:'#8db33a'};
   var hist=nhanHist(rows);
   h+='<div class="ctv-g2"><div class="ctv-card"><div class="ctv-h">Theo ngày phỏng vấn</div><div class="ctv-s">Mỗi ô = số người có Ngày phỏng vấn hôm đó, chia theo kết quả hiện tại</div>'+days+
     '<div class="ctv-ev"><b>● ĐÁNH GIÁ TỰ ĐỘNG</b>'+it.map(function(x){ return '<div><span class="ctv-dot" style="background:'+col[x[0]]+'"></span>'+x[1]+'</div>'; }).join('')+'</div></div>'+hist+'</div>';
@@ -770,14 +770,14 @@ function allPage(rows,ev,nav,rng,R,today){
   if(noMa.length) dq.push(noMa.length+' lịch không ghi mã CTV ('+grp(noMa)+').');
   if(dup.length) dq.push(dup.length+' mã có nhiều lịch: '+dup.map(function(k){ return k+' ('+cnt[k]+')'; }).join(', ')+'.');
   if(pvNoEv.length) dq.push(pvNoEv.length+' người có Ngày phỏng vấn trong file nhưng không tìm thấy lịch: '+pvNoEv.slice(0,8).map(function(r){return E(r.maCtv);}).join(', ')+(pvNoEv.length>8?'…':'')+'.');
-  var col={er:'var(--rust)',wa:'#E0A84A',ok:'var(--teal-2)',in:'#9B7BEA'};
+  var col={er:'var(--rust)',wa:'#b07810',ok:'var(--teal-2)',in:'#8db33a'};
   h+='<div class="ctv-g2"><div class="ctv-card"><div class="ctv-h">Phễu tổng từ đầu</div><div class="ctv-s">Người đăng ký từ '+dd(R.a)+' · mỗi người 1 dòng trong file Đăng ký</div><div class="ctv-fun2">'+fun+'</div>'+
     '<div class="ctv-ev"><b>● ĐÁNH GIÁ TỰ ĐỘNG (TOÀN KỲ)</b>'+it.map(function(q){ return '<div><span class="ctv-dot" style="background:'+col[q[0]]+'"></span>'+q[1]+'</div>'; }).join('')+'</div></div>'+
     '<div class="ctv-card"><div class="ctv-h">Tải host từ đầu</div><div class="ctv-s">Số buổi có mặt · lịch hr@ · ecom-drive (mail chung) '+shared+' buổi, không tính</div>'+hb+
     '<div class="ctv-h" style="margin-top:16px">Dữ liệu cần dọn</div><div class="ctv-s">Để KPI đếm đúng</div>'+(dq.length?'<ul class="bt-ctvtodo">'+dq.map(function(q){return '<li>'+q+'</li>';}).join('')+'</ul>':'<div style="font-size:12px;color:var(--faint)">Không thấy dữ liệu lệch.</div>')+'</div></div>';
   // bảng tuần
-  function mb(v){ var p=Math.round(v/KPI_WEEK*100), c=v>=KPI_WEEK?'var(--teal-2)':p>=80?'#E0A84A':'var(--rust)'; return '<b>'+v+'</b><div class="ctv-mb" style="margin-top:4px"><i style="width:'+Math.min(100,p)+'%;background:'+c+'"></i><b></b></div>'; }
-  var tr=W.slice().reverse().map(function(o){ return '<tr style="cursor:pointer" onclick="__ctvTd.goWeek(\''+o.w[0]+'\')"><td class="nw">'+dd(o.w[2])+' – '+dd(new Date(o.w[1]+'T00:00'))+(o.full?'':' <span style="color:var(--faint);font-size:11px">đang chạy</span>')+'</td><td style="text-align:center">'+o.dk+'</td><td style="text-align:center">'+o.pass+'</td><td>'+mb(o.meet)+'</td><td style="text-align:center">'+o.pv+'</td><td>'+mb(o.nhan)+'</td><td style="text-align:center;'+(o.cho?'color:#E0A84A':'')+'">'+o.cho+'</td><td style="text-align:center">'+(o.pv?pc(o.nPv,o.pv)+'%':'—')+'</td></tr>'; }).join('');
+  function mb(v){ var p=Math.round(v/KPI_WEEK*100), c=v>=KPI_WEEK?'var(--teal-2)':p>=80?'#b07810':'var(--rust)'; return '<b>'+v+'</b><div class="ctv-mb" style="margin-top:4px"><i style="width:'+Math.min(100,p)+'%;background:'+c+'"></i><b></b></div>'; }
+  var tr=W.slice().reverse().map(function(o){ return '<tr style="cursor:pointer" onclick="__ctvTd.goWeek(\''+o.w[0]+'\')"><td class="nw">'+dd(o.w[2])+' – '+dd(new Date(o.w[1]+'T00:00'))+(o.full?'':' <span style="color:var(--faint);font-size:11px">đang chạy</span>')+'</td><td style="text-align:center">'+o.dk+'</td><td style="text-align:center">'+o.pass+'</td><td>'+mb(o.meet)+'</td><td style="text-align:center">'+o.pv+'</td><td>'+mb(o.nhan)+'</td><td style="text-align:center;'+(o.cho?'color:#b07810':'')+'">'+o.cho+'</td><td style="text-align:center">'+(o.pv?pc(o.nPv,o.pv)+'%':'—')+'</td></tr>'; }).join('');
   tr+='<tr style="font-weight:700;border-top:1px solid var(--muted)"><td class="nw">Tổng '+nW+' tuần</td><td style="text-align:center">'+T.dk+'</td><td style="text-align:center">'+T.pass+'</td><td>'+T.meet+' <span style="color:var(--faint);font-weight:400;font-size:11px">· TB '+vn(T.meet/nW,1)+'/tuần</span></td><td style="text-align:center">'+T.pv+'</td><td style="color:var(--teal-2)">'+T.nhan+' <span style="color:var(--faint);font-weight:400;font-size:11px">· TB '+vn(T.nhan/nW,1)+'/tuần</span></td><td style="text-align:center">'+T.cho+'</td><td style="text-align:center">'+pc(T.nhan,T.pv)+'%</td></tr>';
   h+='<div class="ctv-card"><div class="ctv-h">KPI theo từng tuần (T2–CN)</div><div class="ctv-s">Đăng ký & PASS theo tuần đăng ký · Meeting theo lịch hr@ · Nhận theo tuần của Ngày bắt đầu · Phỏng vấn / Chờ theo tuần của Ngày phỏng vấn · vạch = KPI '+KPI_WEEK+' · bấm 1 tuần để xem chi tiết tuần đó</div>'+
     '<div class="table-wrap"><table class="dt"><thead><tr><th>Tuần</th><th style="text-align:center">Đăng ký</th><th style="text-align:center">PASS</th><th>Meeting / '+KPI_WEEK+'</th><th style="text-align:center">PV (file)</th><th>Nhận / '+KPI_NHAN+'</th><th style="text-align:center">Chờ</th><th style="text-align:center">Tỷ lệ nhận</th></tr></thead><tbody>'+tr+'</tbody></table></div></div>';
@@ -788,7 +788,7 @@ function nhanHist(rows){
   for(var i=0;i<CAL_WEEKS;i++){ var a=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()-7*i), b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+6), ka=ymd(a), kb=ymd(b), o=nhanWeek(rows,ka,kb);
     var mt=S.cal.ev&&S.cal.from<=ka?S.cal.ev.filter(function(e){ return e.d>=ka&&e.d<=kb; }).length:'—', pct=Math.round(o.nhan/KPI_NHAN*100), ok=o.nhan>=KPI_NHAN, now=i===0;
     var st=ok?'<span class="ctv-bd ok">Đạt · '+pct+'%</span>':now?'<span class="ctv-bd wa">Đang chạy · '+pct+'%</span>':'<span class="ctv-bd '+(pct>=80?'wa':'er')+'">Thiếu '+(KPI_NHAN-o.nhan)+' · '+pct+'%</span>';
-    tr+='<tr style="cursor:pointer'+(S.td.view==='tuan'&&S.td.off===-i?';background:rgba(155,123,234,.08)':'')+'" onclick="__ctvTd.week('+(-i)+')"><td class="nw">'+dd(a)+' – '+dd(b)+'</td><td style="text-align:center;color:var(--faint)">'+mt+'</td><td style="text-align:center">'+o.pv+'</td><td style="text-align:center;font-weight:600;color:var(--teal-2)">'+o.nhan+'</td><td style="text-align:center">'+(o.loai+o.khongph)+' / '+o.tuchoi+'</td><td style="text-align:center;'+(o.cho?'color:#E0A84A':'')+'">'+o.cho+'</td><td style="text-align:center">'+(o.pv?Math.round(o.nPv/o.pv*100)+'%':'—')+'</td><td class="nw">'+st+'</td></tr>'; }
+    tr+='<tr style="cursor:pointer'+(S.td.view==='tuan'&&S.td.off===-i?';background:rgba(141,179,58,0.08)':'')+'" onclick="__ctvTd.week('+(-i)+')"><td class="nw">'+dd(a)+' – '+dd(b)+'</td><td style="text-align:center;color:var(--faint)">'+mt+'</td><td style="text-align:center">'+o.pv+'</td><td style="text-align:center;font-weight:600;color:var(--teal-2)">'+o.nhan+'</td><td style="text-align:center">'+(o.loai+o.khongph)+' / '+o.tuchoi+'</td><td style="text-align:center;'+(o.cho?'color:#b07810':'')+'">'+o.cho+'</td><td style="text-align:center">'+(o.pv?Math.round(o.nPv/o.pv*100)+'%':'—')+'</td><td class="nw">'+st+'</td></tr>'; }
   return '<div class="ctv-card"><div class="ctv-h">Lịch sử KPI nhận theo tuần</div><div class="ctv-s">Nhận = theo Ngày bắt đầu · PV / Loại / Chờ = theo Ngày phỏng vấn · Meeting (lịch hr@) chỉ để đối chiếu · bấm 1 tuần để xem tuần đó</div>'+
     '<div class="table-wrap"><table class="dt"><thead><tr><th>Tuần</th><th style="text-align:center">Meeting<br>(lịch)</th><th style="text-align:center">PV<br>(file)</th><th style="text-align:center">Nhận</th><th style="text-align:center">Loại / TC</th><th style="text-align:center">Chờ</th><th style="text-align:center">Tỷ lệ nhận</th><th>KPI '+KPI_NHAN+'</th></tr></thead><tbody>'+tr+'</tbody></table></div></div>';
 }
@@ -834,16 +834,16 @@ function tdPage(rows){
     kpi('Host bận nhất',busy&&tot[busy]?sh(busy):'—',busy&&tot[busy]?tot[busy]+' buổi · TB '+vn(tot[busy]/Math.max(1,busyDays),1)+'/ngày làm':'')+
     kpi('Lượt vượt '+TD_MAX+' buổi/ngày',over.length,'host–ngày > '+TD_MAX+' (không tính ecom-drive)',over.length?'var(--rust)':'')+'</div>';
   var mx=Math.max(1,Math.max.apply(null,TD_HOSTS.map(function(x){return tot[x];})));
-  function cell(v,k,shared){ var c=shared?'color:var(--faint)':!v?'color:#4A5469':v>TD_MAX?'color:var(--rust);font-weight:600;background:rgba(227,107,107,.08)':v===TD_MAX?'color:#E0A84A;font-weight:600':'color:var(--ink)';
-    return '<td style="text-align:center;'+c+(k===today?';box-shadow:inset 0 0 0 999px rgba(155,123,234,.08)':'')+'">'+v+'</td>'; }
+  function cell(v,k,shared){ var c=shared?'color:var(--faint)':!v?'color:#555559':v>TD_MAX?'color:var(--rust);font-weight:600;background:rgba(200,64,47,0.08)':v===TD_MAX?'color:#b07810;font-weight:600':'color:var(--ink)';
+    return '<td style="text-align:center;'+c+(k===today?';box-shadow:inset 0 0 0 999px rgba(0,0,0,0.028)':'')+'">'+v+'</td>'; }
   h+='<div class="ctv-card" style="margin-bottom:14px">'+nav+'<div class="ctv-h">Số buổi phỏng vấn theo host · theo ngày</div><div class="ctv-s">Mỗi ô = số buổi host có mặt (lịch có "CTV Booking KOC" trên lịch HR BIGX) · mốc '+TD_MAX+' buổi/ngày · '+rng+' · bấm vào ngày để xem chi tiết</div>'+
-    '<div class="table-wrap"><table class="dt"><thead><tr><th>Host</th>'+keys.map(function(k,i){ var d=R.days[i]; return '<th style="text-align:center;cursor:pointer'+(k===today?';color:#9B7BEA':'')+(T.day===k?';text-decoration:underline':'')+'" onclick="__ctvTd.day(\''+k+'\')">'+DOW[d.getDay()]+' '+dl(k)+'</th>'; }).join('')+'<th style="text-align:center">Tổng</th></tr></thead><tbody>'+
-    TD_HOSTS.map(function(x){ return '<tr><td class="nw">'+sh(x)+'</td>'+keys.map(function(k){ return cell(M[k][x],k); }).join('')+'<td class="nw" style="text-align:center;font-weight:600">'+tot[x]+'<span style="display:inline-block;height:6px;border-radius:3px;background:#23A08C;vertical-align:middle;margin-left:6px;width:'+Math.round(tot[x]/mx*60)+'px"></span></td></tr>'; }).join('')+
+    '<div class="table-wrap"><table class="dt"><thead><tr><th>Host</th>'+keys.map(function(k,i){ var d=R.days[i]; return '<th style="text-align:center;cursor:pointer'+(k===today?';color:#5f8a0e':'')+(T.day===k?';text-decoration:underline':'')+'" onclick="__ctvTd.day(\''+k+'\')">'+DOW[d.getDay()]+' '+dl(k)+'</th>'; }).join('')+'<th style="text-align:center">Tổng</th></tr></thead><tbody>'+
+    TD_HOSTS.map(function(x){ return '<tr><td class="nw">'+sh(x)+'</td>'+keys.map(function(k){ return cell(M[k][x],k); }).join('')+'<td class="nw" style="text-align:center;font-weight:600">'+tot[x]+'<span style="display:inline-block;height:6px;border-radius:3px;background:#2e8152;vertical-align:middle;margin-left:6px;width:'+Math.round(tot[x]/mx*60)+'px"></span></td></tr>'; }).join('')+
     (ecomSame?'':'<tr><td class="nw" style="color:var(--faint)">ecom-drive <span style="font-size:10px">(mail chung)</span></td>'+keys.map(function(k){ return cell(M[k][TD_SHARED],k,1); }).join('')+'<td style="text-align:center;color:var(--faint)">'+tot[TD_SHARED]+'</td></tr>')+
-    '<tr style="font-weight:600;border-top:1px solid var(--muted)"><td class="nw">Tổng buổi (số ứng viên)</td>'+keys.map(function(k){ return '<td style="text-align:center;color:'+(KW?dayCol(N[k],k,today):'var(--ink)')+(k===today?';box-shadow:inset 0 0 0 999px rgba(155,123,234,.08)':'')+'">'+N[k]+'</td>'; }).join('')+'<td style="text-align:center">'+nBuoi+'</td></tr>'+
-    (KW?'<tr><td class="nw" style="color:var(--faint);font-size:12px">Mục tiêu mỗi ngày</td>'+keys.map(function(k){ return '<td style="text-align:center;color:var(--faint);font-size:12px'+(k===today?';box-shadow:inset 0 0 0 999px rgba(155,123,234,.08)':'')+'">'+DAY_TGT+'</td>'; }).join('')+'<td style="text-align:center;color:var(--faint);font-size:12px">'+KPI_WEEK+'</td></tr>':'')+
+    '<tr style="font-weight:600;border-top:1px solid var(--muted)"><td class="nw">Tổng buổi (số ứng viên)</td>'+keys.map(function(k){ return '<td style="text-align:center;color:'+(KW?dayCol(N[k],k,today):'var(--ink)')+(k===today?';box-shadow:inset 0 0 0 999px rgba(0,0,0,0.028)':'')+'">'+N[k]+'</td>'; }).join('')+'<td style="text-align:center">'+nBuoi+'</td></tr>'+
+    (KW?'<tr><td class="nw" style="color:var(--faint);font-size:12px">Mục tiêu mỗi ngày</td>'+keys.map(function(k){ return '<td style="text-align:center;color:var(--faint);font-size:12px'+(k===today?';box-shadow:inset 0 0 0 999px rgba(0,0,0,0.028)':'')+'">'+DAY_TGT+'</td>'; }).join('')+'<td style="text-align:center;color:var(--faint);font-size:12px">'+KPI_WEEK+'</td></tr>':'')+
     '</tbody></table></div>'+
-    '<div class="ctv-s" style="margin:8px 0 0"><b style="color:var(--ink)">4</b> bình thường · <b style="color:#E0A84A">6</b> vừa đủ · <b style="color:var(--rust)">7</b> vượt '+TD_MAX+' buổi · <span style="color:#9B7BEA">cột tím = hôm nay</span>'+(KW?' · dòng Tổng: <b style="color:var(--teal-2)">xanh</b> = đạt mục tiêu '+DAY_TGT+'/ngày · <b style="color:var(--rust)">đỏ</b> = ngày đã qua mà thiếu · xám = ngày chưa tới':'')+(ecomSame?' · ecom-drive (mail chung) ẩn vì trùng dòng Tổng':'')+'</div>';
+    '<div class="ctv-s" style="margin:8px 0 0"><b style="color:var(--ink)">4</b> bình thường · <b style="color:#b07810">6</b> vừa đủ · <b style="color:var(--rust)">7</b> vượt '+TD_MAX+' buổi · <span style="color:#5f8a0e">cột tím = hôm nay</span>'+(KW?' · dòng Tổng: <b style="color:var(--teal-2)">xanh</b> = đạt mục tiêu '+DAY_TGT+'/ngày · <b style="color:var(--rust)">đỏ</b> = ngày đã qua mà thiếu · xám = ngày chưa tới':'')+(ecomSame?' · ecom-drive (mail chung) ẩn vì trùng dòng Tổng':'')+'</div>';
   // đánh giá
   var it=[];
   if(KW){ var ld=keys[keys.length-1];
@@ -860,7 +860,7 @@ function tdPage(rows){
   var fut=keys.filter(function(k){ return k>today && !N[k] && [0,6].indexOf(new Date(k+'T00:00').getDay())<0; });
   if(fut.length && !KW) it.push(['ok','Ngày làm việc sắp tới chưa có lịch: '+fut.map(dl).join(', ')+'.']);
   if(!nBuoi) it.push(['in','Khoảng này chưa có buổi phỏng vấn CTV nào.']);
-  var col={er:'var(--rust)',wa:'#E0A84A',ok:'var(--teal-2)',in:'#9B7BEA'};
+  var col={er:'var(--rust)',wa:'#b07810',ok:'var(--teal-2)',in:'#8db33a'};
   h+='<div class="ctv-ev"><b>● ĐÁNH GIÁ TỰ ĐỘNG</b>'+it.map(function(x){ return '<div><span class="ctv-dot" style="background:'+col[x[0]]+'"></span>'+x[1]+'</div>'; }).join('')+'</div></div>';
   if(KW) h+='<div class="ctv-g2">'+paceChart(KW,N,keys,today)+weekHist()+'</div>';
   if(KW) h+=nhanBlock(rows,keys,today);
