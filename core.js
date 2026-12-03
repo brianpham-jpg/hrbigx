@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '10';
+  var VER = '11';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -15,9 +15,9 @@
     { id: 'remote', label: 'Remote JOB', icon: 'ti-world', sub: [
       { id: 'ctv', label: 'CTV Booking KOC' }] },
     { id: 'botg', label: 'Bot tuyển dụng', icon: 'ti-robot', sub: [
-      { id: 'bot-tong', label: 'Tổng quan' }, { id: 'doi-ai', label: 'Đội AI' }, { id: 'bot-dang', label: 'Bot đăng bài' },
-      { id: 'so-lieu-page', label: 'Số liệu Page' }, { id: 'suc-khoe', label: 'Sức khoẻ hệ thống' }] }
+      { id: 'bot-tong', label: 'Tổng quan' }, { id: 'doi-ai', label: 'Đội AI' }, { id: 'bot-dang', label: 'Bot đăng bài' }, { id: 'suc-khoe', label: 'Sức khoẻ hệ thống' }] }
   ];
+  var ALIAS = { 'so-lieu-page': 'bot-dang' }; /* tab con nằm trong trang khác: menu sáng mục cha */
   var FILE = { dash: 'dash', 'tuyen-dung': 'noibo', 'kho-cv': 'kho-cv', ctv: 'ctv', 'bot-tong': 'bot', 'doi-ai': 'bot', 'bot-dang': 'bot', 'so-lieu-page': 'bot', 'suc-khoe': 'bot' };
 
   var BX = window.BX = { C: C, tabs: {}, role: null, user: null, charts: [], data: {} };
@@ -118,6 +118,7 @@
   /* ---------- menu + điều hướng ---------- */
   function findParent(id) { for (var i = 0; i < NAV.length; i++) { var g = NAV[i]; if (g.id === id) return g; if (g.sub && g.sub.some(function (s) { return s.id === id; })) return g; } return null; }
   function renderNav(cur) {
+    cur = ALIAS[cur] || cur;
     var par = findParent(cur), open = BX._open || {};
     if (par && par.sub) open[par.id] = true; BX._open = open;
     $('#nav').innerHTML = NAV.map(function (g) {
