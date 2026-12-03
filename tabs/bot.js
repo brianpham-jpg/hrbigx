@@ -30,7 +30,7 @@
         BX.card('Bot chạy nhiều nhất', 'o2', bk.length ? '<b>' + BX.esc(names[bk[0]] || bk[0]) + '</b> chạy nhiều nhất (' + byBot[bk[0]] + ' lượt gần đây).' : 'Chưa có nhật ký.') + '</div>';
       BX.chart('o1', { grid: { left: 30, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: days.map(dm) }, BX.ax), yAxis: Object.assign({ type: 'value', minInterval: 1 }, BX.ay),
         series: [{ name: 'Thành công', type: 'bar', stack: 'a', barWidth: '50%', data: days.map(function (d) { return cnt[d] - err[d]; }), itemStyle: { color: C.or } }, { name: 'Lỗi', type: 'bar', stack: 'a', data: days.map(function (d) { return err[d]; }), itemStyle: { color: C.bad, borderRadius: [5, 5, 0, 0] } }] });
-      BX.chart('o2', { tooltip: { trigger: 'item' }, series: [{ type: 'pie', radius: ['50%', '78%'], padAngle: 2, itemStyle: { borderRadius: 5 }, label: { color: C.ink, fontSize: 11 }, data: bk.slice(0, 6).map(function (k, i) { return { name: names[k] || k, value: byBot[k], itemStyle: { color: [C.or, C.ink, C.or2, C.gr, C.sand, C.or3][i] } }; }) }] });
+      BX.chart('o2', { tooltip: { trigger: 'item' }, legend: { type: 'scroll', orient: 'vertical', right: 0, top: 'middle', textStyle: { color: C.mu, fontSize: 11 } }, series: [{ type: 'pie', radius: ['50%', '78%'], center: ['35%', '50%'], padAngle: 2, itemStyle: { borderRadius: 5 }, label: { show: false }, data: bk.slice(0, 6).map(function (k, i) { return { name: names[k] || k, value: byBot[k], itemStyle: { color: [C.or, C.ink, C.or2, C.gr, C.sand, C.or3][i] } }; }) }] });
     }).catch(function (e) { fail(body, e); });
   };
 
@@ -74,7 +74,7 @@
         series: [{ name: 'Page', type: 'bar', stack: 'a', barWidth: '50%', data: days.map(function (k) { return pageDay[k] ? 1 : 0; }), itemStyle: { color: C.ink } }, { name: 'Group', type: 'bar', stack: 'a', data: days.map(function (k) { return grp[k] || 0; }), itemStyle: { color: C.or } }, { name: 'Bị gỡ', type: 'bar', stack: 'a', data: days.map(function (k) { return rm[k] || 0; }), itemStyle: { color: C.bad, borderRadius: [5, 5, 0, 0] } }] });
       BX.chart('g2', { grid: { left: 26, right: 8, top: 12, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: P.map(function (p) { return /^\d{4}-/.test(p.ngay) ? dm(p.ngay) : String(p.ngay).slice(0, 5); }) }, BX.ax), yAxis: Object.assign({ type: 'value', min: 5, max: 10 }, BX.ay),
         series: [{ type: 'line', smooth: true, symbolSize: 7, data: seo, lineStyle: { color: C.or, width: 2.4 }, itemStyle: { color: C.or }, markLine: { symbol: 'none', data: [{ yAxis: 8 }], lineStyle: { color: C.bad, type: 'dashed' }, label: { formatter: 'ngưỡng 8', color: C.bad, fontSize: 10 } } }] });
-      var pie = function (id, o) { BX.chart(id, { tooltip: { trigger: 'item' }, series: [{ type: 'pie', radius: ['48%', '76%'], padAngle: 2, itemStyle: { borderRadius: 5 }, label: { color: C.ink, fontSize: 11 }, data: Object.keys(o).map(function (k, i) { return { name: k, value: o[k], itemStyle: { color: [C.or, C.ink, C.or2, C.gr][i % 4] } }; }) }] }); };
+      var pie = function (id, o) { BX.chart(id, { tooltip: { trigger: 'item' }, legend: { bottom: 0, textStyle: { color: C.mu, fontSize: 11 } }, series: [{ type: 'pie', radius: ['45%', '70%'], center: ['50%', '45%'], padAngle: 2, itemStyle: { borderRadius: 5 }, label: { show: false }, data: Object.keys(o).map(function (k, i) { return { name: k, value: o[k], itemStyle: { color: [C.or, C.ink, C.or2, C.gr][i % 4] } }; }) }] }); };
       pie('g3', cm); pie('g4', md);
     }).catch(function (e) { fail(body, e); });
   };
