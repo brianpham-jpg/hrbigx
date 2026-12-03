@@ -49,8 +49,7 @@
     BX.chart('c1', { grid: { left: 30, right: 10, top: 24, bottom: 22 }, legend: { top: 0, right: 90, textStyle: { color: C.mu, fontSize: 11 } }, xAxis: Object.assign({ type: 'category', data: weeks.map(function (w) { return w.slice(8) + '/' + w.slice(5, 7); }) }, BX.ax), yAxis: Object.assign({ type: 'value', max: BX.kmax(KPI) }, BX.ay),
       series: [{ name: 'Đăng ký', type: 'bar', barWidth: '30%', data: weeks.map(function (w) { return reg[w]; }), itemStyle: { color: C.sand, borderRadius: [5, 5, 0, 0] } },
         { name: 'Nhận CTV', type: 'bar', barWidth: '30%', data: weeks.map(function (w) { return wk[w]; }), itemStyle: { color: C.or, borderRadius: [5, 5, 0, 0] }, markLine: { symbol: 'none', data: [{ yAxis: KPI }], lineStyle: { color: C.bad, type: 'dashed' }, label: { formatter: 'KPI 50', position: 'insideEndTop', color: C.bad, fontSize: 10 } } }] });
-    BX.chart('c2', { tooltip: { trigger: 'item' }, series: [{ type: 'funnel', left: 6, right: 160, top: 6, bottom: 6, minSize: '10%', gap: 3, sort: 'none', label: { position: 'right', color: C.ink, formatter: '{b}  {c}' }, labelLine: { show: false },
-      data: F.map(function (f, i) { return { name: f.name, value: f.n, itemStyle: { color: drop && f.name === drop.to ? C.bad : [C.or, '#F48558', C.or2, C.ink][i] } }; }) }] });
+    BX.funnel('c2', F, drop);
     BX.chart('c3', { grid: { left: 150, right: 36, top: 6, bottom: 6 }, xAxis: { type: 'value', show: false }, yAxis: { type: 'category', inverse: true, data: knk, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: C.ink } },
       series: [{ name: 'Đăng ký', type: 'bar', barWidth: 14, barGap: '-100%', data: knk.map(function (k) { return kn[k].n; }), itemStyle: { color: '#F0E6DC', borderRadius: 6 }, label: { show: true, position: 'right', color: C.mu } },
         { name: 'Được nhận', type: 'bar', barWidth: 14, data: knk.map(function (k) { return kn[k].p; }), itemStyle: { color: C.or, borderRadius: 6 } }] });

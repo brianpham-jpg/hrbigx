@@ -2,11 +2,13 @@
    Ghi qua BX.post (máy chủ kiểm đăng nhập Google + quyền admin). */
 (function () {
   'use strict';
+  /* SRI: trình duyệt từ chối file thư viện nếu bị sửa trên CDN (worker pdf.js tự tải, không gắn được integrity) */
+  var SRI = { 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js': 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js': 'sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG' };
   var LIB = { pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', worker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', zip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js' };
   var KL = { 'ĐẠT': ['Đạt', 'up', '#2E7D4F'], 'XEM TAY': ['Xem tay', 'w', '#A55A0A'], 'KHÔNG ĐẠT': ['Không đạt', 'dn', '#C8362A'] };
   var S = { sub: 'nap', files: [], result: '', ai: null, f: { vt: '', kl: '', q: '' }, sel: null, msg: '' };
   var libs = {};
-  function load(src) { return libs[src] || (libs[src] = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { delete libs[src]; rej(new Error('Không tải được thư viện đọc CV')); }; document.head.appendChild(s); })); }
+  function load(src) { return libs[src] || (libs[src] = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; if (SRI[src]) { s.integrity = SRI[src]; s.crossOrigin = 'anonymous'; } s.onload = res; s.onerror = function () { delete libs[src]; rej(new Error('Không tải được thư viện đọc CV')); }; document.head.appendChild(s); })); }
   function b64(file) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1]); }; r.onerror = rej; r.readAsDataURL(file); }); }
 
   /* ---- đọc chữ CV trên trình duyệt (PDF, DOCX); thiếu thì nhờ máy chủ OCR ---- */

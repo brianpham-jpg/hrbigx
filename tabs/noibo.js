@@ -38,8 +38,7 @@
         yAxis: [Object.assign({ type: 'value' }, BX.ay), Object.assign({ type: 'value', splitLine: { show: false } }, { axisLabel: { color: C.mu, fontSize: 10 } })],
         series: [{ name: 'CV', type: 'bar', barWidth: '46%', data: months.map(function (k) { return m[k].cv; }), itemStyle: { color: C.or, borderRadius: [6, 6, 0, 0] } },
           { name: 'Trúng tuyển', type: 'line', yAxisIndex: 1, smooth: true, symbolSize: 7, data: months.map(function (k) { return m[k].hire; }), lineStyle: { color: C.ink, width: 2.4 }, itemStyle: { color: C.ink } }] });
-      BX.chart('t2', { tooltip: { trigger: 'item' }, series: [{ type: 'funnel', left: 6, right: 150, top: 6, bottom: 6, minSize: '8%', gap: 3, sort: 'none', label: { position: 'right', color: C.ink, formatter: '{b}  {c}' }, labelLine: { show: false },
-        data: fn.map(function (f, i) { return { name: f.name, value: f.n, itemStyle: { color: drop && f.name === drop.to ? C.bad : [C.or, '#F48558', C.or2, C.or3, C.sand, C.ink][i] } }; }) }] });
+      BX.funnel('t2', fn, drop);
       var top = vt.slice(0, 6), rest = vt.slice(6).reduce(function (a, k) { return a + v[k].cv; }, 0);
       BX.chart('t3', { tooltip: { trigger: 'item' }, legend: { type: 'scroll', orient: 'vertical', right: 0, top: 'middle', textStyle: { color: C.mu, fontSize: 11 } },
         series: [{ type: 'pie', radius: ['50%', '78%'], center: ['32%', '50%'], padAngle: 2, itemStyle: { borderRadius: 5 }, label: { show: false },
