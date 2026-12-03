@@ -30,7 +30,7 @@
         BX.card('Bot chạy nhiều nhất', 'o2', bk.length ? '<b>' + BX.esc(names[bk[0]] || bk[0]) + '</b> chạy nhiều nhất (' + byBot[bk[0]] + ' lượt gần đây).' : 'Chưa có nhật ký.') + '</div>';
       BX.chart('o1', { grid: { left: 30, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: days.map(dm) }, BX.ax), yAxis: Object.assign({ type: 'value', minInterval: 1 }, BX.ay),
         series: [{ name: 'Thành công', type: 'bar', stack: 'a', barWidth: '50%', data: days.map(function (d) { return cnt[d] - err[d]; }), itemStyle: { color: C.or } }, { name: 'Lỗi', type: 'bar', stack: 'a', data: days.map(function (d) { return err[d]; }), itemStyle: { color: C.bad, borderRadius: [5, 5, 0, 0] } }] });
-      BX.chart('o2', { tooltip: { trigger: 'item' }, legend: { type: 'scroll', orient: 'vertical', right: 0, top: 'middle', textStyle: { color: C.mu, fontSize: 11 } }, series: [{ type: 'pie', radius: ['50%', '78%'], center: ['35%', '50%'], padAngle: 2, itemStyle: { borderRadius: 5 }, label: { show: false }, data: bk.slice(0, 6).map(function (k, i) { return { name: names[k] || k, value: byBot[k], itemStyle: { color: [C.or, C.ink, C.or2, C.gr, C.sand, C.or3][i] } }; }) }] });
+      BX.chart('o2', { tooltip: { trigger: 'item' }, legend: { type: 'scroll', bottom: 0, textStyle: { color: C.mu, fontSize: 11 } }, series: [{ type: 'pie', radius: ['42%', '66%'], center: ['50%', '45%'], padAngle: 2, itemStyle: { borderRadius: 5 }, label: { show: false }, data: bk.slice(0, 6).map(function (k, i) { return { name: names[k] || k, value: byBot[k], itemStyle: { color: [C.or, C.ink, C.or2, C.gr, C.sand, C.or3][i] } }; }) }] });
     }).catch(function (e) { fail(body, e); });
   };
 
