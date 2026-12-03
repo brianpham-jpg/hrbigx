@@ -6,7 +6,7 @@
     var C = BX.C, now = new Date();
     el.innerHTML = '<div class="hd"><h1>Chào anh, <span>' + BX.esc((BX.user || '').split('@')[0].split('.')[0].replace(/^\w/, function (c) { return c.toUpperCase(); })) + '.</span></h1><div class="sp"></div>' +
       '<small id="d-up"></small><button class="btn or noprint" onclick="window.print()"><i class="ti ti-file-export"></i>Xuất báo cáo PDF</button></div><div id="d-body"><div class="load">Đang tải số liệu…</div></div>';
-    Promise.all([BX.api('ctv'), BX.api('aiops'), BX.td()]).then(function (r) { draw(r[0], r[1], r[2]); })
+    Promise.all([BX.api('ctv', null, { fast: 1 }), BX.api('aiops', null, { fast: 1 }), BX.td()]).then(function (r) { draw(r[0], r[1], r[2]); })
       .catch(function (e) { el.querySelector('#d-body').innerHTML = '<div class="cd empty">Không tải được số liệu: ' + BX.esc(e.message) + '</div>'; });
 
     function draw(ctv, ops, td) {
