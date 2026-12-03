@@ -45,9 +45,9 @@
         '<div class="g2">' + BX.card('Lượt xem Page 30 ngày', 'd3', 'Đỉnh <b>' + days[peak] + '</b> (' + BX.n(vals[peak]) + ' lượt). Tháng này đạt <b>' + BX.pct(viewMonth, KPI_VIEW_THANG) + '</b> KPI, trung bình cần <b>' + BX.n(KPI_VIEW_THANG / dim) + '</b> lượt/ngày.') +
         BX.card('Tuyển dụng nội bộ (đang đóng)', 'd4', tdrop ? 'Lịch sử ' + BX.n(TF[0].n) + ' CV: rơi mạnh nhất ở <b>' + tdrop.from + ' → ' + tdrop.to + '</b>, giữ ' + BX.n(tdrop.keep * 100, 0) + '%.' : '', { note: 'tất cả vị trí đang đóng' }) + '</div>';
       BX.animate(el);
-      BX.chart('d1', { grid: { left: 30, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: weeks.map(function (w) { return w.slice(8) + '/' + w.slice(5, 7); }) }, BX.ax), yAxis: Object.assign({ type: 'value' }, BX.ay),
+      BX.chart('d1', { grid: { left: 30, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: weeks.map(function (w) { return w.slice(8) + '/' + w.slice(5, 7); }) }, BX.ax), yAxis: Object.assign({ type: 'value', max: BX.kmax(KPI_CTV_TUAN) }, BX.ay),
         series: [{ type: 'bar', barWidth: '48%', data: weeks.map(function (w, i) { var v = wk[w]; return { value: v, itemStyle: { color: i === weeks.length - 1 ? C.or : v >= KPI_CTV_TUAN ? C.ink : C.or3, borderRadius: [6, 6, 0, 0] } }; }),
-          markLine: { symbol: 'none', data: [{ yAxis: KPI_CTV_TUAN }], lineStyle: { color: C.bad, type: 'dashed' }, label: { formatter: 'KPI 50', color: C.bad, fontSize: 10 } } }] });
+          markLine: { symbol: 'none', data: [{ yAxis: KPI_CTV_TUAN }], lineStyle: { color: C.bad, type: 'dashed' }, label: { formatter: 'KPI 50', position: 'insideEndTop', color: C.bad, fontSize: 10 } } }] });
       funnel('d2', F); funnel('d4', TF);
       BX.chart('d3', { grid: { left: 40, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: days }, BX.ax), yAxis: Object.assign({ type: 'value' }, BX.ay),
         series: [{ type: 'line', data: vals, smooth: true, symbol: 'none', lineStyle: { color: C.or, width: 2.4 }, areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(242,107,58,.3)' }, { offset: 1, color: 'rgba(242,107,58,0)' }] } },
@@ -60,7 +60,7 @@
     function funnel(id, F) {
       var cols = [C.or, '#F48558', C.or2, C.or3, C.sand, C.ink], d = BX.drop(F);
       BX.chart(id, { tooltip: { trigger: 'item', formatter: function (p) { return p.name + ': ' + BX.n(p.value); } },
-        series: [{ type: 'funnel', left: 6, right: 120, top: 6, bottom: 6, minSize: '8%', gap: 3, sort: 'none', label: { position: 'right', color: C.ink, formatter: function (p) { return p.name + '  ' + BX.n(p.value); } }, labelLine: { show: false },
+        series: [{ type: 'funnel', left: 6, right: 160, top: 6, bottom: 6, minSize: '8%', gap: 3, sort: 'none', label: { position: 'right', color: C.ink, formatter: function (p) { return p.name + '  ' + BX.n(p.value); } }, labelLine: { show: false },
           data: F.map(function (f, i) { return { name: f.name, value: f.n, itemStyle: { color: d && f.name === d.to ? C.bad : cols[i % cols.length] } }; }) }] });
     }
   };

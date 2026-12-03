@@ -2,10 +2,10 @@
    Nguồn: action=aiops (Sheet AI Ops), action=bot (bot đăng group), action=health (giám sát tác vụ). */
 (function () {
   'use strict';
-  var KPI_VIEW = 100000;
+  var KPI_VIEW = 100000, BAD = /lỗi|loi|fail|thất bại|error|dừng/i;
   var TT = { 'dang-chay': ['Tự động', ''], 'sap-co': ['Sắp có', 'w'], 'chua-cau-hinh': ['Chưa cấu hình', 'off'], 'tam-dung': ['Tạm dừng', 'off'] };
   function pv(ops, chiSo) { var o = {}; (ops.metrics || []).forEach(function (m) { if (m.nguon === 'Page' && m.chiSo === chiSo) o[m.ngay] = Number(m.giaTri) || 0; }); return o; }
-  function lastDays(n) { var a = []; for (var i = n; i >= 1; i--) { var d = new Date(); d.setDate(d.getDate() - i); a.push(BX.key(d)); } return a; }
+  function lastDays(n, today) { var a = []; for (var i = today ? n - 1 : n; i >= (today ? 0 : 1); i--) { var d = new Date(); d.setDate(d.getDate() - i); a.push(BX.key(d)); } return a; }
   function dm(k) { return k.slice(8) + '/' + k.slice(5, 7); }
   function head(el, t, BX) { el.innerHTML = '<div class="hd"><h1>' + t + '</h1><div class="sp"></div><small id="b-up"></small></div><div id="b-body"><div class="load">Đang tải…</div></div>'; return el.querySelector('#b-body'); }
   function fail(body, e) { body.innerHTML = '<div class="cd empty">' + BX.esc(e.message) + '</div>'; }
@@ -16,9 +16,9 @@
     var body = head(el, 'Bot tuyển dụng · Tổng quan', BX), C = BX.C;
     Promise.all([BX.api('aiops'), BX.api('health')]).then(function (r) {
       var ops = r[0], h = r[1], reg = ops.registry || [], log = ops.log || [], run = reg.filter(function (a) { return a.trangThai === 'dang-chay'; });
-      var days = lastDays(14), cnt = {}, err = {}; days.forEach(function (d) { cnt[d] = 0; err[d] = 0; });
-      log.forEach(function (l) { var d = BX.dmy(l.luc); if (!d) return; var k = BX.key(d); if (k in cnt) { cnt[k]++; if (!/xong|ok|thành công/i.test(l.ketQua)) err[k]++; } });
-      var byBot = {}; log.forEach(function (l) { byBot[l.id] = (byBot[l.id] || 0) + 1; }); var names = {}; reg.forEach(function (a) { names[a.id] = a.ten; });
+      var days = lastDays(14, 1), cnt = {}, err = {}; days.forEach(function (d) { cnt[d] = 0; err[d] = 0; });
+      log.forEach(function (l) { var d = BX.dmy(l.luc); if (!d) return; var k = BX.key(d); if (k in cnt) { cnt[k]++; if (BAD.test(l.ketQua)) err[k]++; } });
+      var byBot = {}; log.forEach(function (l) { byBot[l.id] = (byBot[l.id] || 0) + 1; }); var names = { lich_github: 'Lịch hẹn giờ (Apps Script)' }; reg.forEach(function (a) { names[a.id] = a.ten; });
       var bk = Object.keys(byBot).sort(function (a, b) { return byBot[b] - byBot[a]; }), bad = (h.jobs || []).filter(function (j) { return j.status !== 'run'; });
       var errN = Object.keys(err).reduce(function (a, k) { return a + err[k]; }, 0), runN = Object.keys(cnt).reduce(function (a, k) { return a + cnt[k]; }, 0);
       el.querySelector('#b-up').textContent = 'Cập nhật ' + (ops.at || '');
@@ -47,7 +47,7 @@
             return '<tr><td><b>' + BX.esc(a.ten) + '</b><br><small style="color:#8C847B">' + BX.esc(a.vaiTro) + '</small></td><td><span class="st ' + t[1] + '">' + t[0] + '</span></td><td>' + BX.esc(a.chayO) + '</td><td>' + BX.esc(a.model) + '</td><td>' + BX.esc(a.lich) + '</td><td>' + BX.esc(a.dauVao) + ' → ' + BX.esc(a.dauRa) + '</td>' +
               '<td>' + (lim ? '<div class="bar" style="width:90px"><i style="width:' + Math.min(100, used / lim * 100) + '%"></i></div>' + used + '/' + lim + ' ' + BX.esc(a.donVi) : '—') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
       }).join('') + '<div class="cd"><h3>Nhật ký chạy<small>' + (ops.log || []).length + ' lượt gần nhất</small></h3><div class="tw" style="max-height:360px"><table class="t"><thead><tr><th>Lúc</th><th>Bot</th><th>Kết quả</th><th>Ghi chú</th></tr></thead><tbody>' +
-        (ops.log || []).map(function (l) { var ok = /xong|ok|thành công/i.test(l.ketQua); return '<tr><td>' + BX.esc(l.luc) + '</td><td>' + BX.esc(l.id) + '</td><td><span class="pill ' + (ok ? 'up' : 'dn') + '">' + BX.esc(l.ketQua) + '</span></td><td>' + BX.esc(l.ghiChu) + (l.link ? ' · <a href="' + BX.esc(l.link) + '" target="_blank" rel="noopener">mở</a>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+        (ops.log || []).map(function (l) { var ok = !BAD.test(l.ketQua); return '<tr><td>' + BX.esc(l.luc) + '</td><td>' + BX.esc(l.id) + '</td><td><span class="pill ' + (ok ? 'up' : 'dn') + '">' + BX.esc(l.ketQua) + '</span></td><td>' + BX.esc(l.ghiChu) + (l.link ? ' · <a href="' + BX.esc(l.link) + '" target="_blank" rel="noopener">mở</a>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
     }).catch(function (e) { fail(body, e); });
   };
 
@@ -55,7 +55,7 @@
   BX.tabs['bot-dang'] = function (el, BX) {
     var body = head(el, 'Bot đăng bài', BX), C = BX.C;
     Promise.all([BX.api('aiops'), BX.api('bot')]).then(function (r) {
-      var ops = r[0], bot = r[1], P = ops.page || [], cfg = bot.config || {}, posts = bot.posts || [], days = lastDays(14);
+      var ops = r[0], bot = r[1], P = ops.page || [], cfg = bot.config || {}, posts = bot.posts || [], days = lastDays(14, 1);
       var pageDay = pv(ops, 'Bài đã đăng'); P.forEach(function (p) { var d = BX.dmy(p.ngay) || BX.ymd(p.ngay); if (d) { var k = BX.key(d); pageDay[k] = Math.max(pageDay[k] || 0, 1); } });
       var grp = {}, rm = {}; posts.forEach(function (p) { var d = BX.dmy(p.thoiGian); if (!d) return; var k = BX.key(d); if (p.trangThai === 'Đã đăng') grp[k] = (grp[k] || 0) + 1; if (p.trangThai === 'Bị gỡ') rm[k] = (rm[k] || 0) + 1; });
       var g14 = days.reduce(function (a, k) { return a + (grp[k] || 0); }, 0), r14 = days.reduce(function (a, k) { return a + (rm[k] || 0); }, 0), p14 = days.filter(function (k) { return pageDay[k]; }).length;
@@ -72,7 +72,7 @@
         BX.card('Model Gemini đã dùng', 'g4', md['gemini-3.5-flash-lite'] ? '<b>' + BX.pct(md['gemini-3.5-flash-lite'], P.length, 0) + '</b> lượt phải dùng bản lite vì model chính quá 120 giây.' : 'Model chính chạy ổn.', { size: 's' }) + '</div>';
       BX.chart('g1', { grid: { left: 30, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: days.map(dm) }, BX.ax), yAxis: Object.assign({ type: 'value', minInterval: 1 }, BX.ay),
         series: [{ name: 'Page', type: 'bar', stack: 'a', barWidth: '50%', data: days.map(function (k) { return pageDay[k] ? 1 : 0; }), itemStyle: { color: C.ink } }, { name: 'Group', type: 'bar', stack: 'a', data: days.map(function (k) { return grp[k] || 0; }), itemStyle: { color: C.or } }, { name: 'Bị gỡ', type: 'bar', stack: 'a', data: days.map(function (k) { return rm[k] || 0; }), itemStyle: { color: C.bad, borderRadius: [5, 5, 0, 0] } }] });
-      BX.chart('g2', { grid: { left: 26, right: 8, top: 12, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: P.map(function (p) { return String(p.ngay).slice(0, 5); }) }, BX.ax), yAxis: Object.assign({ type: 'value', min: 5, max: 10 }, BX.ay),
+      BX.chart('g2', { grid: { left: 26, right: 8, top: 12, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: P.map(function (p) { return /^\d{4}-/.test(p.ngay) ? dm(p.ngay) : String(p.ngay).slice(0, 5); }) }, BX.ax), yAxis: Object.assign({ type: 'value', min: 5, max: 10 }, BX.ay),
         series: [{ type: 'line', smooth: true, symbolSize: 7, data: seo, lineStyle: { color: C.or, width: 2.4 }, itemStyle: { color: C.or }, markLine: { symbol: 'none', data: [{ yAxis: 8 }], lineStyle: { color: C.bad, type: 'dashed' }, label: { formatter: 'ngưỡng 8', color: C.bad, fontSize: 10 } } }] });
       var pie = function (id, o) { BX.chart(id, { tooltip: { trigger: 'item' }, series: [{ type: 'pie', radius: ['48%', '76%'], padAngle: 2, itemStyle: { borderRadius: 5 }, label: { color: C.ink, fontSize: 11 }, data: Object.keys(o).map(function (k, i) { return { name: k, value: o[k], itemStyle: { color: [C.or, C.ink, C.or2, C.gr][i % 4] } }; }) }] }); };
       pie('g3', cm); pie('g4', md);
