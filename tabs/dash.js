@@ -1,0 +1,67 @@
+/* Bảng điều khiển: KPI (CTV 50/tuần · Page 100k view/tháng) + phễu CTV + nhận CTV theo tuần + Page + tuyển dụng nội bộ. In/PDF bằng nút Xuất báo cáo. */
+(function () {
+  'use strict';
+  var KPI_CTV_TUAN = 50, KPI_VIEW_THANG = 100000;
+  BX.tabs.dash = function (el, BX) {
+    var C = BX.C, now = new Date();
+    el.innerHTML = '<div class="hd"><h1>Chào anh, <span>' + BX.esc((BX.user || '').split('@')[0].split('.')[0].replace(/^\w/, function (c) { return c.toUpperCase(); })) + '.</span></h1><div class="sp"></div>' +
+      '<small id="d-up"></small><button class="btn or noprint" onclick="window.print()"><i class="ti ti-file-export"></i>Xuất báo cáo PDF</button></div><div id="d-body"><div class="load">Đang tải số liệu…</div></div>';
+    Promise.all([BX.api('ctv'), BX.api('aiops'), BX.td()]).then(function (r) { draw(r[0], r[1], r[2]); })
+      .catch(function (e) { el.querySelector('#d-body').innerHTML = '<div class="cd empty">Không tải được số liệu: ' + BX.esc(e.message) + '</div>'; });
+
+    function draw(ctv, ops, td) {
+      /* --- CTV: nhận theo tuần (ngày bắt đầu, tab Theo dõi Group) --- */
+      var ws = BX.weekStart(now), weeks = [], wk = {};
+      for (var i = 7; i >= 0; i--) { var d = new Date(ws); d.setDate(d.getDate() - i * 7); var k = BX.key(d); weeks.push(k); wk[k] = 0; }
+      var nhan = ctv.group.filter(function (g) { return g.trangThai === 'Nhận CTV'; });
+      nhan.forEach(function (g) { var d = BX.dmy(g.batDau); if (!d) return; var k = BX.key(BX.weekStart(d)); if (k in wk) wk[k]++; });
+      var thisWeek = wk[weeks[weeks.length - 1]], dayOfWeek = ((now.getDay() + 6) % 7) + 1;
+      /* --- phễu CTV --- */
+      var R = ctv.rows, koc = {}; ctv.group.forEach(function (g) { if (g.kocDau) koc[g.maCtv] = 1; });
+      var F = [{ name: 'Đăng ký form', n: R.length }, { name: 'HR duyệt PASS', n: R.filter(function (r) { return r.hrReview === 'PASS'; }).length },
+        { name: 'Đã liên hệ', n: R.filter(function (r) { return r.lienHe && r.lienHe !== 'Loại'; }).length },
+        { name: 'Nhận CTV', n: nhan.length }, { name: 'Có KOC đầu tiên', n: Object.keys(koc).length }];
+      var drop = BX.drop(F);
+      /* --- Page: lượt xem theo ngày (30 ngày) + tháng này --- */
+      var pv = {}; ops.metrics.forEach(function (m) { if (m.nguon === 'Page' && m.chiSo === 'Lượt xem nội dung') pv[m.ngay] = Number(m.giaTri) || 0; });
+      var days = [], vals = []; for (var j = 29; j >= 0; j--) { var dd = new Date(now); dd.setDate(dd.getDate() - j - 1); var key = dBX.key(d); days.push(key.slice(8) + '/' + key.slice(5, 7)); vals.push(pv[key] || 0); }
+      var ym = BX.key(now).slice(0, 7), viewMonth = 0; Object.keys(pv).forEach(function (k) { if (k.slice(0, 7) === ym) viewMonth += pv[k]; });
+      var dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), dayIdx = Math.max(1, now.getDate() - 1);
+      var peak = vals.indexOf(Math.max.apply(null, vals));
+      /* --- tuyển dụng nội bộ (lịch sử, vị trí đang đóng) --- */
+      var T = td.tuyendung || [], P = { hr: 'SCAN CV PASS', lm: 'PHÙ HỢP', r1: 'PASS', r2: 'PASS', fin: 'TRÚNG TUYỂN' };
+      var TF = [{ name: 'CV nộp', n: T.length }, { name: 'HR duyệt', n: T.filter(function (c) { return c.hrReview === P.hr; }).length }, { name: 'LM duyệt', n: T.filter(function (c) { return c.lmReview === P.lm; }).length },
+        { name: 'Vòng 1', n: T.filter(function (c) { return c.r1 === P.r1; }).length }, { name: 'Vòng 2', n: T.filter(function (c) { return c.r2 === P.r2; }).length }, { name: 'Trúng tuyển', n: T.filter(function (c) { return c.final === P.fin; }).length }];
+      var tdrop = BX.drop(TF);
+
+      el.querySelector('#d-up').textContent = 'Cập nhật ' + (ctv.updated || '');
+      el.querySelector('#d-body').innerHTML =
+        '<div class="kp">' + BX.kpi({ label: '<i class="ti ti-users"></i> Nhận CTV tuần này', value: thisWeek, target: KPI_CTV_TUAN, unit: 'người', period: 'tuần', elapsed: dayOfWeek / 7 }) +
+        BX.kpi({ label: '<i class="ti ti-eye"></i> Lượt xem Page tháng ' + (now.getMonth() + 1), value: viewMonth, target: KPI_VIEW_THANG, unit: 'lượt', period: 'tháng', elapsed: dayIdx / dim }) +
+        BX.kcard({ icon: 'ti-user-plus', label: 'CTV đăng ký', value: BX.n(R.length), pill: BX.pct(F[3].n, R.length) + ' được nhận', pc: 'up' }) +
+        BX.kcard({ icon: 'ti-building', label: 'Vị trí nội bộ', value: '0', pill: 'Đang đóng', pc: 'w' }) + '</div>' +
+        '<div class="g2">' + BX.card('Nhận CTV theo tuần', 'd1', 'Tuần này <b>' + thisWeek + '/' + KPI_CTV_TUAN + '</b>. ' + weekNote(weeks, wk), { note: 'đường đỏ: KPI 50' }) +
+        BX.card('Phễu CTV Booking KOC', 'd2', drop ? 'Rơi mạnh nhất ở <b>' + drop.from + ' → ' + drop.to + '</b>: chỉ giữ ' + BX.n(drop.keep * 100, 0) + '% (mất ' + BX.n(drop.lost) + ' người).' : '', { note: BX.n(F[0].n) + ' → ' + BX.n(F[4].n) }) + '</div>' +
+        '<div class="g2">' + BX.card('Lượt xem Page 30 ngày', 'd3', 'Đỉnh <b>' + days[peak] + '</b> (' + BX.n(vals[peak]) + ' lượt). Tháng này đạt <b>' + BX.pct(viewMonth, KPI_VIEW_THANG) + '</b> KPI, trung bình cần <b>' + BX.n(KPI_VIEW_THANG / dim) + '</b> lượt/ngày.') +
+        BX.card('Tuyển dụng nội bộ (đang đóng)', 'd4', tdrop ? 'Lịch sử ' + BX.n(TF[0].n) + ' CV: rơi mạnh nhất ở <b>' + tdrop.from + ' → ' + tdrop.to + '</b>, giữ ' + BX.n(tdrop.keep * 100, 0) + '%.' : '', { note: 'tất cả vị trí đang đóng' }) + '</div>';
+      BX.animate(el);
+      BX.chart('d1', { grid: { left: 30, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: weeks.map(function (w) { return w.slice(8) + '/' + w.slice(5, 7); }) }, BX.ax), yAxis: Object.assign({ type: 'value' }, BX.ay),
+        series: [{ type: 'bar', barWidth: '48%', data: weeks.map(function (w, i) { var v = wk[w]; return { value: v, itemStyle: { color: i === weeks.length - 1 ? C.or : v >= KPI_CTV_TUAN ? C.ink : C.or3, borderRadius: [6, 6, 0, 0] } }; }),
+          markLine: { symbol: 'none', data: [{ yAxis: KPI_CTV_TUAN }], lineStyle: { color: C.bad, type: 'dashed' }, label: { formatter: 'KPI 50', color: C.bad, fontSize: 10 } } }] });
+      funnel('d2', F); funnel('d4', TF);
+      BX.chart('d3', { grid: { left: 40, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: days }, BX.ax), yAxis: Object.assign({ type: 'value' }, BX.ay),
+        series: [{ type: 'line', data: vals, smooth: true, symbol: 'none', lineStyle: { color: C.or, width: 2.4 }, areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(242,107,58,.3)' }, { offset: 1, color: 'rgba(242,107,58,0)' }] } },
+          markLine: { symbol: 'none', data: [{ yAxis: Math.round(KPI_VIEW_THANG / dim) }], lineStyle: { color: C.bad, type: 'dashed' }, label: { formatter: 'cần/ngày', color: C.bad, fontSize: 10 } } }] });
+    }
+    function weekNote(weeks, wk) {
+      var v = weeks.map(function (w) { return wk[w]; }), last = v.slice(0, -1), hit = last.filter(function (x) { return x >= KPI_CTV_TUAN; }).length;
+      var best = Math.max.apply(null, last); return hit + '/' + last.length + ' tuần trước đạt KPI, cao nhất ' + best + ' người.';
+    }
+    function funnel(id, F) {
+      var cols = [C.or, '#F48558', C.or2, C.or3, C.sand, C.ink], d = BX.drop(F);
+      BX.chart(id, { tooltip: { trigger: 'item', formatter: function (p) { return p.name + ': ' + BX.n(p.value); } },
+        series: [{ type: 'funnel', left: 6, right: 120, top: 6, bottom: 6, minSize: '8%', gap: 3, sort: 'none', label: { position: 'right', color: C.ink, formatter: function (p) { return p.name + '  ' + BX.n(p.value); } }, labelLine: { show: false },
+          data: F.map(function (f, i) { return { name: f.name, value: f.n, itemStyle: { color: d && f.name === d.to ? C.bad : cols[i % cols.length] } }; }) }] });
+    }
+  };
+})();
