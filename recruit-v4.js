@@ -65,22 +65,22 @@ function monthSeries(all){
 function css(){
   if(document.getElementById('rv-css')) return;
   var s=document.createElement('style'); s.id='rv-css'; s.textContent=
-  '.rv-eval{margin-top:12px;border-top:1px dashed #263045;padding-top:12px;font-family:"Be Vietnam Pro",system-ui,sans-serif}'+
-  '.rv-eval h4{margin:0 0 8px;font-size:11.5px;letter-spacing:.07em;color:#A99BEF;font-weight:700}.rv-n{font-weight:400;letter-spacing:0;color:#7C879A;margin-left:6px}'+
-  '.rv-ev{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.55;margin:6px 0;color:#D2D8E3}.rv-ev b{color:#E8ECF3}'+
+  '.rv-eval{margin-top:12px;border-top:1px dashed #dedee0;padding-top:12px;font-family:"Be Vietnam Pro",system-ui,sans-serif}'+
+  '.rv-eval h4{margin:0 0 8px;font-size:11.5px;letter-spacing:.07em;color:#5f8a0e;font-weight:700}.rv-n{font-weight:400;letter-spacing:0;color:#727278;margin-left:6px}'+
+  '.rv-ev{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.55;margin:6px 0;color:#414144}.rv-ev b{color:#161618}'+
   '.rv-chip{flex:none;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;margin-top:1px;line-height:1.45}'+
-  '.rv-er{background:rgba(227,107,107,.14);color:#E36B6B}.rv-wa{background:rgba(224,168,74,.14);color:#E0A84A}.rv-ok{background:rgba(47,181,158,.14);color:#4FBF8F}.rv-in{background:rgba(106,128,219,.16);color:#8FA0F0}'+
-  '.rv-card{background:#1C2436;border:1px solid #263045;border-radius:14px;padding:16px 18px;margin:4px 0 22px;font-family:"Be Vietnam Pro",system-ui,sans-serif}'+
-  '.rv-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rv-hd h2{margin:0;font-size:17px;font-weight:600;color:#E8ECF3}.rv-sub{font-size:12px;color:#7C879A}'+
-  '.rv-scs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.rv-sc{border:1px solid #263045;background:transparent;color:#A7B0C2;padding:5px 11px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer}'+
-  '.rv-sc.on{background:#9377E6;border-color:#9377E6;color:#fff}.rv-ctl{margin-left:auto;display:flex;gap:8px;align-items:center}'+
-  '.rv-btn{background:#232C40;border:1px solid #263045;color:#E8ECF3;height:30px;padding:0 10px;border-radius:8px;cursor:pointer;font:inherit;font-size:12px}'+
-  '.rv-prog{height:3px;background:#263045;border-radius:2px;margin:10px 0 12px;overflow:hidden}.rv-prog div{height:100%;background:#9377E6;width:0}'+
+  '.rv-er{background:rgba(200,64,47,0.14);color:#c8402f}.rv-wa{background:rgba(176,120,16,0.14);color:#b07810}.rv-ok{background:rgba(46,129,82,0.14);color:#2e8152}.rv-in{background:rgba(42,114,181,0.16);color:#2a72b5}'+
+  '.rv-card{background:#f6f6f6;border:1px solid #dedee0;border-radius:14px;padding:16px 18px;margin:4px 0 22px;font-family:"Be Vietnam Pro",system-ui,sans-serif}'+
+  '.rv-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rv-hd h2{margin:0;font-size:17px;font-weight:600;color:#161618}.rv-sub{font-size:12px;color:#727278}'+
+  '.rv-scs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.rv-sc{border:1px solid #dedee0;background:transparent;color:#636369;padding:5px 11px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer}'+
+  '.rv-sc.on{background:#8db33a;border-color:#5f8a0e;color:#161618}.rv-ctl{margin-left:auto;display:flex;gap:8px;align-items:center}'+
+  '.rv-btn{background:#dedee0;border:1px solid #dedee0;color:#161618;height:30px;padding:0 10px;border-radius:8px;cursor:pointer;font:inherit;font-size:12px}'+
+  '.rv-prog{height:3px;background:#dedee0;border-radius:2px;margin:10px 0 12px;overflow:hidden}.rv-prog div{height:100%;background:#8db33a;width:0}'+
   '.rv-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}#rv-race{height:400px}'+
   '.rv-log{display:flex;flex-direction:column;gap:6px;height:330px;overflow:hidden}'+
-  '.rv-lg{display:flex;gap:8px;font-size:12.5px;line-height:1.5;color:#D2D8E3;animation:rvIn .4s ease}.rv-lg b{color:#E8ECF3}.rv-lg .m{flex:none;width:36px;color:#7C879A;font-size:11px;padding-top:2px}'+
+  '.rv-lg{display:flex;gap:8px;font-size:12.5px;line-height:1.5;color:#414144;animation:rvIn .4s ease}.rv-lg b{color:#161618}.rv-lg .m{flex:none;width:36px;color:#727278;font-size:11px;padding-top:2px}'+
   '@keyframes rvIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}'+
-  '.rv-concl ul{margin:6px 0 0;padding-left:18px}.rv-concl li{margin:3px 0;font-size:13px;color:#D2D8E3}.rv-concl b{color:#E8ECF3}'+
+  '.rv-concl ul{margin:6px 0 0;padding-left:18px}.rv-concl li{margin:3px 0;font-size:13px;color:#414144}.rv-concl b{color:#161618}'+
   '@media(max-width:900px){.rv-grid{grid-template-columns:1fr}}';
   document.head.appendChild(s);
 }
@@ -230,7 +230,7 @@ function raceHtml(){
   return '<div class="rv-card" id="rv-block"><div class="rv-hd"><h2>Diễn biến theo tháng</h2><span class="rv-sub">tự chạy · cộng dồn từng tháng · bấm tên cảnh để xem ngay</span></div>'+
     '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="rv-scs" id="rv-scs"></div><div class="rv-ctl"><span class="rv-sub" id="rv-stt"></span><button class="rv-btn" id="rv-pp">⏸ Dừng</button></div></div>'+
     '<div class="rv-prog"><div id="rv-bar"></div></div>'+
-    '<div class="rv-grid"><div><div style="font-weight:600;color:#E8ECF3;font-size:15px" id="rv-t"></div><div class="rv-sub" id="rv-s"></div><div id="rv-race"></div></div>'+
+    '<div class="rv-grid"><div><div style="font-weight:600;color:#161618;font-size:15px" id="rv-t"></div><div class="rv-sub" id="rv-s"></div><div id="rv-race"></div></div>'+
     '<div><div class="rv-eval" style="border:0;margin:0;padding:0"><h4>DIỄN BIẾN TỪNG THÁNG</h4></div><div class="rv-log" id="rv-log"></div></div></div>'+
     '<div class="rv-eval"><h4>KẾT LUẬN CẢNH NÀY</h4><div class="rv-concl" id="rv-concl"><span class="rv-sub">Kết luận hiện khi chạy tới tháng cuối.</span></div></div></div>';
 }
@@ -304,7 +304,7 @@ function startRace(){
     if(S.k==='rate'){ var av=tt/tot*100, g=rk.filter(function(p){return S.v(c,p)>=av;}), b=rk.filter(function(p){return S.v(c,p)<av;}); L.push('Trung bình công ty <b>'+vn(av,1)+'%</b>.');
       if(g.length) L.push('<span class="rv-chip rv-ok">Từ TB trở lên</span> '+g.map(function(p){return E(dn(p))+' '+vn(S.v(c,p),1)+'%';}).join(', ')+'.'); if(b.length) L.push('<span class="rv-chip rv-er">Dưới TB</span> '+b.map(function(p){return E(dn(p))+' '+vn(S.v(c,p),1)+'%';}).join(', ')+'.');
       var unf=rk.filter(function(p){return c[p].cv-c[p].fin>=10;}); if(unf.length) L.push('Còn nhiều CV chưa có kết quả ở '+unf.map(function(p){return E(dn(p))+' ('+(c[p].cv-c[p].fin)+')';}).join(', ')+', nên tỷ lệ của các vị trí này sẽ còn thay đổi.'); }
-    box.innerHTML='<div style="font-size:13px;color:#D2D8E3">'+lead+'</div><ul>'+L.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'; }
+    box.innerHTML='<div style="font-size:13px;color:#414144">'+lead+'</div><ul>'+L.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'; }
   start(0); state();
 }
 
