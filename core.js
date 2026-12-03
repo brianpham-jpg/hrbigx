@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '9';
+  var VER = '10';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -58,7 +58,8 @@
     /* fast: có bản lưu thì trả ngay, bản mới tải ngầm để lần mở sau dùng */
     if (c && opt.fast !== false && !opt.noCache) {
       var at = location.hash, old = JSON.stringify(c);
-      p.then(function (d) { if (JSON.stringify(d) !== old && location.hash === at) BX.rerender(); }).catch(function () { /* giữ bản lưu khi mạng lỗi */ });
+      p.then(function (d) { if (JSON.stringify(d) !== old && location.hash === at) BX.rerender(); })
+        .catch(function (e) { if (location.hash === at) BX.toast('Chưa làm mới được số liệu (' + e.message + ') — đang hiện bản lưu gần nhất.'); });
       return Promise.resolve(c);
     }
     return p;
@@ -103,6 +104,13 @@
   /* tìm chỗ rơi mạnh nhất trong 1 chuỗi bước [{name,n}] */
   BX.drop = function (steps) {
     var w = null; for (var i = 1; i < steps.length; i++) { var a = steps[i - 1].n, b = steps[i].n; if (!a) continue; var keep = b / a; if (!w || keep < w.keep) w = { from: steps[i - 1].name, to: steps[i].name, keep: keep, lost: a - b }; } return w;
+  };
+  /* phễu dùng chung: bước rơi mạnh nhất tô đỏ (truyền drop đã tính, hoặc tự tính) */
+  BX.funnel = function (el, steps, drop, right) {
+    var cols = [C.or, '#F48558', C.or2, C.or3, C.sand, C.ink]; drop = drop === undefined ? BX.drop(steps) : drop;
+    return BX.chart(el, { tooltip: { trigger: 'item', formatter: function (p) { return p.name + ': ' + BX.n(p.value); } },
+      series: [{ type: 'funnel', left: 6, right: right || 160, top: 6, bottom: 6, minSize: '8%', gap: 3, sort: 'none', label: { position: 'right', color: C.ink, formatter: function (p) { return p.name + '  ' + BX.n(p.value); } }, labelLine: { show: false },
+        data: steps.map(function (f, i) { return { name: f.name, value: f.n, itemStyle: { color: drop && f.name === drop.to ? C.bad : i === steps.length - 1 ? C.ink : cols[i % 5] } }; }) }] });
   };
   function disposeCharts() { BX.charts.forEach(function (c) { try { c.dispose(); } catch (e) { /* đã huỷ */ } }); BX.charts = []; }
   window.addEventListener('resize', function () { BX.charts.forEach(function (c) { c.resize(); }); });
