@@ -8,7 +8,7 @@
   function lhOf(r) { var v = low(r.lienHe); if (!v || /^chưa/.test(v)) return 'chua'; if (/nhận ctv/.test(v)) return 'nhan'; if (/từ chối/.test(v)) return 'tuchoi'; if (/không phản hồi/.test(v)) return 'khongph'; if (/loại/.test(v)) return 'loai'; return 'da'; }
   function tomorrow() { var d = new Date(); d.setDate(d.getDate() + 1); return BX.key(d); }
   function hm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
-  var S = { sub: 'tong', inv: { sel: {}, q: '', title: 'Meeting trao đổi - phỏng vấn CTV Booking KOC', date: tomorrow(), start: '14:00', gap: 0, desc: DESC, guests: {}, msg: '', res: null }, rng: { p: 'm' } };
+  var S = { sub: 'tong', inv: { sel: {}, q: '', title: 'Meeting trao đổi - phỏng vấn CTV Booking KOC - {Mã CTV}', date: tomorrow(), start: '14:00', gap: 0, desc: DESC, guests: {}, msg: '', res: null }, rng: { p: 'm' } };
 
   function rangeBar() {
     var P = [['w', 'Tuần này'], ['m', 'Tháng này'], ['pm', 'Tháng trước'], ['3m', '3 tháng']], r = range();
