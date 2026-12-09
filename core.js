@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '12';
+  var VER = '13';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -42,14 +42,23 @@
       .catch(function (e) { if (tries > 0) return new Promise(function (r) { setTimeout(r, 1200); }).then(function () { return getJSON(url, tries - 1); }); throw e; });
   }
   /* api('ctv') → API_URL?action=ctv ; api('') → dữ liệu tuyển dụng. Lưu bản gần nhất để mở nhanh lần sau. */
+  var INFLIGHT = {};
   BX.api = function (action, params, opt) {
     opt = opt || {};
     var q = []; if (action) q.push('action=' + action);
     Object.keys(params || {}).forEach(function (k) { q.push(k + '=' + encodeURIComponent(params[k])); });
     var key = 'bx2_' + (action || 'td') + (params ? JSON.stringify(params) : '');
-    var p = getJSON(API_URL + (q.length ? '?' + q.join('&') : ''), 2).then(function (d) {
-      if (d && d.error === 'unauthorized') { firebase.auth().signOut(); throw new Error('Phiên đăng nhập hết hạn'); }
-      if (d && d.ok === false) throw new Error(d.error || 'API lỗi');
+    /* cùng 1 yêu cầu trong 20 giây → dùng chung 1 lần tải (tránh gọi API trùng khi mở web) */
+    var f = INFLIGHT[key];
+    if (!f || Date.now() - f.t > 20000 || (params && params.fresh)) {
+      f = INFLIGHT[key] = { t: Date.now(), p: getJSON(API_URL + (q.length ? '?' + q.join('&') : ''), 2).then(function (d) {
+        if (d && d.error === 'unauthorized') { firebase.auth().signOut(); throw new Error('Phiên đăng nhập hết hạn'); }
+        if (d && d.ok === false) throw new Error(d.error || 'API lỗi');
+        return d;
+      }) };
+      f.p.catch(function () { if (INFLIGHT[key] === f) delete INFLIGHT[key]; });
+    }
+    var p = f.p.then(function (d) {
       if (!opt.noCache) { try { localStorage.setItem(key, JSON.stringify(d)); } catch (e) { /* đầy bộ nhớ: bỏ qua lưu tạm */ } }
       return d;
     });
@@ -86,13 +95,9 @@
     if (!el || !window.echarts) return null;
     var c = echarts.init(el); c.setOption(Object.assign({}, base, opt)); BX.charts.push(c); return c;
   };
-  BX.spark = function (el, data, col) {
-    return BX.chart(el, { tooltip: { show: false }, grid: { left: 0, right: 0, top: 2, bottom: 2 }, xAxis: { type: 'category', show: false, data: data.map(function (_, i) { return i; }) }, yAxis: { show: false, min: 'dataMin' },
-      series: [{ type: 'line', data: data, smooth: true, symbol: 'none', lineStyle: { width: 2, color: col || C.or }, areaStyle: { color: col || C.or, opacity: .12 } }] });
-  };
   BX.ai = function (html) { return '<div class="ai"><i class="ti ti-sparkles"></i><span>' + html + '</span></div>'; };
   BX.card = function (title, id, ai, opt) { opt = opt || {}; return '<div class="cd' + (opt.cls ? ' ' + opt.cls : '') + '"><h3>' + title + (opt.note ? '<small>' + opt.note + '</small>' : '') + '</h3><div class="ch' + (opt.size ? ' ' + opt.size : '') + '" id="' + id + '"></div>' + (ai ? BX.ai(ai) : '') + '</div>'; };
-  BX.kcard = function (o) { return '<div class="k' + (o.hl ? ' or' : '') + '"><div class="t"><i class="ti ' + o.icon + '"></i>' + o.label + '</div><b>' + o.value + '</b>' + (o.pill ? '<span class="pill ' + (o.pc || '') + '">' + o.pill + '</span>' : '') + (o.spark ? '<div class="sk" id="' + o.spark + '"></div>' : '') + '</div>'; };
+  BX.kcard = function (o) { return '<div class="k' + (o.hl ? ' or' : '') + '"><div class="t"><i class="ti ' + o.icon + '"></i>' + o.label + '</div><b>' + o.value + '</b>' + (o.pill ? '<span class="pill ' + (o.pc || '') + '">' + o.pill + '</span>' : '')  + '</div>'; };
   /* KPI tiến độ: thực tế / mục tiêu, kèm dự báo cuối kỳ theo nhịp hiện tại */
   BX.kpi = function (o) {
     var p = o.target ? Math.min(100, o.value / o.target * 100) : 0, fc = o.elapsed > 0 && o.target ? o.value / o.elapsed / o.target : 0, cls = fc >= 1 ? 'up' : fc >= .8 ? 'w' : 'dn';

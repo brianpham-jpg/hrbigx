@@ -40,7 +40,6 @@ a{color:var(--or)}
 .k{background:#fff;border-radius:16px;padding:12px 14px;position:relative;overflow:hidden;min-height:96px}
 .k .t{color:var(--mu);font-weight:500;display:flex;gap:7px;align-items:center}.k .t i{font-size:15px;color:var(--or)}
 .k b{display:block;font-size:28px;font-weight:700;letter-spacing:-.02em;margin:6px 0 2px}
-.k .sk{position:absolute;right:10px;bottom:10px;width:90px;height:34px}
 .k.or{background:var(--or);color:#fff}.k.or .t,.k.or .t i{color:#fff}.k.or .pill{background:rgba(255,255,255,.22);color:#fff}
 .pill{font-size:10.5px;font-weight:600;border-radius:5px;padding:1px 6px;background:var(--app);color:var(--mu)}
 .pill:empty{display:none}.pill.up{color:var(--ok);background:var(--okbg)}.pill.dn{color:var(--bad);background:var(--badbg)}.pill.w{color:var(--warn);background:var(--warnbg)}
