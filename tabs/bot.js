@@ -40,11 +40,13 @@
     var body = head(el, 'Đội AI', BX);
     BX.api('aiops').then(function (ops) {
       var reg = ops.registry || [], q = {}; (ops.quota || []).forEach(function (x) { q[x.id] = Math.max(q[x.id] || 0, +x.dung || 0); });
+      /* trạng thái thật: lần chạy gần nhất trong nhật ký bị lỗi thì báo lỗi, không ghi "Tự động" */
+      var lastRun = {}; (ops.log || []).forEach(function (l) { var m = String(l.luc || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s*(\d{1,2}:\d{2})?/); if (!m) return; var k = m[3] + m[2].padStart(2, '0') + m[1].padStart(2, '0') + (m[4] || '00:00').padStart(5, '0'); if (!lastRun[l.id] || k > lastRun[l.id].k) lastRun[l.id] = { k: k, l: l }; });
       el.querySelector('#b-up').textContent = 'Sửa phân công ở agents.yaml · ' + (ops.at || '');
       var ph = {}; reg.forEach(function (a) { (ph[a.phong] = ph[a.phong] || []).push(a); });
       body.innerHTML = Object.keys(ph).map(function (p) {
         return '<div class="cd"><h3>Phòng ' + BX.esc(p) + '<small>' + ph[p].length + ' bot</small></h3><div class="tw"><table class="t"><thead><tr><th>Bot</th><th>Trạng thái</th><th>Chạy ở</th><th>Model</th><th>Lịch</th><th>Đầu vào → Đầu ra</th><th>Hạn mức hôm nay</th></tr></thead><tbody>' +
-          ph[p].map(function (a) { var t = TT[a.trangThai] || [a.trangThai, 'off'], lim = +a.hanMuc || 0, used = q[a.id] || 0;
+          ph[p].map(function (a) { var t = TT[a.trangThai] || [a.trangThai, 'off'], lr = lastRun[a.id]; if (a.trangThai === 'dang-chay' && lr && BAD.test(lr.l.ketQua)) t = ['Lỗi ' + BX.esc(String(lr.l.luc).slice(0, 5)), 'bad']; var lim = +a.hanMuc || 0, used = q[a.id] || 0;
             return '<tr><td><b>' + BX.esc(a.ten) + '</b><br><small style="color:#8C847B">' + BX.esc(a.vaiTro) + '</small></td><td><span class="st ' + t[1] + '">' + t[0] + '</span></td><td>' + BX.esc(a.chayO) + '</td><td>' + BX.esc(a.model) + '</td><td>' + BX.esc(a.lich) + '</td><td>' + BX.esc(a.dauVao) + ' → ' + BX.esc(a.dauRa) + '</td>' +
               '<td>' + (lim ? '<div class="bar" style="width:90px"><i style="width:' + Math.min(100, used / lim * 100) + '%"></i></div>' + used + '/' + lim + ' ' + BX.esc(a.donVi) : '—') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
       }).join('') + '<div class="cd"><h3>Nhật ký chạy<small>' + (ops.log || []).length + ' lượt gần nhất</small></h3><div class="tw" style="max-height:360px"><table class="t"><thead><tr><th>Lúc</th><th>Bot</th><th>Kết quả</th><th>Ghi chú</th></tr></thead><tbody>' +
