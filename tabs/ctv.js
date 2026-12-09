@@ -1,4 +1,4 @@
-/* Remote JOB › CTV Booking KOC: Tổng quan (KPI 50 người/tuần, phễu, nguồn) · Gửi thư mời (admin) · Tiến độ phỏng vấn (lịch hr@bigx.vn). */
+/* Remote JOB › CTV Booking KOC: Tổng quan (KPI tháng 60–100 + tiến độ tuần, chọn kỳ, phễu, nguồn) · Gửi thư mời (admin) · Tiến độ phỏng vấn (lịch hr@bigx.vn). */
 (function () {
   'use strict';
   var KPI = 50, GUESTS = ['kim.nguyen@bigx.vn', 'uyen.nguyen@bigx.vn', 'nam.nguyen@bigx.vn', 'huy.nguyen@bigx.vn', 'dung.tong@bigx.vn', 'ecom-drive@bigx.vn', 'an.nguyen@bigx.vn'], MIN = 15, MAXDAY = 6;
@@ -8,47 +8,119 @@
   function lhOf(r) { var v = low(r.lienHe); if (!v || /^chưa/.test(v)) return 'chua'; if (/nhận ctv/.test(v)) return 'nhan'; if (/từ chối/.test(v)) return 'tuchoi'; if (/không phản hồi/.test(v)) return 'khongph'; if (/loại/.test(v)) return 'loai'; return 'da'; }
   function tomorrow() { var d = new Date(); d.setDate(d.getDate() + 1); return BX.key(d); }
   function hm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
-  var S = { sub: 'tong', inv: { sel: {}, q: '', title: 'Meeting trao đổi - phỏng vấn CTV Booking KOC', date: tomorrow(), start: '14:00', gap: 0, desc: DESC, guests: {}, msg: '', res: null } };
+  var S = { sub: 'tong', inv: { sel: {}, q: '', title: 'Meeting trao đổi - phỏng vấn CTV Booking KOC', date: tomorrow(), start: '14:00', gap: 0, desc: DESC, guests: {}, msg: '', res: null }, rng: { p: 'm' } };
+
+  function rangeBar() {
+    var P = [['w', 'Tuần này'], ['m', 'Tháng này'], ['pm', 'Tháng trước'], ['3m', '3 tháng']], r = range();
+    return '<div class="rp"><div class="tg">' + P.map(function (p) { return '<button data-p="' + p[0] + '" class="' + (S.rng.p === p[0] ? 'on' : '') + '">' + p[1] + '</button>'; }).join('') + '</div>' +
+      '<span class="lb">Từ</span><input class="in" type="date" id="r-a" value="' + BX.key(r[0]) + '"><span class="lb">đến</span><input class="in" type="date" id="r-b" value="' + BX.key(r[1]) + '"></div>';
+  }
+  function bindRange(el, BX) {
+    el.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { S.rng = { p: b.dataset.p }; BX.rerender(); }; });
+    ['#r-a', '#r-b'].forEach(function (id) { var i = el.querySelector(id); if (i) i.onchange = function () { var a = el.querySelector('#r-a').value, b = el.querySelector('#r-b').value; if (a && b) { S.rng = { p: 'c', from: a, to: b }; BX.rerender(); } }; });
+  }
 
   BX.tabs.ctv = function (el, BX) {
     var subs = [['tong', 'Tổng quan'], ['td', 'Tiến độ phỏng vấn']]; if (BX.role === 'admin') subs.splice(1, 0, ['moi', 'Gửi thư mời']);
-    el.innerHTML = '<div class="hd"><h1>CTV Booking KOC</h1><div class="tg">' + subs.map(function (s) { return '<button data-s="' + s[0] + '" class="' + (S.sub === s[0] ? 'on' : '') + '">' + s[1] + '</button>'; }).join('') + '</div><div class="sp"></div><small id="c-up"></small></div><div id="c-body"><div class="load">Đang tải…</div></div>';
+    el.innerHTML = '<div class="hd"><h1>CTV Booking KOC</h1><div class="tg">' + subs.map(function (s) { return '<button data-s="' + s[0] + '" class="' + (S.sub === s[0] ? 'on' : '') + '">' + s[1] + '</button>'; }).join('') + '</div><div class="sp"></div>' + (S.sub === 'tong' ? rangeBar() : '') + '<small id="c-up"></small></div><div id="c-body"><div class="load">Đang tải…</div></div>';
     el.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { S.sub = b.dataset.s; BX.rerender(); }; });
     var body = el.querySelector('#c-body');
+    bindRange(el, BX);
     if (S.sub === 'td') return tienDo(body, BX);
     BX.api('ctv', null, { cached: function (d) { S.d = d; } }).then(function (d) { S.d = d; go(); }).catch(function (e) { if (S.d) go(); else body.innerHTML = '<div class="cd empty">' + BX.esc(e.message) + '</div>'; });
     function go() { el.querySelector('#c-up').textContent = 'Cập nhật ' + (S.d.updated || ''); if (S.sub === 'moi' && BX.role === 'admin') moi(body, BX); else tong(body, BX); }
   };
 
+  /* ---- KPI tháng (60–100 CTV tuỳ mùa) · KPI tuần = KPI tháng × ngày làm việc của tuần ---- */
+  var KPI_M = { '2026-11': 100, '2026-12': 70, '2027-01': 80, '2027-02': 60, '2027-03': 100, '2027-04': 90, '2027-05': 70, '2027-06': 100 };
+  var OFF = { '2027-01-01': 1, '2027-02-04': 1, '2027-02-05': 1, '2027-02-08': 1, '2027-02-09': 1, '2027-02-10': 1, '2027-04-30': 1 };
+  function ym(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  function isWork(d) { var w = d.getDay(); return w > 0 && w < 6 && !OFF[BX.key(d)]; }
+  function workDays(a, b) { var n = 0, d = new Date(a); d.setHours(0, 0, 0, 0); while (d <= b) { if (isWork(d)) n++; d.setDate(d.getDate() + 1); } return n; }
+  function addD(d, n) { d = new Date(d); d.setDate(d.getDate() + n); return d; }
+  function dm(d) { return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); }
+  /* chia KPI tháng cho các tuần (trong tháng) theo ngày làm việc, tổng luôn = KPI tháng */
+  function monthWeeks(m0) {
+    var m1 = new Date(m0.getFullYear(), m0.getMonth() + 1, 0), K = KPI_M[ym(m0)] || 0, tot = workDays(m0, m1), W = [], s = new Date(m0);
+    while (s <= m1) { var e = addD(BX.weekStart(s), 6); if (e > m1) e = new Date(m1); W.push({ a: new Date(s), b: e, wd: workDays(s, e) }); s = addD(e, 1); }
+    var acc = 0, cum = 0; W.forEach(function (w) { cum += w.wd; var t = tot ? Math.round(K * cum / tot) : 0; w.k = t - acc; acc = t; });
+    return { K: K, tot: tot, W: W, end: m1 };
+  }
+  function range() {
+    var R = S.rng, t = new Date(); t.setHours(0, 0, 0, 0);
+    if (R.p === 'w') return [BX.weekStart(t), addD(BX.weekStart(t), 6)];
+    if (R.p === 'm') return [new Date(t.getFullYear(), t.getMonth(), 1), new Date(t.getFullYear(), t.getMonth() + 1, 0)];
+    if (R.p === 'pm') return [new Date(t.getFullYear(), t.getMonth() - 1, 1), new Date(t.getFullYear(), t.getMonth(), 0)];
+    if (R.p === '3m') return [new Date(t.getFullYear(), t.getMonth() - 2, 1), new Date(t.getFullYear(), t.getMonth() + 1, 0)];
+    var a = new Date(R.from + 'T00:00'), b = new Date(R.to + 'T00:00'); if (isNaN(a) || isNaN(b)) return range.call(null, (S.rng = { p: 'm' }));
+    return a <= b ? [a, b] : [b, a];
+  }
+
   function tong(body, BX) {
-    var C = BX.C, R = S.d.rows, G = S.d.group || [], now = new Date();
-    var nhan = G.filter(function (g) { return g.trangThai === 'Nhận CTV'; }), koc = G.filter(function (g) { return g.kocDau; }).length;
-    var ws = BX.weekStart(now), weeks = [], wk = {}, reg = {};
-    for (var i = 9; i >= 0; i--) { var d = new Date(ws); d.setDate(d.getDate() - i * 7); var k = BX.key(d); weeks.push(k); wk[k] = 0; reg[k] = 0; }
-    nhan.forEach(function (g) { var d = BX.dmy(g.batDau); if (d) { var k = BX.key(BX.weekStart(d)); if (k in wk) wk[k]++; } });
-    R.forEach(function (r) { var d = BX.dmy(r.ngay); if (d) { var k = BX.key(BX.weekStart(d)); if (k in reg) reg[k]++; } });
-    var cur = wk[weeks[9]], dow = ((now.getDay() + 6) % 7) + 1;
+    var C = BX.C, R0 = S.d.rows, G = S.d.group || [], now = new Date(), today = new Date(); today.setHours(0, 0, 0, 0);
+    var nhan0 = G.filter(function (g) { return g.trangThai === 'Nhận CTV'; }), koc = G.filter(function (g) { return g.kocDau; }).length;
+    var rate = nhan0.length / Math.max(1, R0.length);
+    var rg = range(), A = rg[0], B = rg[1], inR = function (d) { return d && d >= A && d <= B; };
+    var R = R0.filter(function (r) { return inR(BX.dmy(r.ngay)); }), nhan = nhan0.filter(function (g) { return inR(BX.dmy(g.batDau)); });
+    /* mốc KPI: hôm nay nếu nằm trong kỳ, không thì ngày cuối kỳ */
+    var isNow = today >= A && today <= B, anc = isNow ? today : B, M = monthWeeks(new Date(anc.getFullYear(), anc.getMonth(), 1));
+    var cntIn = function (arr, f, a, b) { return arr.filter(function (x) { var d = BX.dmy(x[f]); return d && d >= a && d <= b; }).length; };
+    M.W.forEach(function (w) { w.n = cntIn(nhan0, 'batDau', w.a, w.b); w.r = cntIn(R0, 'ngay', w.a, w.b); w.need = Math.ceil(w.k / Math.max(.01, rate)); w.cur = anc >= w.a && anc <= w.b; w.past = w.b < today; });
+    var m0 = new Date(anc.getFullYear(), anc.getMonth(), 1), mN = cntIn(nhan0, 'batDau', m0, M.end), mDone = workDays(m0, anc < M.end ? anc : M.end), mExp = M.tot ? Math.round(M.K * mDone / M.tot) : 0, mLeft = M.tot - mDone;
+    var CW = M.W.filter(function (w) { return w.cur; })[0] || M.W[M.W.length - 1], wDone = workDays(CW.a, anc < CW.b ? anc : CW.b), wExp = CW.wd ? Math.round(CW.k * wDone / CW.wd) : 0;
+    var mLbl = String(m0.getMonth() + 1).padStart(2, '0') + '/' + m0.getFullYear();
+    /* biểu đồ tuần: các tuần trong kỳ, tối thiểu 8 tuần kết thúc ở cuối kỳ */
+    var wEnd = BX.weekStart(B), wStart = BX.weekStart(A), weeks = [], wk = {}, reg = {}, wkK = {};
+    if ((wEnd - wStart) / 864e5 / 7 < 7) wStart = addD(wEnd, -49);
+    for (var d = new Date(wStart); d <= wEnd; d = addD(d, 7)) { var k = BX.key(d); weeks.push(k); wk[k] = 0; reg[k] = 0; }
+    var lo = new Date(wStart), hi = addD(wEnd, 6), inW = function (x) { return x && x >= lo && x <= hi; };
+    nhan0.forEach(function (g) { var x = BX.dmy(g.batDau); if (inW(x)) wk[BX.key(BX.weekStart(x))]++; });
+    R0.forEach(function (r) { var x = BX.dmy(r.ngay); if (inW(x)) reg[BX.key(BX.weekStart(x))]++; });
+    weeks.forEach(function (k) { var a = new Date(k + 'T00:00'), b = addD(a, 6), t = 0, has = false; for (var x = new Date(a); x <= b; x = addD(x, 1)) { var mm = ym(x); if (KPI_M[mm] == null || !isWork(x)) continue; has = true; var mw = monthWeeks(new Date(x.getFullYear(), x.getMonth(), 1)); t += mw.K / Math.max(1, mw.tot); } wkK[k] = has ? Math.round(t) : null; });
+    var regCur = cntIn(R0, 'ngay', CW.a, CW.b);
+    var last4 = [1, 2, 3, 4].map(function (i) { return BX.key(addD(BX.weekStart(today), -7 * i)); }), avgReg = last4.reduce(function (a, k) { return a + cntIn(R0, 'ngay', new Date(k + 'T00:00'), addD(new Date(k + 'T00:00'), 6)); }, 0) / 4;
+    /* biểu đồ tháng */
+    var MK = [], mm = new Date(2026, 9, 1); while (MK.length < 9) { MK.push(new Date(mm)); mm = new Date(mm.getFullYear(), mm.getMonth() + 1, 1); }
     var F = [{ name: 'Đăng ký form', n: R.length }, { name: 'HR PASS', n: R.filter(function (r) { return hrOf(r) === 'pass'; }).length },
-      { name: 'Đã liên hệ', n: R.filter(function (r) { var l = lhOf(r); return l !== 'chua' && l !== 'loai'; }).length }, { name: 'Nhận CTV', n: nhan.length }];
+      { name: 'Đã liên hệ', n: R.filter(function (r) { var l = lhOf(r); return l !== 'chua' && l !== 'loai'; }).length }, { name: 'Nhận CTV', n: R.filter(function (r) { return lhOf(r) === 'nhan'; }).length }];
     var drop = BX.drop(F);
     var kn = {}; R.forEach(function (r) { var k = r.kinhNghiem || 'Không rõ'; kn[k] = kn[k] || { n: 0, p: 0 }; kn[k].n++; if (lhOf(r) === 'nhan') kn[k].p++; });
     var knk = Object.keys(kn).sort(function (a, b) { return kn[b].n - kn[a].n; });
     var bestKn = knk.filter(function (k) { return kn[k].n >= 10; }).sort(function (a, b) { return kn[b].p / kn[b].n - kn[a].p / kn[a].n; })[0];
     var lost = {}; R.forEach(function (r) { var l = lhOf(r); if (l === 'tuchoi' || l === 'khongph' || l === 'loai') lost[l] = (lost[l] || 0) + 1; });
-    var wait = R.filter(function (r) { return hrOf(r) === 'pass' && lhOf(r) === 'da' && !String(r.ngayLienHe || '').trim(); }).length;
-    var avgReg = weeks.slice(5, 9).reduce(function (a, k) { return a + reg[k]; }, 0) / 4;
-    body.innerHTML = '<div class="kp">' + BX.kpi({ label: '<i class="ti ti-target"></i> Nhận CTV tuần này', value: cur, target: KPI, unit: 'người', period: 'tuần', elapsed: dow / 7 }) +
-      BX.kcard({ icon: 'ti-user-plus', label: 'Đăng ký tuần này', value: reg[weeks[9]], pill: 'TB 4 tuần: ' + BX.n(avgReg, 1), hl: 1 }) +
-      BX.kcard({ icon: 'ti-user-check', label: 'Tổng đã nhận', value: BX.n(nhan.length), pill: BX.pct(nhan.length, R.length) + ' số đăng ký', pc: 'up' }) +
+    var wait = R0.filter(function (r) { return hrOf(r) === 'pass' && lhOf(r) === 'da' && !String(r.ngayLienHe || '').trim(); }).length;
+    var pc = function (a, b) { return b ? Math.min(100, a / b * 100) : 0; }, cls = function (a, e) { return a >= e ? 'up' : a >= e * .8 ? 'w' : 'dn'; };
+    var kpiBox = function (o) { return '<div class="kpi"><div class="r"><span><i class="ti ' + o.icon + ' ic"></i> ' + o.label + '</span></div><div class="r"><b>' + BX.n(o.v) + '</b><small>/ ' + BX.n(o.k) + ' người</small><span class="pill ' + (o.k ? cls(o.v, o.e) : '') + '">' + (o.k ? BX.n(pc(o.v, o.k), 0) + '%' : 'Chưa đặt KPI') + '</span></div>' +
+      '<div class="bar mkb"><i style="width:0" data-w="' + pc(o.v, o.k) + '"></i>' + (o.k ? '<span class="mk" style="left:' + pc(o.e, o.k) + '%"></span>' : '') + '</div><div class="mt"><span>Ngày làm việc ' + o.dn + '/' + o.dt + '</span><span>Đúng tiến độ: ' + BX.n(o.e) + '</span></div><p>' + o.note + '</p></div>'; };
+    var gap = mN - mExp, need = Math.max(0, M.K - mN);
+    var mNote = !M.K ? 'Tháng này chưa đặt KPI.' : mN >= M.K ? 'Đã <b>đạt KPI tháng</b>.' : (gap >= 0 ? 'Vượt tiến độ <b>' + gap + '</b> người. ' : 'Chậm <b>' + (-gap) + '</b> người. ') + (mLeft > 0 ? 'Còn ' + mLeft + ' ngày làm việc, cần <b>' + BX.n(need / mLeft, 1) + ' người/ngày</b>.' : 'Tháng đã hết, thiếu <b>' + need + '</b> người.');
+    var wg = CW.n - wExp, wNote = !CW.k ? 'Tuần này chưa đặt KPI.' : CW.n >= CW.k ? 'Đã <b>đạt KPI tuần</b>.' : wg >= 0 ? 'Vượt tiến độ <b>' + wg + '</b> người — giữ nhịp là đạt tuần.' : 'Chậm <b>' + (-wg) + '</b> người so với tiến độ tuần.';
+    var past = M.W.filter(function (w) { return w.past || w.cur; }), pR = past.reduce(function (a, w) { return a + w.r; }, 0), pNeed = past.reduce(function (a, w) { return a + w.need; }, 0);
+    var tblAi = !M.K ? '' : pR >= pNeed ? 'Đầu phễu đủ: các tuần đã qua có <b>' + pR + '</b> đăng ký, mức cần ' + pNeed + '. Giữ nhịp đăng tin.' : 'Điểm nghẽn ở <b>đầu phễu</b>: các tuần đã qua có ' + pR + ' đăng ký, thiếu ' + (pNeed - pR) + ' so với mức cần (' + pNeed + '). Tỷ lệ nhận ' + BX.pct(nhan0.length, R0.length) + ', cần thêm khoảng <b>' + BX.n((pNeed - pR) / Math.max(1, past.length), 0) + ' đăng ký/tuần</b>.';
+    var mVals = MK.map(function (x) { return cntIn(nhan0, 'batDau', x, new Date(x.getFullYear(), x.getMonth() + 1, 0)); });
+    var hiM = MK.filter(function (x) { return KPI_M[ym(x)] === 100 && x > today; }).map(function (x) { return 'T' + String(x.getMonth() + 1).padStart(2, '0'); });
+    body.innerHTML = '<div class="kp">' +
+      kpiBox({ icon: 'ti-target', label: 'KPI tháng ' + mLbl, v: mN, k: M.K, e: mExp, dn: mDone, dt: M.tot, note: mNote }) +
+      kpiBox({ icon: 'ti-calendar-week', label: 'KPI tuần ' + dm(CW.a) + '–' + dm(CW.b), v: CW.n, k: CW.k, e: wExp, dn: wDone, dt: CW.wd, note: wNote }) +
+      BX.kcard({ icon: 'ti-user-plus', label: isNow ? 'Đăng ký tuần này' : 'Đăng ký tuần ' + dm(CW.a) + '–' + dm(CW.b), value: regCur + ' <span class="sub2">/ cần ' + CW.need + '</span>', pill: 'Tỷ lệ nhận ' + BX.pct(nhan0.length, R0.length) + ' · TB 4 tuần ' + BX.n(avgReg, 1), hl: 1 }) +
+      BX.kcard({ icon: 'ti-user-check', label: 'Đã nhận trong kỳ', value: BX.n(nhan.length), pill: dm(A) + '–' + dm(B) + ' · tổng ' + BX.n(nhan0.length), pc: 'up' }) +
       BX.kcard({ icon: 'ti-clock', label: 'Chờ gửi thư mời', value: wait, pill: wait ? 'HR PASS + đã liên hệ, chưa có lịch' : 'Không ai chờ', pc: wait ? 'w' : 'up' }) + '</div>' +
-      '<div class="g2">' + BX.card('Đăng ký và nhận CTV theo tuần', 'c1', 'Nhận tuần này <b>' + cur + '/' + KPI + '</b>. Để đạt KPI cần khoảng <b>' + BX.n(KPI / Math.max(.01, nhan.length / Math.max(1, R.length))) + '</b> lượt đăng ký/tuần với tỷ lệ nhận hiện tại (' + BX.pct(nhan.length, R.length) + '), đang có trung bình ' + BX.n(avgReg, 1) + '.', { note: 'đường đỏ: KPI 50' }) +
-      BX.card('Phễu CTV', 'c2', drop ? 'Rơi mạnh nhất ở <b>' + drop.from + ' → ' + drop.to + '</b>: giữ ' + BX.n(drop.keep * 100, 0) + '%. ' + (wait ? '<b>' + wait + '</b> người đang nghẽn ở bước gửi thư mời.' : '') : '') + '</div>' +
+      '<div class="g11"><div class="cd"><h3>Tiến độ KPI tháng ' + mLbl + ' theo tuần<small>KPI tuần = KPI tháng × ngày làm việc của tuần</small></h3><div class="tw"><table class="t"><thead><tr><th>Tuần</th><th class="n">Ngày làm</th><th class="n">KPI tuần</th><th class="n">Đã nhận</th><th>Tiến độ</th><th class="n">Đăng ký cần</th><th class="n">Đăng ký thật</th></tr></thead><tbody>' +
+      M.W.map(function (w) { var fut = w.a > today; return '<tr' + (w.cur ? ' class="cur"' : '') + '><td>' + dm(w.a) + '–' + dm(w.b) + (w.cur ? ' <span class="pill">' + (isNow ? 'Tuần này' : 'Tuần cuối kỳ') + '</span>' : '') + '</td><td class="n">' + w.wd + '</td><td class="n">' + w.k + '</td><td class="n"><b>' + (fut && !w.n ? '—' : w.n) + '</b></td><td>' + (fut ? '<span class="pill">Chưa tới</span>' : !w.k ? '<span class="pill">—</span>' : '<span class="pill ' + cls(w.n, w.cur ? Math.round(w.k * wDone / Math.max(1, w.wd)) : w.k) + '">' + BX.n(pc(w.n, w.k), 0) + '%</span>') + '</td><td class="n">' + w.need + '</td><td class="n">' + (fut ? '—' : w.r) + '</td></tr>'; }).join('') +
+      '<tr class="tot"><td>Cả tháng</td><td class="n">' + M.tot + '</td><td class="n">' + M.K + '</td><td class="n">' + mN + '</td><td><span class="pill ' + cls(mN, mExp) + '">' + BX.n(pc(mN, M.K), 0) + '%</span></td><td class="n">' + M.W.reduce(function (a, w) { return a + w.need; }, 0) + '</td><td class="n">' + M.W.reduce(function (a, w) { return a + (w.a > today ? 0 : w.r); }, 0) + '</td></tr></tbody></table></div>' + (tblAi ? BX.ai(tblAi) : '') + '</div>' +
+      BX.card('KPI theo tháng', 'c0', 'KPI 60–100 CTV tuỳ mùa: T02 thấp nhất (<b>60</b>, có Tết 06/02)' + (hiM.length ? ', cao điểm <b>' + hiM.join(', ') + '</b>: <b>100</b>' : '') + '. Tháng ' + mLbl + ': <b>' + mN + '/' + M.K + '</b>.', { note: 'cột xám: KPI · cột đậm: đã nhận' }) + '</div>' +
+      '<div class="g2">' + BX.card('Đăng ký và nhận CTV theo tuần', 'c1', (isNow ? 'Nhận tuần này' : 'Nhận tuần cuối kỳ') + ' <b>' + CW.n + '/' + CW.k + '</b>. Để đạt KPI tuần cần khoảng <b>' + CW.need + '</b> lượt đăng ký với tỷ lệ nhận hiện tại (' + BX.pct(nhan0.length, R0.length) + '), đang có trung bình ' + BX.n(avgReg, 1) + '.', { note: 'đường đỏ: KPI tuần (theo KPI tháng)' }) +
+      BX.card('Phễu CTV', 'c2', drop ? 'Rơi mạnh nhất ở <b>' + drop.from + ' → ' + drop.to + '</b>: giữ ' + BX.n(drop.keep * 100, 0) + '%. ' + (wait ? '<b>' + wait + '</b> người đang nghẽn ở bước gửi thư mời.' : '') : 'Chưa có dữ liệu trong kỳ.') + '</div>' +
       '<div class="g11">' + BX.card('Kinh nghiệm của người đăng ký', 'c3', bestKn ? 'Nhóm <b>' + BX.esc(bestKn) + '</b> có tỷ lệ được nhận cao nhất (' + BX.pct(kn[bestKn].p, kn[bestKn].n, 0) + ') — ưu tiên đăng tin nhắm nhóm này.' : '', { note: 'cột cam: được nhận' }) +
       BX.card('Lý do rơi', 'c4', 'Loại <b>' + (lost.loai || 0) + '</b> · Từ chối <b>' + (lost.tuchoi || 0) + '</b> · Không phản hồi <b>' + (lost.khongph || 0) + '</b>. ' + (koc ? '' : 'Cột KOC đầu tiên trong Theo dõi Group chưa có dữ liệu nên chưa đo được mốc 7 ngày.')) + '</div>';
     BX.animate(body);
-    BX.chart('c1', { grid: { left: 30, right: 10, top: 24, bottom: 22 }, legend: { top: 0, right: 90, textStyle: { color: C.mu, fontSize: 11 } }, xAxis: Object.assign({ type: 'category', data: weeks.map(function (w) { return w.slice(8) + '/' + w.slice(5, 7); }) }, BX.ax), yAxis: Object.assign({ type: 'value', max: BX.kmax(KPI) }, BX.ay),
+    BX.chart('c0', { grid: { left: 30, right: 10, top: 28, bottom: 22 }, legend: { top: 0, right: 0, textStyle: { color: C.mu, fontSize: 11 } }, xAxis: Object.assign({ type: 'category', data: MK.map(function (x) { return 'T' + String(x.getMonth() + 1).padStart(2, '0'); }) }, BX.ax), yAxis: Object.assign({ type: 'value' }, BX.ay),
+      series: [{ name: 'KPI', type: 'bar', barWidth: '42%', data: MK.map(function (x) { var v = KPI_M[ym(x)]; return v == null ? null : v; }), itemStyle: { color: C.sand, borderRadius: [5, 5, 0, 0] }, label: { show: true, position: 'top', color: C.mu, fontSize: 10 } },
+        { name: 'Đã nhận', type: 'bar', barWidth: '42%', barGap: '-100%', data: MK.map(function (x, i) { var y = ym(x); if (x > today) return null; return y === ym(today) ? { value: mVals[i], itemStyle: { color: C.or } } : mVals[i]; }), itemStyle: { color: C.ink, borderRadius: [5, 5, 0, 0] } }] });
+    BX.chart('c1', { grid: { left: 30, right: 10, top: 28, bottom: 22 }, legend: { top: 0, right: 0, textStyle: { color: C.mu, fontSize: 11 } }, xAxis: Object.assign({ type: 'category', data: weeks.map(function (w) { return w.slice(8) + '/' + w.slice(5, 7); }) }, BX.ax), yAxis: Object.assign({ type: 'value' }, BX.ay),
       series: [{ name: 'Đăng ký', type: 'bar', barWidth: '30%', data: weeks.map(function (w) { return reg[w]; }), itemStyle: { color: C.sand, borderRadius: [5, 5, 0, 0] } },
-        { name: 'Nhận CTV', type: 'bar', barWidth: '30%', data: weeks.map(function (w) { return wk[w]; }), itemStyle: { color: C.or, borderRadius: [5, 5, 0, 0] }, markLine: { symbol: 'none', data: [{ yAxis: KPI }], lineStyle: { color: C.bad, type: 'dashed' }, label: { formatter: 'KPI 50', position: 'insideEndTop', color: C.bad, fontSize: 10 } } }] });
+        { name: 'Nhận CTV', type: 'bar', barWidth: '30%', data: weeks.map(function (w) { return wk[w]; }), itemStyle: { color: C.or, borderRadius: [5, 5, 0, 0] } },
+        { name: 'KPI tuần', type: 'line', step: 'middle', symbol: 'none', data: weeks.map(function (w) { return wkK[w]; }), itemStyle: { color: C.bad }, lineStyle: { color: C.bad, type: 'dashed', width: 1.5 } }] });
     BX.funnel('c2', F, drop);
     BX.chart('c3', { grid: { left: 150, right: 36, top: 6, bottom: 6 }, xAxis: { type: 'value', show: false }, yAxis: { type: 'category', inverse: true, data: knk, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: C.ink } },
       series: [{ name: 'Đăng ký', type: 'bar', barWidth: 14, barGap: '-100%', data: knk.map(function (k) { return kn[k].n; }), itemStyle: { color: '#F0E6DC', borderRadius: 6 }, label: { show: true, position: 'right', color: C.mu } },
