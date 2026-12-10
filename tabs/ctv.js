@@ -22,12 +22,18 @@
 
   BX.tabs.ctv = function (el, BX) {
     var subs = [['tong', 'Tổng quan'], ['td', 'Tiến độ phỏng vấn']]; if (BX.role === 'admin') subs.splice(1, 0, ['moi', 'Gửi thư mời']);
-    el.innerHTML = '<div class="hd"><h1>CTV Booking KOC</h1><div class="tg">' + subs.map(function (s) { return '<button data-s="' + s[0] + '" class="' + (S.sub === s[0] ? 'on' : '') + '">' + s[1] + '</button>'; }).join('') + '</div><div class="sp"></div>' + (S.sub === 'tong' ? rangeBar() : '') + '<small id="c-up"></small></div><div id="c-body"><div class="load">Đang tải…</div></div>';
+    el.innerHTML = '<div class="hd"><h1>CTV Booking KOC</h1><div class="tg">' + subs.map(function (s) { return '<button data-s="' + s[0] + '" class="' + (S.sub === s[0] ? 'on' : '') + '">' + s[1] + '</button>'; }).join('') + '</div><div class="sp"></div>' + (S.sub === 'tong' ? rangeBar() : '') + (S.sub === 'moi' ? '<button class="btn ghost" id="c-ref">Làm mới</button>' : '') + '<small id="c-up"></small></div><div id="c-body"><div class="load">Đang tải…</div></div>';
     el.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { S.sub = b.dataset.s; BX.rerender(); }; });
     var body = el.querySelector('#c-body');
     bindRange(el, BX);
     if (S.sub === 'td') return tienDo(body, BX);
     BX.api('ctv', null, { cached: function (d) { S.d = d; } }).then(function (d) { S.d = d; go(); }).catch(function (e) { if (S.d) go(); else body.innerHTML = '<div class="cd empty">' + BX.esc(e.message) + '</div>'; });
+    var ref = el.querySelector('#c-ref');
+    if (ref) ref.onclick = function () {
+      ref.disabled = true; ref.textContent = 'Đang tải…';
+      BX.api('ctv', { fresh: 1 }, { noCache: true }).then(function (d) { S.d = d; try { localStorage.setItem('bx2_ctv', JSON.stringify(d)); } catch (e) { /* đầy bộ nhớ: bỏ qua */ } go(); BX.toast('Đã lấy dữ liệu mới nhất từ file Đăng ký.'); })
+        .catch(function (e) { BX.toast('Chưa làm mới được: ' + e.message); }).then(function () { ref.disabled = false; ref.textContent = 'Làm mới'; });
+    };
     function go() { el.querySelector('#c-up').textContent = 'Cập nhật ' + (S.d.updated || ''); if (S.sub === 'moi' && BX.role === 'admin') moi(body, BX); else tong(body, BX); }
   };
 
