@@ -11,7 +11,7 @@
   var S = { sub: 'tong', inv: { sel: {}, q: '', title: 'Meeting trao đổi - phỏng vấn CTV Booking KOC - {Mã CTV}', date: tomorrow(), start: '14:00', gap: 0, desc: DESC, guests: {}, msg: '', res: null }, rng: { p: 'm' } };
 
   function rangeBar() {
-    var P = [['w', 'Tuần này'], ['m', 'Tháng này'], ['pm', 'Tháng trước'], ['3m', '3 tháng']], r = range();
+    var P = [['w', 'Tuần này'], ['pw', 'Tuần trước'], ['m', 'Tháng này'], ['pm', 'Tháng trước'], ['3m', '3 tháng']], r = range();
     return '<div class="rp"><div class="tg">' + P.map(function (p) { return '<button data-p="' + p[0] + '" class="' + (S.rng.p === p[0] ? 'on' : '') + '">' + p[1] + '</button>'; }).join('') + '</div>' +
       '<span class="lb">Từ</span><input class="in" type="date" id="r-a" value="' + BX.key(r[0]) + '"><span class="lb">đến</span><input class="in" type="date" id="r-b" value="' + BX.key(r[1]) + '"></div>';
   }
@@ -55,6 +55,7 @@
   function range() {
     var R = S.rng, t = new Date(); t.setHours(0, 0, 0, 0);
     if (R.p === 'w') return [BX.weekStart(t), addD(BX.weekStart(t), 6)];
+    if (R.p === 'pw') return [addD(BX.weekStart(t), -7), addD(BX.weekStart(t), -1)];
     if (R.p === 'm') return [new Date(t.getFullYear(), t.getMonth(), 1), new Date(t.getFullYear(), t.getMonth() + 1, 0)];
     if (R.p === 'pm') return [new Date(t.getFullYear(), t.getMonth() - 1, 1), new Date(t.getFullYear(), t.getMonth(), 0)];
     if (R.p === '3m') return [new Date(t.getFullYear(), t.getMonth() - 2, 1), new Date(t.getFullYear(), t.getMonth() + 1, 0)];
@@ -72,7 +73,7 @@
     var isNow = today >= A && today <= B, anc = isNow ? today : B, M = monthWeeks(new Date(anc.getFullYear(), anc.getMonth(), 1));
     var cntIn = function (arr, f, a, b) { return arr.filter(function (x) { var d = BX.dmy(x[f]); return d && d >= a && d <= b; }).length; };
     M.W.forEach(function (w) { w.n = cntIn(nhan0, 'batDau', w.a, w.b); w.r = cntIn(R0, 'ngay', w.a, w.b); w.need = Math.ceil(w.k / Math.max(.01, rate)); w.cur = anc >= w.a && anc <= w.b; w.past = w.b < today; });
-    var m0 = new Date(anc.getFullYear(), anc.getMonth(), 1), mN = cntIn(nhan0, 'batDau', m0, M.end), mDone = workDays(m0, anc < M.end ? anc : M.end), mExp = M.tot ? Math.round(M.K * mDone / M.tot) : 0, mLeft = M.tot - mDone;
+    var m0 = new Date(anc.getFullYear(), anc.getMonth(), 1), mN = cntIn(nhan0, 'batDau', m0, isNow || anc > M.end ? M.end : anc), mDone = workDays(m0, anc < M.end ? anc : M.end), mExp = M.tot ? Math.round(M.K * mDone / M.tot) : 0, mLeft = M.tot - mDone;
     var CW = M.W.filter(function (w) { return w.cur; })[0] || M.W[M.W.length - 1], wDone = workDays(CW.a, anc < CW.b ? anc : CW.b), wExp = CW.wd ? Math.round(CW.k * wDone / CW.wd) : 0;
     var mLbl = String(m0.getMonth() + 1).padStart(2, '0') + '/' + m0.getFullYear();
     /* biểu đồ tuần: các tuần trong kỳ, tối thiểu 8 tuần kết thúc ở cuối kỳ */
