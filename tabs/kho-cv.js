@@ -124,7 +124,7 @@
         .then(function (d) {
           st.textContent = '';
           S.result = '<div class="cd"><h3><i class="ti ti-circle-check" style="color:#2E7D4F"></i> Đã nạp ' + d.added.length + ' CV</h3><table class="t"><thead><tr><th>Mã UV</th><th>Họ tên</th><th>Vị trí</th><th>CV</th></tr></thead><tbody>' +
-            d.added.map(function (a) { return '<tr><td>' + BX.esc(a.maUV) + '</td><td>' + BX.esc(a.hoTen) + '</td><td>' + BX.esc(a.viTri) + '</td><td><a href="' + BX.esc(a.url) + '" target="_blank" rel="noopener">Mở CV</a></td></tr>'; }).join('') + '</tbody></table></div>';
+            d.added.map(function (a) { return '<tr><td>' + BX.esc(a.maUV) + '</td><td>' + BX.esc(a.hoTen) + '</td><td>' + BX.esc(a.viTri) + '</td><td><a href="' + BX.url(a.url) + '" target="_blank" rel="noopener">Mở CV</a></td></tr>'; }).join('') + '</tbody></table></div>';
           body.querySelector('#k-res').innerHTML = S.result; S.files = []; redraw(); BX.td(true);
         })
         .catch(function (e) { st.textContent = 'Lỗi: ' + e.message; st.className = 'pill dn'; valid(); });
@@ -162,7 +162,7 @@
         var q = S.f.q.trim().toLowerCase(), rows = all.filter(function (r) { return (!S.f.vt || r.viTri === S.f.vt) && (!S.f.kl || r.kl === S.f.kl) && (!q || (r.ma + ' ' + String(r.ten || '')).toLowerCase().indexOf(q) > -1); }).sort(function (a, b) { return b.ma - a.ma; });
         if (!rows.some(function (r) { return r.ma === S.sel; })) S.sel = rows.length ? rows[0].ma : null;
         body.querySelector('#a-list').innerHTML = '<table class="t"><thead><tr><th>Mã</th><th>Ứng viên</th><th>Vị trí</th><th>Điểm</th><th>AI</th></tr></thead><tbody>' + rows.map(function (r) {
-          var k = KL[r.kl] || [r.kl, '']; return '<tr data-ma="' + r.ma + '" style="cursor:pointer' + (r.ma === S.sel ? ';background:#FFF6F1' : '') + '"><td>' + r.ma + '</td><td>' + BX.esc(r.ten || '—') + '</td><td>' + BX.esc(r.viTri) + '</td><td>' + (r.diem == null ? '—' : BX.n(r.diem, 1)) + '</td><td><span class="pill ' + k[1] + '">' + k[0] + '</span></td></tr>';
+          var k = KL[r.kl] || [BX.esc(r.kl), '']; return '<tr data-ma="' + BX.esc(r.ma) + '" style="cursor:pointer' + (r.ma === S.sel ? ';background:#FFF6F1' : '') + '"><td>' + BX.esc(r.ma) + '</td><td>' + BX.esc(r.ten || '—') + '</td><td>' + BX.esc(r.viTri) + '</td><td>' + (r.diem == null ? '—' : BX.n(r.diem, 1)) + '</td><td><span class="pill ' + k[1] + '">' + k[0] + '</span></td></tr>';
         }).join('') + '</tbody></table>';
         detail(all.filter(function (r) { return r.ma === S.sel; })[0]);
       }
@@ -173,7 +173,7 @@
         var li = function (a) { return a && a.length ? '<ul style="margin:4px 0 0;padding-left:18px">' + a.map(function (x) { return '<li>' + BX.esc(x) + '</li>'; }).join('') + '</ul>' : '<div style="color:#8C847B">—</div>'; };
         var cr = (det.lt || []).map(function (x) { return '<div style="margin-top:6px"><b>' + BX.esc((byId[x[0]] || {}).t || 'Điều kiện #' + x[0]) + '</b> <span class="pill ' + (x[1] === 'Đạt' ? 'up' : x[1] === 'Không đạt' ? 'dn' : 'w') + '">' + BX.esc(x[1]) + '</span>' + (x[2] ? '<div style="color:#6E665E;font-style:italic">“' + BX.esc(x[2]) + '”</div>' : '') + '</div>'; }).join('') +
           (det.d || []).slice().sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { var c = byId[x[0]] || {}; return '<div style="margin-top:6px"><b>' + BX.esc(c.t || 'Tiêu chí #' + x[0]) + '</b>' + (c.w ? ' · ' + c.w + '%' : '') + ' · ' + x[1] + '/3' + (x[2] ? '<div style="color:#6E665E;font-style:italic">“' + BX.esc(x[2]) + '”</div>' : '') + '</div>'; }).join('');
-        el.innerHTML = '<div class="cd" style="background:#F7F3EE"><h3>' + BX.esc(r.ten || '—') + '<small>Mã ' + r.ma + ' · ' + BX.esc(r.ngay) + '</small></h3>' +
+        el.innerHTML = '<div class="cd" style="background:#F7F3EE"><h3>' + BX.esc(r.ten || '—') + '<small>Mã ' + BX.esc(r.ma) + ' · ' + BX.esc(r.ngay) + '</small></h3>' +
           '<div style="display:flex;gap:10px;align-items:center;margin:6px 0"><b style="font-size:28px">' + (r.diem == null ? '—' : BX.n(r.diem, 1)) + '</b><span class="pill ' + k[1] + '">' + k[0] + '</span><small style="color:#8C847B">HR: ' + BX.esc(r.hr || 'chưa review') + '</small></div>' +
           '<b>Ưu điểm so với JD</b>' + li(det.uu) + '<b style="display:block;margin-top:8px">Còn thiếu</b>' + li(det.nh) + (cr ? '<b style="display:block;margin-top:8px">Theo tiêu chí</b>' + cr : '') +
           (det.gc ? BX.ai('<b>Cần xác minh:</b> ' + BX.esc(det.gc)) : '') + (r.fileId ? '<a class="btn ghost" style="margin-top:10px" href="https://drive.google.com/file/d/' + encodeURIComponent(r.fileId) + '/view" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Mở CV</a>' : '') + '</div>';
