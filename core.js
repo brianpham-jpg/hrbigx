@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '20';
+  var VER = '21';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -29,6 +29,8 @@
   BX.pct = function (a, b, d) { return b ? BX.n(a / b * 100, d == null ? 1 : d) + '%' : '—'; };
   BX.dmy = function (s) { var p = String(s || '').trim().split(/\s+/)[0].split('/'); if (p.length !== 3 || !/^\d{4}$/.test(p[2])) return null; var d = new Date(+p[2], +p[1] - 1, +p[0]); return (isNaN(d) || d.getDate() !== +p[0]) ? null : d; };
   BX.ymd = function (s) { var d = s ? new Date(s) : null; return d && !isNaN(d) ? d : null; };
+  /* link lấy từ dữ liệu: chỉ cho http/https (chặn javascript:, data:…) rồi escape */
+  BX.url = function (u) { u = String(u == null ? '' : u).trim(); return /^https?:\/\//i.test(u) ? BX.esc(u) : '#'; };
   BX.toast = function (msg) { var t = $('#toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(BX._tt); BX._tt = setTimeout(function () { t.classList.add('hide'); }, 3500); };
   BX.key = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   BX.weekStart = function (d) { d = new Date(d); var w = (d.getDay() + 6) % 7; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - w); return d; };
