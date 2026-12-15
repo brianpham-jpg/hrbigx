@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '19';
+  var VER = '20';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -48,6 +48,9 @@
     var q = []; if (action) q.push('action=' + action);
     Object.keys(params || {}).forEach(function (k) { q.push(k + '=' + encodeURIComponent(params[k])); });
     var key = 'bx2_' + (action || 'td') + (params ? JSON.stringify(params) : '');
+    /* bộ nhớ tạm trên máy: không tham số → 'bx2_<action>'; có tham số (vd khoảng ngày) → 1 ô duy nhất 'bx2_<action>_p' {p,d}; 'fresh' không tính */
+    var sp = {}; Object.keys(params || {}).forEach(function (k) { if (k !== 'fresh') sp[k] = params[k]; });
+    var spJ = Object.keys(sp).length ? JSON.stringify(sp) : '', sk = 'bx2_' + (action || 'td') + (spJ ? '_p' : '');
     /* cùng 1 yêu cầu trong 20 giây → dùng chung 1 lần tải (tránh gọi API trùng khi mở web) */
     var f = INFLIGHT[key];
     if (!f || Date.now() - f.t > 20000 || (params && params.fresh)) {
@@ -59,20 +62,30 @@
       f.p.catch(function () { if (INFLIGHT[key] === f) delete INFLIGHT[key]; });
     }
     var p = f.p.then(function (d) {
-      if (!opt.noCache) { try { localStorage.setItem(key, JSON.stringify(d)); } catch (e) { /* đầy bộ nhớ: bỏ qua lưu tạm */ } }
+      if (!opt.noCache) { try { localStorage.setItem(sk, JSON.stringify(spJ ? { p: spJ, d: d } : d)); } catch (e) { /* đầy bộ nhớ: bỏ qua lưu tạm */ } }
       return d;
     });
-    var c = null; try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { localStorage.removeItem(key); }
+    var c = null; try { c = JSON.parse(localStorage.getItem(sk) || 'null'); } catch (e) { localStorage.removeItem(sk); }
+    if (c && spJ) c = c.p === spJ ? c.d : null;
     if (c && opt.cached) opt.cached(c);
     /* fast: có bản lưu thì trả ngay, bản mới tải ngầm để lần mở sau dùng */
     if (c && opt.fast !== false && !opt.noCache) {
       var at = location.hash, old = JSON.stringify(c);
-      p.then(function (d) { if (JSON.stringify(d) !== old && location.hash === at) BX.rerender(); })
+      p.then(function (d) { if (JSON.stringify(d) !== old && location.hash === at) softRerender(at); })
         .catch(function (e) { if (location.hash === at) BX.toast('Chưa làm mới được số liệu (' + e.message + ') — đang hiện bản lưu gần nhất.'); });
       return Promise.resolve(c);
     }
     return p;
   };
+  /* có số liệu mới khi đang gõ trong ô nhập → chờ rời ô rồi mới vẽ lại (không mất chữ đang gõ) */
+  function softRerender(at) {
+    var a = document.activeElement, box = $('#content');
+    if (a && box && box.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) {
+      a.addEventListener('blur', function () { setTimeout(function () { if (location.hash === at) softRerender(at); }, 300); }, { once: true });
+      return;
+    }
+    BX.rerender();
+  }
   BX.post = function (body) {
     if (BX.role !== 'admin') { BX.toast('Tài khoản chỉ có quyền xem.'); return Promise.reject(new Error('viewer')); }
     return withAuth(API_URL).then(function (u) { return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); })
@@ -158,6 +171,12 @@
   /* ---------- đăng nhập ---------- */
   firebase.initializeApp({ apiKey: 'AIzaSyBX9fCTBfE0Z7WWtJaZu_n8F4NySn1Dq1U', authDomain: 'bigx-chamcong-hr.firebaseapp.com', projectId: 'bigx-chamcong-hr', appId: '1:576164766996:web:37dcc1e67b61ac661cce01' });
   var WHO = 'bx2_who';
+  /* xoá bộ nhớ tạm của web trên máy (all: cả thông tin đăng nhập; không thì chỉ dọn mục cũ thừa: khoá có tham số kiểu cũ, whoami) */
+  function clearCache(all) {
+    var ks = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('bx2_') === 0) ks.push(k); }
+    ks.forEach(function (k) { if (all || k.indexOf('{') > -1 || k === 'bx2_whoami') localStorage.removeItem(k); });
+  }
+  try { clearCache(false); } catch (e) { /* trình duyệt chặn bộ nhớ: bỏ qua */ }
   function show(who) {
     BX.role = who.role; BX.user = who.email; BX.name = who.name || '';
     $('#gate').classList.add('hide'); $('#app').classList.remove('hide');
@@ -170,14 +189,15 @@
     if (!u) { BX.role = null; gate(''); return; }
     var email = String(u.email || '').toLowerCase(), c = null;
     try { c = JSON.parse(localStorage.getItem(WHO) || 'null'); } catch (e) { localStorage.removeItem(WHO); }
-    if (c && c.email === email) show(c);
+    if (c && c.email !== email) { clearCache(true); c = null; } /* đổi tài khoản trên cùng máy → bỏ dữ liệu của người trước */
+    if (c) show(c);
     BX.api('whoami', null, { noCache: true }).then(function (d) {
       if (!d.role) throw new Error('unauthorized');
       var who = { email: email, role: d.role, name: d.name || '' };
       localStorage.setItem(WHO, JSON.stringify(who));
       if (!c || c.role !== who.role) { if (BX._booted) location.reload(); else show(who); }
     }).catch(function (e) {
-      if (/hết hạn|unauthorized/.test(e.message)) { localStorage.removeItem(WHO); firebase.auth().signOut(); gate('Tài khoản ' + email + ' không có quyền truy cập.'); }
+      if (/hết hạn|unauthorized/.test(e.message)) { clearCache(true); firebase.auth().signOut(); gate('Tài khoản ' + email + ' không có quyền truy cập.'); }
       else if (!c) gate('Chưa kiểm tra được quyền (mạng chậm?) — tải lại trang.');
     });
   });
@@ -185,5 +205,5 @@
     var p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
     firebase.auth().signInWithPopup(p).catch(function (e) { gate('Đăng nhập thất bại: ' + e.message); });
   });
-  $('#logout').addEventListener('click', function () { localStorage.removeItem(WHO); firebase.auth().signOut(); });
+  $('#logout').addEventListener('click', function () { clearCache(true); firebase.auth().signOut().then(function () { location.reload(); }); });
 })();
