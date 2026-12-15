@@ -106,12 +106,39 @@
     var tblAi = !M.K ? '' : pR >= pNeed ? 'Đầu phễu đủ: các tuần đã qua có <b>' + pR + '</b> đăng ký, mức cần ' + pNeed + '. Giữ nhịp đăng tin.' : 'Điểm nghẽn ở <b>đầu phễu</b>: các tuần đã qua có ' + pR + ' đăng ký, thiếu ' + (pNeed - pR) + ' so với mức cần (' + pNeed + '). Tỷ lệ nhận ' + BX.pct(nhan0.length, R0.length) + ', cần thêm khoảng <b>' + BX.n((pNeed - pR) / Math.max(1, past.length), 0) + ' đăng ký/tuần</b>.';
     var mVals = MK.map(function (x) { return cntIn(nhan0, 'batDau', x, new Date(x.getFullYear(), x.getMonth() + 1, 0)); });
     var hiM = MK.filter(function (x) { return KPI_M[ym(x)] === 100 && x > today; }).map(function (x) { return 'T' + String(x.getMonth() + 1).padStart(2, '0'); });
+    /* Số liệu theo kỳ đang chọn: Meeting đã set (Calendar hr@bigx.vn) · CTV đã nhận (theo Ngày bắt đầu) — so với kỳ liền trước cùng độ dài */
+    var kyLbl = dm(A) + '–' + dm(B), pA, pB, kyM = A.getDate() === 1 && addD(B, 1).getDate() === 1 ? (B.getFullYear() - A.getFullYear()) * 12 + B.getMonth() - A.getMonth() + 1 : 0;
+    if (kyM) { pA = new Date(A.getFullYear(), A.getMonth() - kyM, 1); pB = addD(A, -1); } /* kỳ trọn tháng → so với các tháng liền trước */
+    else { var kyLen = Math.round((B - A) / 864e5) + 1; pB = addD(A, -1); pA = addD(A, -kyLen); } /* tuần / tự chọn → cùng số ngày liền trước */
+    var nhanPrev = cntIn(nhan0, 'batDau', pA, pB);
+    var cmpPill = function (v, pv) { var d = v - pv; return '<span class="pill ' + (d > 0 ? 'up' : d < 0 ? 'dn' : '') + '">' + (d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + (-d) : 'Bằng') + ' so với kỳ trước (' + BX.n(pv) + ')</span>'; };
+    var kyBox = function (o) { return '<div class="kpi"><div class="r"><span><i class="ti ' + o.icon + ' ic"></i> ' + o.label + ' · ' + kyLbl + '</span></div><div class="r"><b>' + BX.n(o.v) + '</b><small>' + o.unit + '</small>' + o.pill + '</div>' +
+      '<div class="bar"><i style="width:0" data-w="' + Math.min(100, o.w || 0) + '"></i></div><div class="mt"><span>' + o.l + '</span><span>' + o.rt + '</span></div><p>' + o.note + '</p></div>'; };
+    function nhanBox(meet) {
+      var chot = meet ? Math.min(100, nhan.length / meet * 100) : 0;
+      return kyBox({ icon: 'ti-user-check', label: 'CTV đã nhận', v: nhan.length, unit: 'người', w: chot,
+        pill: meet ? '<span class="pill ' + (chot >= 50 ? 'up' : chot >= 30 ? 'w' : 'dn') + '">Tỷ lệ chốt ' + BX.n(nhan.length / meet * 100, 0) + '% (nhận / meeting)</span>' : cmpPill(nhan.length, nhanPrev),
+        l: 'Kỳ trước ' + BX.n(nhanPrev), rt: 'Tổng từ trước tới nay ' + BX.n(nhan0.length), note: 'Đếm theo Ngày bắt đầu (OBD) rơi vào kỳ đang chọn.' });
+    }
+    function loadMeet() {
+      var box = body.querySelector('#c-ky'); if (!box) return;
+      BX.api('ctvStats', { from: BX.key(pA), to: BX.key(B) }).then(function (d) {
+        box = body.querySelector('#c-ky'); if (!box) return;
+        var E = d.events || [], aK = BX.key(A), bK = BX.key(B), paK = BX.key(pA), pbK = BX.key(pB), now = new Date(), nowK = BX.key(now), nowT = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        var cur = E.filter(function (e) { return e.d >= aK && e.d <= bK; }), prev = E.filter(function (e) { return e.d >= paK && e.d <= pbK; }).length;
+        var done = cur.filter(function (e) { return e.d < nowK || (e.d === nowK && String(e.t || '') <= nowT); }).length;
+        box.innerHTML = kyBox({ icon: 'ti-calendar-event', label: 'Meeting đã set', v: cur.length, unit: 'buổi', w: cur.length ? done / cur.length * 100 : 0, pill: cmpPill(cur.length, prev),
+          l: 'Đã diễn ra ' + BX.n(done), rt: 'Sắp tới ' + BX.n(cur.length - done), note: 'Đếm theo lịch Calendar hr@bigx.vn, mỗi lịch = 1 meeting.' }) + nhanBox(cur.length);
+        BX.animate(box);
+      }).catch(function (e) { box = body.querySelector('#c-ky'); if (box) box.firstChild.innerHTML = '<div class="empty">Chưa tải được lịch meeting: ' + BX.esc(e.message) + '</div>'; });
+    }
     body.innerHTML = '<div class="kp">' +
       kpiBox({ icon: 'ti-target', label: 'KPI tháng ' + mLbl, v: mN, k: M.K, e: mExp, dn: mDone, dt: M.tot, note: mNote }) +
       kpiBox({ icon: 'ti-calendar-week', label: 'KPI tuần ' + dm(CW.a) + '–' + dm(CW.b), v: CW.n, k: CW.k, e: wExp, dn: wDone, dt: CW.wd, note: wNote }) +
       BX.kcard({ icon: 'ti-user-plus', label: isNow ? 'Đăng ký tuần này' : 'Đăng ký tuần ' + dm(CW.a) + '–' + dm(CW.b), value: regCur + ' <span class="sub2">/ cần ' + CW.need + '</span>', pill: 'Tỷ lệ nhận ' + BX.pct(nhan0.length, R0.length) + ' · TB 4 tuần ' + BX.n(avgReg, 1), hl: 1 }) +
       BX.kcard({ icon: 'ti-user-check', label: 'Đã nhận trong kỳ', value: BX.n(nhan.length), pill: dm(A) + '–' + dm(B) + ' · tổng ' + BX.n(nhan0.length), pc: 'up' }) +
       BX.kcard({ icon: 'ti-clock', label: 'Chờ gửi thư mời', value: wait, pill: wait ? 'HR PASS + đã liên hệ, chưa có lịch' : 'Không ai chờ', pc: wait ? 'w' : 'up' }) + '</div>' +
+      '<div class="kp" id="c-ky" style="grid-template-columns:1fr 1fr"><div class="kpi"><div class="load">Đang tải meeting…</div></div>' + nhanBox() + '</div>' +
       '<div class="g11"><div class="cd"><h3>Tiến độ KPI tháng ' + mLbl + ' theo tuần<small>KPI tuần = KPI tháng × ngày làm việc của tuần</small></h3><div class="tw"><table class="t"><thead><tr><th>Tuần</th><th class="n">Ngày làm</th><th class="n">KPI tuần</th><th class="n">Đã nhận</th><th>Tiến độ</th><th class="n">Đăng ký cần</th><th class="n">Đăng ký thật</th></tr></thead><tbody>' +
       M.W.map(function (w) { var fut = w.a > today; return '<tr' + (w.cur ? ' class="cur"' : '') + '><td>' + dm(w.a) + '–' + dm(w.b) + (w.cur ? ' <span class="pill">' + (isNow ? 'Tuần này' : 'Tuần cuối kỳ') + '</span>' : '') + '</td><td class="n">' + w.wd + '</td><td class="n">' + w.k + '</td><td class="n"><b>' + (fut && !w.n ? '—' : w.n) + '</b></td><td>' + (fut ? '<span class="pill">Chưa tới</span>' : !w.k ? '<span class="pill">—</span>' : '<span class="pill ' + cls(w.n, w.cur ? Math.round(w.k * wDone / Math.max(1, w.wd)) : w.k) + '">' + BX.n(pc(w.n, w.k), 0) + '%</span>') + '</td><td class="n">' + w.need + '</td><td class="n">' + (fut ? '—' : w.r) + '</td></tr>'; }).join('') +
       '<tr class="tot"><td>Cả tháng</td><td class="n">' + M.tot + '</td><td class="n">' + M.K + '</td><td class="n">' + mN + '</td><td><span class="pill ' + cls(mN, mExp) + '">' + BX.n(pc(mN, M.K), 0) + '%</span></td><td class="n">' + M.W.reduce(function (a, w) { return a + w.need; }, 0) + '</td><td class="n">' + M.W.reduce(function (a, w) { return a + (w.a > today ? 0 : w.r); }, 0) + '</td></tr></tbody></table></div>' + (tblAi ? BX.ai(tblAi) : '') + '</div>' +
@@ -120,7 +147,7 @@
       BX.card('Phễu CTV', 'c2', drop ? 'Rơi mạnh nhất ở <b>' + drop.from + ' → ' + drop.to + '</b>: giữ ' + BX.n(drop.keep * 100, 0) + '%. ' + (wait ? '<b>' + wait + '</b> người đang nghẽn ở bước gửi thư mời.' : '') : 'Chưa có dữ liệu trong kỳ.') + '</div>' +
       '<div class="g11">' + BX.card('Kinh nghiệm của người đăng ký', 'c3', bestKn ? 'Nhóm <b>' + BX.esc(bestKn) + '</b> có tỷ lệ được nhận cao nhất (' + BX.pct(kn[bestKn].p, kn[bestKn].n, 0) + ') — ưu tiên đăng tin nhắm nhóm này.' : '', { note: 'cột cam: được nhận' }) +
       BX.card('Lý do rơi', 'c4', 'Loại <b>' + (lost.loai || 0) + '</b> · Từ chối <b>' + (lost.tuchoi || 0) + '</b> · Không phản hồi <b>' + (lost.khongph || 0) + '</b>. ' + (koc ? '' : 'Cột KOC đầu tiên trong Theo dõi Group chưa có dữ liệu nên chưa đo được mốc 7 ngày.')) + '</div>';
-    BX.animate(body);
+    BX.animate(body); loadMeet();
     BX.chart('c0', { grid: { left: 30, right: 10, top: 28, bottom: 22 }, legend: { top: 0, right: 0, textStyle: { color: C.mu, fontSize: 11 } }, xAxis: Object.assign({ type: 'category', data: MK.map(function (x) { return 'T' + String(x.getMonth() + 1).padStart(2, '0'); }) }, BX.ax), yAxis: Object.assign({ type: 'value' }, BX.ay),
       series: [{ name: 'KPI', type: 'bar', barWidth: '42%', data: MK.map(function (x) { var v = KPI_M[ym(x)]; return v == null ? null : v; }), itemStyle: { color: C.sand, borderRadius: [5, 5, 0, 0] }, label: { show: true, position: 'top', color: C.mu, fontSize: 10 } },
         { name: 'Đã nhận', type: 'bar', barWidth: '42%', barGap: '-100%', data: MK.map(function (x, i) { var y = ym(x); if (x > today) return null; return y === ym(today) ? { value: mVals[i], itemStyle: { color: C.or } } : mVals[i]; }), itemStyle: { color: C.ink, borderRadius: [5, 5, 0, 0] } }] });
