@@ -1,12 +1,21 @@
 /* Bảng điều khiển: KPI (CTV 50/tuần · Page 100k view/tháng) + phễu CTV + nhận CTV theo tuần + Page + tuyển dụng nội bộ. In/PDF bằng nút Xuất báo cáo. */
 (function () {
   'use strict';
-  var KPI_CTV_TUAN = 50, KPI_VIEW_THANG = 100000;
+  var KPI_CTV_TUAN = 50, KPI_VIEW_THANG = 100000, POLL;
   BX.tabs.dash = function (el, BX) {
     var C = BX.C, now = new Date();
     el.innerHTML = '<div class="hd"><h1>Chào anh, <span>' + BX.esc((BX.user || '').split('@')[0].split('.')[0].replace(/^\w/, function (c) { return c.toUpperCase(); })) + '.</span></h1><div class="sp"></div>' +
       '<small id="d-up"></small><button class="btn or noprint" onclick="window.print()"><i class="ti ti-file-export"></i>Xuất báo cáo PDF</button></div><div id="d-body"><div class="load">Đang tải số liệu…</div></div>';
-    Promise.all([BX.api('ctv', null, { fast: 1 }), BX.api('aiops', null, { fast: 1 }), BX.td()]).then(function (r) { draw(r[0], r[1], r[2]); })
+    /* luôn lấy bản mới từ file (hiện bản lưu ngay cho nhanh) + tự kiểm tra mỗi 60 giây, file đổi thì vẽ lại */
+    var at = location.hash, dBody = el.querySelector('#d-body'), base = null, sigOf = function (c, t) { return JSON.stringify([c.rows, c.group, t.tuyendung]); };
+    var tdF = function (o) { return BX.api('', { fresh: 1 }, o).then(function (d) { BX.data.td = d; return d; }); };
+    clearInterval(POLL);
+    POLL = setInterval(function () {
+      if (location.hash !== at || !document.body.contains(dBody)) { clearInterval(POLL); return; }
+      if (document.hidden || base === null) return;
+      Promise.all([BX.api('ctv', { fresh: 1 }, { fast: false }), tdF({ fast: false })]).then(function (r) { if (document.body.contains(dBody) && sigOf(r[0], r[1]) !== base) BX.rerender(); }).catch(function () { /* lỗi mạng: thử lại lượt sau */ });
+    }, 60000);
+    Promise.all([BX.api('ctv', { fresh: 1 }, { fast: 1 }), BX.api('aiops', null, { fast: 1 }), tdF()]).then(function (r) { base = sigOf(r[0], r[2]); draw(r[0], r[1], r[2]); })
       .catch(function (e) { el.querySelector('#d-body').innerHTML = '<div class="cd empty">Không tải được số liệu: ' + BX.esc(e.message) + '</div>'; });
 
     function draw(ctv, ops, td) {

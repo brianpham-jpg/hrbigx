@@ -7,11 +7,20 @@
     for (var i = STEPS.length - 1; i >= 0; i--) { var v = String(c[STEPS[i][0]] || '').trim(); if (v) return { i: i + 1, t: STEPS[i][2] + ' · ' + v, ok: v === P[STEPS[i][1]] }; }
     return { i: 0, t: 'Mới nộp', ok: true };
   }
-  var F = { q: '', vt: '' };
+  var F = { q: '', vt: '' }, POLL;
   BX.tabs['tuyen-dung'] = function (el, BX) {
     var C = BX.C;
     el.innerHTML = '<div class="hd"><h1>Tuyển dụng nội bộ</h1><span class="pill w">Tất cả vị trí đang đóng</span><div class="sp"></div><small id="t-up"></small></div><div id="t-body"><div class="load">Đang tải…</div></div>';
-    BX.td().then(draw).catch(function (e) { el.querySelector('#t-body').innerHTML = '<div class="cd empty">' + BX.esc(e.message) + '</div>'; });
+    /* luôn lấy bản mới từ file (hiện bản lưu ngay cho nhanh) + tự kiểm tra mỗi 60 giây, file đổi thì vẽ lại (bỏ qua lượt đang gõ tìm kiếm) */
+    var at = location.hash, tBody = el.querySelector('#t-body'), base = null, sigOf = function (d) { return JSON.stringify(d.tuyendung); };
+    clearInterval(POLL);
+    POLL = setInterval(function () {
+      if (location.hash !== at || !document.body.contains(tBody)) { clearInterval(POLL); return; }
+      var a = document.activeElement;
+      if (document.hidden || base === null || (a && el.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))) return;
+      BX.api('', { fresh: 1 }, { fast: false }).then(function (d) { BX.data.td = d; if (document.body.contains(tBody) && sigOf(d) !== base) BX.rerender(); }).catch(function () { /* lỗi mạng: thử lại lượt sau */ });
+    }, 60000);
+    BX.api('', { fresh: 1 }).then(function (d) { BX.data.td = d; base = sigOf(d); draw(d); }).catch(function (e) { el.querySelector('#t-body').innerHTML = '<div class="cd empty">' + BX.esc(e.message) + '</div>'; });
     function draw(d) {
       var T = d.tuyendung || [];
       el.querySelector('#t-up').textContent = 'Cập nhật ' + (d.updated || '');
