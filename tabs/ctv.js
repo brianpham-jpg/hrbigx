@@ -27,13 +27,29 @@
     var body = el.querySelector('#c-body');
     bindRange(el, BX);
     if (S.sub === 'td') return tienDo(body, BX);
-    BX.api('ctv', null, { cached: function (d) { S.d = d; } }).then(function (d) { S.d = d; go(); }).catch(function (e) { if (S.d) go(); else body.innerHTML = '<div class="cd empty">' + BX.esc(e.message) + '</div>'; });
+    /* luôn lấy bản mới nhất từ file (bỏ qua bộ nhớ tạm máy chủ); vẫn hiện bản lưu ngay cho nhanh */
+    BX.api('ctv', { fresh: 1 }, { cached: function (d) { S.d = d; } }).then(function (d) { S.d = d; go(); }).catch(function (e) { if (S.d) go(); else body.innerHTML = '<div class="cd empty">' + BX.esc(e.message) + '</div>'; });
     var ref = el.querySelector('#c-ref');
     if (ref) ref.onclick = function () {
       ref.disabled = true; ref.textContent = 'Đang tải…';
       BX.api('ctv', { fresh: 1 }, { noCache: true }).then(function (d) { S.d = d; try { localStorage.setItem('bx2_ctv', JSON.stringify(d)); } catch (e) { /* đầy bộ nhớ: bỏ qua */ } go(); BX.toast('Đã lấy dữ liệu mới nhất từ file Đăng ký.'); })
         .catch(function (e) { BX.toast('Chưa làm mới được: ' + e.message); }).then(function () { ref.disabled = false; ref.textContent = 'Làm mới'; });
     };
+    /* tự cập nhật mỗi 60 giây khi đang mở Tổng quan: file đổi thì vẽ lại */
+    clearInterval(S.poll);
+    if (S.sub === 'tong') {
+      var at = location.hash;
+      S.poll = setInterval(function () {
+        if (location.hash !== at || S.sub !== 'tong' || !document.body.contains(body)) { clearInterval(S.poll); return; }
+        if (document.hidden) return;
+        BX.api('ctv', { fresh: 1 }, { noCache: true }).then(function (d) {
+          if (!document.body.contains(body)) return;
+          var same = S.d && JSON.stringify([S.d.rows, S.d.group]) === JSON.stringify([d.rows, d.group]);
+          S.d = d; try { localStorage.setItem('bx2_ctv', JSON.stringify(d)); } catch (e) { /* đầy bộ nhớ: bỏ qua */ }
+          if (same) el.querySelector('#c-up').textContent = 'Cập nhật ' + (d.updated || ''); else go();
+        }).catch(function () { /* lỗi mạng: thử lại lượt sau */ });
+      }, 60000);
+    }
     function go() { el.querySelector('#c-up').textContent = 'Cập nhật ' + (S.d.updated || ''); if (S.sub === 'moi' && BX.role === 'admin') moi(body, BX); else tong(body, BX); }
   };
 
