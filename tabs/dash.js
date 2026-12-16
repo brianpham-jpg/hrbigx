@@ -1,7 +1,7 @@
 /* Bảng điều khiển: KPI (CTV 50/tuần · Page 100k view/tháng) + phễu CTV + nhận CTV theo tuần + Page + tuyển dụng nội bộ. In/PDF bằng nút Xuất báo cáo. */
 (function () {
   'use strict';
-  var KPI_CTV_TUAN = 50, KPI_VIEW_THANG = 100000, POLL;
+  var KPI_VIEW_THANG = 100000, POLL; /* KPI nhận CTV: dùng chung BX.CTV (KPI tháng → tuần) như tab CTV */
   BX.tabs.dash = function (el, BX) {
     var C = BX.C, now = new Date();
     el.innerHTML = '<div class="hd"><h1>Chào anh, <span>' + BX.esc((BX.user || '').split('@')[0].split('.')[0].replace(/^\w/, function (c) { return c.toUpperCase(); })) + '.</span></h1><div class="sp"></div>' +
@@ -24,7 +24,12 @@
       for (var i = 7; i >= 0; i--) { var d = new Date(ws); d.setDate(d.getDate() - i * 7); var k = BX.key(d); weeks.push(k); wk[k] = 0; }
       var nhan = ctv.group.filter(function (g) { return g.trangThai === 'Nhận CTV'; });
       nhan.forEach(function (g) { var d = BX.dmy(g.batDau); if (!d) return; var k = BX.key(BX.weekStart(d)); if (k in wk) wk[k]++; });
-      var thisWeek = wk[weeks[weeks.length - 1]], dayOfWeek = ((now.getDay() + 6) % 7) + 1;
+      /* KPI tuần hiện tại: giống thẻ KPI tuần ở tab CTV (tuần trong tháng, chia theo ngày làm việc) */
+      var K = BX.CTV, t0 = new Date(now); t0.setHours(0, 0, 0, 0);
+      var MW = K.monthWeeks(new Date(now.getFullYear(), now.getMonth(), 1)), CW = MW.W.filter(function (w) { return t0 >= w.a && t0 <= w.b; })[0] || MW.W[MW.W.length - 1];
+      var thisWeek = nhan.filter(function (g) { var d = BX.dmy(g.batDau); return d && d >= CW.a && d <= CW.b; }).length, kpiW = CW.k, wEl = CW.wd ? K.workDays(CW.a, t0 < CW.b ? t0 : CW.b) / CW.wd : 0;
+      var wkT = {}; weeks.forEach(function (w) { wkT[w] = K.weekK(w); });
+      var cwLbl = String(CW.a.getDate()).padStart(2, '0') + '/' + String(CW.a.getMonth() + 1).padStart(2, '0') + '–' + String(CW.b.getDate()).padStart(2, '0') + '/' + String(CW.b.getMonth() + 1).padStart(2, '0');
       /* --- phễu CTV --- */
       var R = ctv.rows, koc = {}; ctv.group.forEach(function (g) { if (g.kocDau) koc[g.maCtv] = 1; });
       var F = [{ name: 'Đăng ký form', n: R.length }, { name: 'HR duyệt PASS', n: R.filter(function (r) { return r.hrReview === 'PASS'; }).length },
@@ -45,26 +50,26 @@
 
       el.querySelector('#d-up').textContent = 'Cập nhật ' + (ctv.updated || '');
       el.querySelector('#d-body').innerHTML =
-        '<div class="kp">' + BX.kpi({ label: '<i class="ti ti-users"></i> Nhận CTV tuần này', value: thisWeek, target: KPI_CTV_TUAN, unit: 'người', period: 'tuần', elapsed: dayOfWeek / 7 }) +
+        '<div class="kp">' + BX.kpi({ label: '<i class="ti ti-users"></i> Nhận CTV tuần ' + cwLbl, value: thisWeek, target: kpiW, unit: 'người', period: 'tuần', elapsed: wEl }) +
         BX.kpi({ label: '<i class="ti ti-eye"></i> Lượt xem Page tháng ' + (now.getMonth() + 1), value: viewMonth, target: KPI_VIEW_THANG, unit: 'lượt', period: 'tháng', elapsed: dayIdx / dim }) +
         BX.kcard({ icon: 'ti-user-plus', label: 'CTV đăng ký', value: BX.n(R.length), pill: BX.pct(F[3].n, R.length) + ' được nhận', pc: 'up' }) +
         BX.kcard({ icon: 'ti-building', label: 'Vị trí nội bộ', value: '0', pill: 'Đang đóng', pc: 'w' }) + '</div>' +
-        '<div class="g2">' + BX.card('Nhận CTV theo tuần', 'd1', 'Tuần này <b>' + thisWeek + '/' + KPI_CTV_TUAN + '</b>. ' + weekNote(weeks, wk), { note: 'đường đỏ: KPI 50' }) +
+        '<div class="g2">' + BX.card('Nhận CTV theo tuần', 'd1', 'Tuần này <b>' + thisWeek + '/' + kpiW + '</b> (KPI tháng ' + MW.K + ' chia theo ngày làm việc). ' + weekNote(weeks, wk, wkT), { note: 'đường đỏ: KPI tuần (theo KPI tháng)' }) +
         BX.card('Phễu CTV Booking KOC', 'd2', (drop ? 'Rơi mạnh nhất ở <b>' + drop.from + ' → ' + drop.to + '</b>: chỉ giữ ' + BX.n(drop.keep * 100, 0) + '% (mất ' + BX.n(drop.lost) + ' người).' : '') + (noKoc ? ' Cột <b>KOC đầu tiên</b> trong Theo dõi Group chưa có dữ liệu nên chưa đo được bước cuối.' : ''), { note: BX.n(F[0].n) + ' → ' + BX.n(F[4].n) }) + '</div>' +
         '<div class="g2">' + BX.card('Lượt xem Page 30 ngày', 'd3', 'Đỉnh <b>' + days[peak] + '</b> (' + BX.n(vals[peak]) + ' lượt). Tháng này đạt <b>' + BX.pct(viewMonth, KPI_VIEW_THANG) + '</b> KPI, trung bình cần <b>' + BX.n(KPI_VIEW_THANG / dim) + '</b> lượt/ngày.') +
         BX.card('Tuyển dụng nội bộ (đang đóng)', 'd4', tdrop ? 'Lịch sử ' + BX.n(TF[0].n) + ' CV: rơi mạnh nhất ở <b>' + tdrop.from + ' → ' + tdrop.to + '</b>, giữ ' + BX.n(tdrop.keep * 100, 0) + '%.' : '', { note: 'tất cả vị trí đang đóng' }) + '</div>';
       BX.animate(el);
-      BX.chart('d1', { grid: { left: 30, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: weeks.map(function (w) { return w.slice(8) + '/' + w.slice(5, 7); }) }, BX.ax), yAxis: Object.assign({ type: 'value', max: BX.kmax(KPI_CTV_TUAN) }, BX.ay),
-        series: [{ type: 'bar', barWidth: '48%', data: weeks.map(function (w, i) { var v = wk[w]; return { value: v, itemStyle: { color: i === weeks.length - 1 ? C.or : v >= KPI_CTV_TUAN ? C.ink : C.or3, borderRadius: [6, 6, 0, 0] } }; }),
-          markLine: { symbol: 'none', data: [{ yAxis: KPI_CTV_TUAN }], lineStyle: { color: C.bad, type: 'dashed' }, label: { formatter: 'KPI 50', position: 'insideEndTop', color: C.bad, fontSize: 10 } } }] });
+      BX.chart('d1', { grid: { left: 30, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: weeks.map(function (w) { return w.slice(8) + '/' + w.slice(5, 7); }) }, BX.ax), yAxis: Object.assign({ type: 'value' }, BX.ay),
+        series: [{ type: 'bar', barWidth: '48%', data: weeks.map(function (w, i) { var v = wk[w]; return { value: v, itemStyle: { color: i === weeks.length - 1 ? C.or : wkT[w] != null && v >= wkT[w] ? C.ink : C.or3, borderRadius: [6, 6, 0, 0] } }; }) },
+          { name: 'KPI tuần', type: 'line', step: 'middle', symbol: 'none', data: weeks.map(function (w) { return wkT[w]; }), lineStyle: { color: C.bad, type: 'dashed', width: 1.5 }, itemStyle: { color: C.bad } }] });
       BX.funnel('d2', F, drop); BX.funnel('d4', TF, tdrop);
       BX.chart('d3', { grid: { left: 44, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: days }, BX.ax), yAxis: Object.assign({ type: 'value', max: BX.kmax(KPI_VIEW_THANG / dim) }, BX.ay),
         series: [{ type: 'line', data: vals, smooth: true, symbol: 'none', lineStyle: { color: C.or, width: 2.4 }, areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(242,107,58,.3)' }, { offset: 1, color: 'rgba(242,107,58,0)' }] } },
           markLine: { symbol: 'none', data: [{ yAxis: Math.round(KPI_VIEW_THANG / dim) }], lineStyle: { color: C.bad, type: 'dashed' }, label: { formatter: 'cần/ngày', color: C.bad, fontSize: 10 } } }] });
     }
-    function weekNote(weeks, wk) {
-      var v = weeks.map(function (w) { return wk[w]; }), last = v.slice(0, -1), hit = last.filter(function (x) { return x >= KPI_CTV_TUAN; }).length;
-      var best = Math.max.apply(null, last); return hit + '/' + last.length + ' tuần trước đạt KPI, cao nhất ' + best + ' người.';
+    function weekNote(weeks, wk, wkT) {
+      var past = weeks.slice(0, -1).filter(function (w) { return wkT[w] != null; }), hit = past.filter(function (w) { return wk[w] >= wkT[w]; }).length;
+      var best = Math.max.apply(null, weeks.slice(0, -1).map(function (w) { return wk[w]; })); return hit + '/' + past.length + ' tuần trước (có KPI) đạt KPI, cao nhất ' + best + ' người.';
     }
   };
 })();
