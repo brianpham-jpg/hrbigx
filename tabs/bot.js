@@ -54,31 +54,78 @@
     }).catch(function (e) { fail(body, e); });
   };
 
-  /* ---------- Bot đăng bài: Page (Graph API) + group (Chrome) ---------- */
+  /* ---------- Bot đăng bài: lịch nội dung Page (bot Đo lường đọc Meta: đã đăng + đã hẹn giờ) + bot group (Chrome) ---------- */
+  var WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  /* "Lịch đăng" = bot Đo lường đọc Meta (bài đã đăng, có lượt xem); "Lịch hẹn" = Claude ghi khi hẹn giờ trên Business Suite (Meta không trả bài hẹn qua API).
+     Bài hẹn chỉ hiện khi ô đó (truyện / Reels) chưa có bài đã đăng và giờ hẹn chưa qua. */
+  function lichPage(ops) {
+    var D = {}, H = {}, o = {}, today = BX.key(new Date()), hm = new Date().toTimeString().slice(0, 5);
+    (ops.metrics || []).forEach(function (m) { if (m.nguon !== 'Page' || (m.chiSo !== 'Lịch đăng' && m.chiSo !== 'Lịch hẹn')) return; var a = []; try { a = JSON.parse(m.giaTri); } catch (e) { a = []; } if (Array.isArray(a)) (m.chiSo === 'Lịch đăng' ? D : H)[m.ngay] = a; });
+    Object.keys(D).concat(Object.keys(H)).forEach(function (k) {
+      var a = (D[k] || []).filter(function (p) { return p.s === 'dang' || k > today || (k === today && p.g > hm); });
+      (H[k] || []).forEach(function (p) { var reel = p.l === 'reel'; if ((k > today || (k === today && p.g > hm)) && !a.some(function (q) { return (q.l === 'reel') === reel; })) a.push(p); });
+      o[k] = a;
+    });
+    return o;
+  }
+  function isTruyen(p) { return p.l !== 'reel'; }
+  function slotHtml(p) {
+    var r = p.l === 'reel', th = p.img ? '<img src="' + BX.url(p.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : (r ? '▶ Reels' : 'Bài viết');
+    var inner = '<div class="th">' + th + '</div><div class="tt" title="' + BX.esc(p.t) + '">' + (BX.esc(p.t) || (r ? 'Reels' : 'Bài viết')) + '</div><div class="mt"><span>' + BX.esc(p.g) + (p.s === 'dang' && p.v != null ? ' · ' + BX.n(p.v) + ' xem' : '') + '</span>' + (p.s === 'dang' ? '<span class="pill up">Đã đăng</span>' : '<span class="pill w">Đã hẹn</span>') + '</div>';
+    return p.url && p.s === 'dang' ? '<a class="sl' + (r ? ' r' : '') + '" href="' + BX.url(p.url) + '" target="_blank" rel="noopener">' + inner + '</a>' : '<div class="sl' + (r ? ' r' : '') + '">' + inner + '</div>';
+  }
   BX.tabs['bot-dang'] = function (el, BX) {
     var body = head(el, 'Bot đăng bài', BX, 1), C = BX.C;
     Promise.all([BX.api('aiops'), BX.api('bot')]).then(function (r) {
-      var ops = r[0], bot = r[1], P = ops.page || [], cfg = bot.config || {}, posts = bot.posts || [], days = lastDays(14, 1);
-      var pageDay = pv(ops, 'Bài đã đăng'); P.forEach(function (p) { var d = BX.dmy(p.ngay) || BX.ymd(p.ngay); if (d) { var k = BX.key(d); pageDay[k] = Math.max(pageDay[k] || 0, 1); } });
+      var ops = r[0], bot = r[1], L = lichPage(ops), has = Object.keys(L).length > 0, cfg = bot.config || {}, posts = bot.posts || [];
+      var today = BX.key(new Date()), days = lastDays(14, 1), next7 = []; for (var i = 0; i < 14; i++) { var d = new Date(); d.setDate(d.getDate() + i); next7.push(BX.key(d)); }
+      var miss = function (k) { var a = L[k] || [], m = []; if (!a.some(isTruyen)) m.push('Truyện 12:00'); if (!a.some(function (p) { return p.l === 'reel'; })) m.push('Reels 20:00'); return m; };
+      /* KPI */
+      var filled = next7.slice(0, 7).reduce(function (a, k) { return a + 2 - miss(k).length; }, 0), gap = next7.filter(function (k) { return miss(k).length; })[0];
+      var dangDays = days.filter(function (k) { return (L[k] || []).some(function (p) { return p.s === 'dang'; }); }).length;
+      var all = []; Object.keys(L).sort().forEach(function (k) { L[k].forEach(function (p) { if (p.s === 'dang') all.push({ k: k, p: p }); }); });
+      var vv = all.filter(function (x) { return x.p.v != null; }), avg = function (a) { return a.length ? a.reduce(function (s, x) { return s + x.p.v; }, 0) / a.length : 0; };
+      var vR = avg(vv.filter(function (x) { return x.p.l === 'reel'; })), vT = avg(vv.filter(function (x) { return x.p.l !== 'reel'; }));
+      var up = []; next7.forEach(function (k) { (L[k] || []).forEach(function (p) { if (p.s === 'hen' && (k > today || p.g > new Date().toTimeString().slice(0, 5))) up.push({ k: k, p: p }); }); });
+      /* group */
       var grp = {}, rm = {}; posts.forEach(function (p) { var d = BX.dmy(p.thoiGian); if (!d) return; var k = BX.key(d); if (p.trangThai === 'Đã đăng') grp[k] = (grp[k] || 0) + 1; if (p.trangThai === 'Bị gỡ') rm[k] = (rm[k] || 0) + 1; });
-      var g14 = days.reduce(function (a, k) { return a + (grp[k] || 0); }, 0), r14 = days.reduce(function (a, k) { return a + (rm[k] || 0); }, 0), p14 = days.filter(function (k) { return pageDay[k]; }).length;
-      var last = P[P.length - 1], seo = P.map(function (p) { return parseFloat(String(p.seo).split('/')[0]); }).filter(function (x) { return !isNaN(x); });
-      var cm = {}, md = {}; P.forEach(function (p) { if (p.chuyenMuc) cm[p.chuyenMuc] = (cm[p.chuyenMuc] || 0) + 1; if (p.model) md[p.model] = (md[p.model] || 0) + 1; });
-      var lastRun = (bot.runs || [])[bot.runs.length - 1] || {}, now = new Date(), h19 = now.getHours() >= 19 || (last && BX.key(BX.dmy(last.ngay) || now) === BX.key(now));
-      el.querySelector('#b-up').textContent = 'Cập nhật ' + (bot.updated || '');
-      body.innerHTML = botCard({ icon: 'ti-brand-facebook', t: 'Bot đăng bài Page · Phố Remote BX', st: 'Tự động', p: 'Gemini viết bài chuẩn SEO Facebook + vẽ ảnh khuôn Phố → đăng thẳng lên Page bằng Graph API. Không cần duyệt.', fl: ['Lịch: <b>19h mỗi ngày</b>', 'Chuyên mục: <b>Hẻm nghề · Bảng tin phố · Quán cà phê phố</b>', 'Chỉ đăng khi <b>SEO ≥ 8/10</b>', 'CTA: <b>Nhắn CƯ DÂN</b>'], nl: 'Lần chạy tới', nv: h19 ? '19:00 ngày mai' : '19:00 hôm nay', ns: last ? 'Bài gần nhất ' + BX.esc(last.ngay) : '' }) +
-        botCard({ icon: 'ti-users-group', t: 'Bot đăng bài group', st: cfg.TRANG_THAI === 'BẬT' ? 'Tự động' : 'Đang tắt', cls: cfg.TRANG_THAI === 'BẬT' ? '' : 'off', p: 'Claude dùng Chrome trên Mac, đăng tin tuyển CTV bằng Page vào group Marketing / Booking KOC, ghi link bài vào Nhật ký.', fl: ['Khung giờ: <b>' + BX.esc(cfg.KHUNG_GIO || '') + '</b>', '<b>' + BX.esc(cfg.SO_BAI_MOI_NGAY || '') + '</b> bài/đợt', 'Tối đa <b>' + BX.esc(cfg.MAX_BAI_GROUP_TUAN || '') + '</b> bài/group/tuần', 'Cần: <b>Mac + Chrome mở</b>'], nl: 'Đợt gần nhất', nv: BX.esc((lastRun.batDau || '—').slice(0, 16)), ns: 'đã đăng ' + (lastRun.daDang || 0) + '/' + (lastRun.keHoach || 0) }) +
-        '<div class="g2">' + BX.card('Bài đã đăng 14 ngày', 'g1', 'Page: <b>' + p14 + '/14</b> ngày có bài' + (p14 < 14 ? ' (thiếu ' + (14 - p14) + ' ngày)' : ' — không sót ngày nào') + '. Group: <b>' + g14 + '</b> bài' + (r14 ? ', <b>' + r14 + '</b> bài bị admin gỡ (' + BX.pct(r14, g14 + r14, 0) + ') — điểm rơi cần xem lại group.' : '.'), { note: 'đen: Page · cam: group · đỏ: bị gỡ' }) +
-        '<div class="cd"><h3>Bài Page mới nhất' + (last ? '<small>' + BX.esc(last.ngay + ' ' + (last.gio || '')) + '</small>' : '') + '</h3>' + (last ? '<div style="display:flex;gap:6px;margin-bottom:6px"><span class="pill">' + BX.esc(last.chuyenMuc) + '</span><span class="pill up">SEO ' + BX.esc(last.seo) + '</span></div><div style="white-space:pre-line;max-height:210px;overflow:auto;font-size:12px;color:#3A342F">' + BX.esc(last.noiDung) + '</div>' + (last.ghiChuSeo ? BX.ai('Chấm SEO: ' + BX.esc(last.ghiChuSeo)) : '') + (last.link ? '<a class="btn ghost" style="margin-top:8px" href="' + BX.url(last.link) + '" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Xem trên Facebook</a>' : '') : '<div class="empty">Chưa có bài.</div>') + '</div></div>' +
-        '<div class="g3">' + BX.card('Điểm SEO bài Page', 'g2', seo.length ? 'Trung bình <b>' + BX.n(seo.reduce(function (a, b) { return a + b; }, 0) / seo.length, 1) + '/10</b>. Ngưỡng đăng: 8/10.' : 'Chưa có dữ liệu.', { size: 's' }) +
-        BX.card('Bài theo chuyên mục', 'g3', Object.keys(cm).length ? 'Lịch xoay: Hẻm nghề 3 ngày/tuần, Bảng tin phố và Quán cà phê phố 2 ngày/tuần.' : 'Chưa có dữ liệu.', { size: 's' }) +
-        BX.card('Model Gemini đã dùng', 'g4', md['gemini-3.5-flash-lite'] ? '<b>' + BX.pct(md['gemini-3.5-flash-lite'], P.length, 0) + '</b> lượt phải dùng bản lite vì model chính quá 120 giây.' : 'Model chính chạy ổn.', { size: 's' }) + '</div>';
+      var g14 = days.reduce(function (a, k) { return a + (grp[k] || 0); }, 0), r14 = days.reduce(function (a, k) { return a + (rm[k] || 0); }, 0), lastRun = (bot.runs || [])[(bot.runs || []).length - 1] || {};
+      var cnt = function (k, f) { return (L[k] || []).filter(function (p) { return p.s === 'dang' && f(p); }).length; };
+      el.querySelector('#b-up').textContent = 'Bot Đo lường đọc Meta 21h mỗi ngày · ' + (ops.at || '');
+      var html = botCard({ icon: 'ti-brand-facebook', t: 'Lịch nội dung Page · Phố Remote BX', st: 'Theo lịch', p: 'Claude vẽ truyện Ghế đẩu (Gemini) + làm Reels (Veo) → hẹn giờ trên Business Suite. Bot Đo lường đọc lịch hẹn và bài đã đăng từ Meta mỗi tối.', fl: ['Truyện tranh: <b>12:00</b> mỗi ngày', 'Reels: <b>20:00</b> mỗi ngày', 'Nguồn: <b>Meta (token hệ thống)</b>', 'Bot 19h cũ: <b>đã tắt</b>'], nl: 'Bài tới', nv: up.length ? BX.esc(up[0].p.g + ' ' + dm(up[0].k)) : '—', ns: up.length ? (up[0].p.l === 'reel' ? 'Reels' : 'Truyện') + (up[0].p.t ? ' · ' + BX.esc(up[0].p.t.slice(0, 28)) : '') : 'chưa có bài hẹn' }) +
+        '<div style="margin-top:12px">' + botCard({ icon: 'ti-users-group', t: 'Bot đăng bài group', st: cfg.TRANG_THAI === 'BẬT' ? 'Tự động' : 'Đang tắt', cls: cfg.TRANG_THAI === 'BẬT' ? '' : 'off', p: 'Claude dùng Chrome trên Mac, đăng tin tuyển CTV bằng Page vào group Marketing / Booking KOC, ghi link bài vào Nhật ký.', fl: ['Khung giờ: <b>' + BX.esc(cfg.KHUNG_GIO || '') + '</b>', '<b>' + BX.esc(cfg.SO_BAI_MOI_NGAY || '') + '</b> bài/đợt', 'Tối đa <b>' + BX.esc(cfg.MAX_BAI_GROUP_TUAN || '') + '</b> bài/group/tuần', 'Cần: <b>Mac + Chrome mở</b>'], nl: 'Đợt gần nhất', nv: BX.esc((lastRun.batDau || '—').slice(0, 16)), ns: 'đã đăng ' + (lastRun.daDang || 0) + '/' + (lastRun.keHoach || 0) }) + '</div>';
+      if (!has) { body.innerHTML = html + '<div class="cd empty" style="margin-top:12px">Chưa có dữ liệu lịch đăng — bot Đo lường sẽ ghi lúc 21h.</div>'; return; }
+      html += '<div class="kp" style="margin-top:12px">' + BX.kcard({ icon: 'ti-calendar-week', label: 'Đã hẹn 7 ngày tới', value: filled + '/14', hl: 1, pill: filled < 14 ? (14 - filled) + ' suất còn trống' : 'Đủ lịch' }) +
+        BX.kcard({ icon: 'ti-circle-check', label: 'Đã đăng 14 ngày', value: dangDays + '/14 ngày', pill: dangDays < 14 ? 'thiếu ' + (14 - dangDays) + ' ngày' : 'Không sót ngày', pc: dangDays < 14 ? 'dn' : 'up' }) +
+        BX.kcard({ icon: 'ti-eye', label: 'Lượt xem TB/bài', value: vv.length ? BX.n(avg(vv)) : '—', pill: vR && vT ? 'Reels gấp ' + BX.n(vR / vT, 1) + ' lần truyện' : vv.length + ' bài có số liệu', pc: vR && vT ? 'up' : '' }) +
+        BX.kcard({ icon: 'ti-alert-triangle', label: 'Ngày trống gần nhất', value: gap ? dm(gap) : 'Không có', pill: gap ? miss(gap).join(' · ') : '14 ngày tới đủ lịch', pc: gap ? 'w' : 'up' }) + '</div>' +
+        '<div class="cd" style="margin-top:12px"><h3>Lịch đăng<small><span class="nvw"><button data-w="-7" title="Tuần trước">‹</button><span id="wk-lb"></span><button data-w="7" title="Tuần sau">›</button></span></small></h3><div class="wk" id="wk"></div><div id="wk-ai"></div></div>' +
+        '<div class="g2" style="margin-top:12px">' + BX.card('Bài đã đăng 14 ngày', 'g1', 'Page có bài <b>' + dangDays + '/14</b> ngày' + (dangDays < 14 ? ' (thiếu ' + (14 - dangDays) + ' ngày)' : '') + '. Group: <b>' + g14 + '</b> bài' + (r14 ? ', <b>' + r14 + '</b> bài bị admin gỡ (' + BX.pct(r14, g14 + r14, 0) + ').' : '.'), { note: 'đen: truyện · cam: Reels · xám: group · đỏ: bị gỡ' }) +
+        BX.card('Lượt xem theo bài', 'g2', vv.length ? (function () { var a = vv.slice().sort(function (x, y) { return y.p.v - x.p.v; }); return 'Xem nhiều nhất: <b>' + (a[0].p.l === 'reel' ? 'Reels' : 'Truyện') + ' "' + BX.esc(a[0].p.t.slice(0, 40)) + '"</b> (' + BX.n(a[0].p.v) + ')' + (a.length > 1 ? '. Thấp nhất: "' + BX.esc(a[a.length - 1].p.t.slice(0, 40)) + '" (' + BX.n(a[a.length - 1].p.v) + ').' : '.'); })() : 'Chưa có lượt xem theo bài.', { note: '10 bài gần nhất' }) + '</div>';
+      body.innerHTML = html;
+      /* lịch tuần: 7 ngày bắt đầu từ hôm nay, ‹ › lùi/tiến 7 ngày trong khoảng bot có dữ liệu */
+      var off = 0;
+      function week() {
+        var ks = []; for (var i = 0; i < 7; i++) { var d = new Date(); d.setDate(d.getDate() + off + i); ks.push({ k: BX.key(d), d: d }); }
+        el.querySelector('#wk-lb').textContent = dm(ks[0].k) + ' – ' + dm(ks[6].k);
+        el.querySelector('#wk').innerHTML = ks.map(function (x) {
+          var a = (L[x.k] || []).slice().sort(function (p, q) { return p.g.localeCompare(q.g); }), fut = x.k >= today, m = miss(x.k);
+          return '<div class="dy' + (x.k === today ? ' td' : '') + '"><b>' + WD[x.d.getDay()] + ' <small>' + dm(x.k) + '</small></b>' + a.map(slotHtml).join('') +
+            m.map(function (s) { return fut ? '<div class="sl em">Trống · ' + s + '</div>' : '<div class="sl em off">Không đăng · ' + s.split(' ')[0] + '</div>'; }).join('') + '</div>';
+        }).join('');
+        var em = ks.filter(function (x) { return x.k >= today; }).map(function (x) { return { k: x.k, m: miss(x.k) }; }).filter(function (x) { return x.m.length; });
+        var nT = ks.filter(function (x) { return (L[x.k] || []).some(isTruyen); }).length, nR = ks.filter(function (x) { return (L[x.k] || []).some(function (p) { return p.l === 'reel'; }); }).length;
+        el.querySelector('#wk-ai').innerHTML = BX.ai('7 ngày đang xem: truyện <b>' + nT + '/7</b> ngày, Reels <b>' + nR + '/7</b> ngày. ' + (em.length ? 'Còn trống: ' + em.map(function (x) { return '<b>' + dm(x.k) + '</b> (' + x.m.join(', ') + ')'; }).join(' · ') + '.' : 'Không còn suất trống.'));
+        el.querySelectorAll('[data-w]').forEach(function (b) { var n = off + +b.dataset.w; b.disabled = n < -14 || n > 7; });
+      }
+      el.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { off += +b.dataset.w; week(); }; });
+      week();
       BX.chart('g1', { grid: { left: 30, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: days.map(dm) }, BX.ax), yAxis: Object.assign({ type: 'value', minInterval: 1 }, BX.ay),
-        series: [{ name: 'Page', type: 'bar', stack: 'a', barWidth: '50%', data: days.map(function (k) { return pageDay[k] ? 1 : 0; }), itemStyle: { color: C.ink } }, { name: 'Group', type: 'bar', stack: 'a', data: days.map(function (k) { return grp[k] || 0; }), itemStyle: { color: C.or } }, { name: 'Bị gỡ', type: 'bar', stack: 'a', data: days.map(function (k) { return rm[k] || 0; }), itemStyle: { color: C.bad, borderRadius: [5, 5, 0, 0] } }] });
-      BX.chart('g2', { grid: { left: 26, right: 8, top: 12, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: P.map(function (p) { return /^\d{4}-/.test(p.ngay) ? dm(p.ngay) : String(p.ngay).slice(0, 5); }) }, BX.ax), yAxis: Object.assign({ type: 'value', min: 5, max: 10 }, BX.ay),
-        series: [{ type: 'line', smooth: true, symbolSize: 7, data: seo, lineStyle: { color: C.or, width: 2.4 }, itemStyle: { color: C.or }, markLine: { symbol: 'none', data: [{ yAxis: 8 }], lineStyle: { color: C.bad, type: 'dashed' }, label: { formatter: 'ngưỡng 8', color: C.bad, fontSize: 10 } } }] });
-      var pie = function (id, o) { BX.chart(id, { tooltip: { trigger: 'item' }, legend: { bottom: 0, textStyle: { color: C.mu, fontSize: 11 } }, series: [{ type: 'pie', radius: ['45%', '70%'], center: ['50%', '45%'], padAngle: 2, itemStyle: { borderRadius: 5 }, label: { show: false }, data: Object.keys(o).map(function (k, i) { return { name: k, value: o[k], itemStyle: { color: [C.or, C.ink, C.or2, C.gr][i % 4] } }; }) }] }); };
-      pie('g3', cm); pie('g4', md);
+        series: [{ name: 'Truyện', type: 'bar', stack: 'a', barWidth: '50%', data: days.map(function (k) { return cnt(k, isTruyen); }), itemStyle: { color: C.ink } }, { name: 'Reels', type: 'bar', stack: 'a', data: days.map(function (k) { return cnt(k, function (p) { return p.l === 'reel'; }); }), itemStyle: { color: C.or } },
+          { name: 'Group', type: 'bar', stack: 'a', data: days.map(function (k) { return grp[k] || 0; }), itemStyle: { color: C.sand } }, { name: 'Bị gỡ', type: 'bar', stack: 'a', data: days.map(function (k) { return rm[k] || 0; }), itemStyle: { color: C.bad, borderRadius: [5, 5, 0, 0] } }] });
+      var last10 = vv.slice(-10).reverse();
+      BX.chart('g2', { grid: { left: 96, right: 14, top: 8, bottom: 20 }, tooltip: { trigger: 'item' }, xAxis: Object.assign({ type: 'value' }, BX.ay), yAxis: Object.assign({ type: 'category', inverse: true, data: last10.map(function (x) { return (x.p.t || '').slice(0, 14) || dm(x.k); }) }, BX.ax),
+        series: [{ type: 'bar', barWidth: '60%', data: last10.map(function (x) { return { value: x.p.v, name: dm(x.k) + ' · ' + (x.p.t || ''), itemStyle: { color: x.p.l === 'reel' ? C.or : C.ink, borderRadius: [0, 4, 4, 0] } }; }) }] });
     }).catch(function (e) { fail(body, e); });
   };
 
