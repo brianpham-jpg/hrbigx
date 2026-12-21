@@ -70,7 +70,7 @@
   }
   function isTruyen(p) { return p.l !== 'reel'; }
   function slotHtml(p) {
-    var r = p.l === 'reel', th = p.img ? '<img src="' + BX.url(p.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : (r ? '▶ Reels' : 'Bài viết');
+    var r = p.l === 'reel', th = p.img ? '<img src="' + BX.url(p.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : (r ? '▶ Reels' : p.l === 'anh' ? 'Ảnh truyện' : 'Bài viết');
     var inner = '<div class="th">' + th + '</div><div class="tt" title="' + BX.esc(p.t) + '">' + (BX.esc(p.t) || (r ? 'Reels' : 'Bài viết')) + '</div><div class="mt"><span>' + BX.esc(p.g) + (p.s === 'dang' && p.v != null ? ' · ' + BX.n(p.v) + ' xem' : '') + '</span>' + (p.s === 'dang' ? '<span class="pill up">Đã đăng</span>' : '<span class="pill w">Đã hẹn</span>') + '</div>';
     return p.url && p.s === 'dang' ? '<a class="sl' + (r ? ' r' : '') + '" href="' + BX.url(p.url) + '" target="_blank" rel="noopener">' + inner + '</a>' : '<div class="sl' + (r ? ' r' : '') + '">' + inner + '</div>';
   }
