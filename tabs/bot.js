@@ -83,6 +83,43 @@
       '<div><h4>' + (r ? 'Reels' : 'Truyện') + ' · ' + BX.esc(p.g) + ' ' + dm(k) + ' ' + st + '</h4>' + (nums ? '<div class="fl">' + nums + '</div>' : '') +
       '<div class="cap">' + (BX.esc(p.c || p.t) || '<i>Chưa có caption.</i>') + '</div>' + (p.url && p.s === 'dang' ? '<a class="btn ghost" href="' + BX.url(p.url) + '" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Xem trên Facebook</a>' : '') + '</div></div>';
   }
+  /* Phần Reels: 4 KPI + bảng (7 ngày tới, rồi 10 Reels đã đăng gần nhất) + 2 biểu đồ. Tỉ lệ xem hết (p.xh, 0–100) chỉ hiện khi nguồn Meta có trả. */
+  function reelsView(L, next7, days) {
+    var isR = function (p) { return p.l === 'reel'; }, slots = next7.slice(0, 7), rows = [], done = [];
+    slots.forEach(function (k) { var a = (L[k] || []).filter(isR); if (a.length) a.forEach(function (p) { rows.push({ k: k, p: p }); }); else rows.push({ k: k, p: null }); });
+    Object.keys(L).sort().forEach(function (k) { L[k].filter(isR).sort(function (a, b) { return a.g.localeCompare(b.g); }).forEach(function (p) { if (p.s === 'dang') done.push({ k: k, p: p }); }); });
+    var trong = rows.filter(function (x) { return !x.p; }), co = 7 - trong.length;
+    var cv = done.filter(function (x) { return x.p.v != null; }), xh = done.filter(function (x) { return x.p.xh != null; });
+    var tb = function (a, f) { return a.length ? a.reduce(function (s, x) { return s + f(x.p); }, 0) / a.length : null; };
+    var top = cv.slice().sort(function (a, b) { return b.p.v - a.p.v; })[0], tbV = tb(cv, function (p) { return p.v; }), tbX = tb(xh, function (p) { return p.xh; });
+    var num = function (v, suf) { return '<td class="n">' + (v == null ? '—' : BX.n(v) + (suf || '')) + '</td>'; };
+    var row = function (x) {
+      var p = x.p || {}, d = p.s === 'dang', th = p.img ? '<img src="' + BX.url(p.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : (x.p ? '▶' : ''), ten = BX.esc(p.t) || 'Reels';
+      return '<tr><td>' + dm(x.k) + '</td><td>' + BX.esc(p.g || '20:00') + '</td><td><div class="rth' + (x.p ? '' : ' em') + '">' + th + '</div></td><td>' + (!x.p ? '<span class="mut">Chưa có Reels</span>' : d && p.url ? '<a href="' + BX.url(p.url) + '" target="_blank" rel="noopener">' + ten + '</a>' : ten) + '</td><td>' + (!x.p ? '<span class="pill dn">Trống</span>' : d ? '<span class="pill up">Đã đăng</span>' : '<span class="pill w">Đã hẹn</span>') + '</td>' +
+        (d ? num(p.v) + num(p.xh, '%') + num(p.r) + num(p.cm) + num(p.sh) : num() + num() + num() + num() + num()) + '</tr>';
+    };
+    var past = done.filter(function (x) { return slots.indexOf(x.k) < 0; }).slice(-10).reverse();
+    var ngay = function (k, f) { return (L[k] || []).filter(function (p) { return p.s === 'dang' && p.v != null && f(p); }).reduce(function (a, p) { return a + p.v; }, 0); };
+    var vr = days.map(function (k) { return ngay(k, isR); }), vt = days.map(function (k) { return ngay(k, isTruyen); }), cong = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
+    var last = cv.slice(-10);
+    return {
+      html: '<div class="kp" style="margin-top:12px">' + BX.kcard({ icon: 'ti-calendar-week', label: 'Reels đã hẹn 7 ngày tới', value: co + '/7', hl: 1, pill: trong.length ? trong.length + ' suất trống' : 'Đủ lịch' }) +
+        BX.kcard({ icon: 'ti-eye', label: 'Lượt xem TB/Reels', value: tbV == null ? '—' : BX.n(tbV), pill: cv.length ? cv.length + ' Reels có số liệu' : 'chưa có Reels đã đăng' }) +
+        BX.kcard({ icon: 'ti-circle-check', label: 'Tỉ lệ xem hết TB', value: tbX == null ? '—' : BX.n(tbX) + '%', pill: tbX == null ? 'Meta chưa trả số này' : xh.length + ' Reels' }) +
+        BX.kcard({ icon: 'ti-target', label: 'Reels xem nhiều nhất', value: top ? BX.n(top.p.v) + ' xem' : '—', pill: top ? BX.esc((top.p.t || 'Reels').slice(0, 30)) : '' }) + '</div>' +
+        '<div class="cd" style="margin-top:12px"><h3>Bảng Reels<small>20:00 mỗi ngày · Veo</small></h3><div class="tw"><table class="t"><thead><tr><th>Ngày</th><th>Giờ</th><th>Khung đầu</th><th>Chủ đề</th><th>Trạng thái</th><th class="n">Lượt xem</th><th class="n">Xem hết</th><th class="n">Cảm xúc</th><th class="n">Bình luận</th><th class="n">Chia sẻ</th></tr></thead><tbody>' + rows.concat(past).map(row).join('') + '</tbody></table></div>' +
+        BX.ai('7 ngày tới: Reels <b>' + co + '/7</b> ngày. ' + (trong.length ? 'Còn trống: <b>' + trong.map(function (x) { return dm(x.k); }).join(' · ') + '</b>. Veo khoảng 3 video/ngày nên cần làm tiếp mỗi ngày.' : 'Không còn suất trống.')) + '</div>' +
+        '<div class="g2" style="margin-top:12px">' + BX.card('Lượt xem Reels theo bài', 'r1', top ? 'Cao nhất: <b>"' + BX.esc((top.p.t || 'Reels').slice(0, 40)) + '"</b> (' + BX.n(top.p.v) + ' xem).' : 'Chưa có Reels nào có số liệu.', { note: last.length + ' Reels gần nhất' }) +
+        BX.card('Reels vs Truyện', 'r2', 'Tổng 14 ngày: Reels <b>' + BX.n(cong(vr)) + '</b> xem, truyện <b>' + BX.n(cong(vt)) + '</b> xem.', { note: 'theo ngày đăng · cam: Reels · đen: truyện' }) + '</div>',
+      draw: function () {
+        var C = BX.C;
+        BX.chart('r1', { grid: { left: 40, right: 10, top: 16, bottom: 22 }, tooltip: { trigger: 'item' }, xAxis: Object.assign({ type: 'category', data: last.map(function (x) { return dm(x.k); }) }, BX.ax), yAxis: Object.assign({ type: 'value', minInterval: 1 }, BX.ay),
+          series: [{ type: 'bar', barWidth: '55%', data: last.map(function (x) { return { value: x.p.v, name: dm(x.k) + ' · ' + BX.esc(x.p.t || 'Reels'), itemStyle: { color: C.or, borderRadius: [5, 5, 0, 0] } }; }) }] });
+        BX.chart('r2', { grid: { left: 40, right: 10, top: 16, bottom: 22 }, tooltip: { trigger: 'axis' }, xAxis: Object.assign({ type: 'category', data: days.map(dm) }, BX.ax), yAxis: Object.assign({ type: 'value', minInterval: 1 }, BX.ay),
+          series: [{ name: 'Truyện', type: 'bar', stack: 'a', barWidth: '50%', data: vt, itemStyle: { color: C.ink } }, { name: 'Reels', type: 'bar', stack: 'a', data: vr, itemStyle: { color: C.or, borderRadius: [5, 5, 0, 0] } }] });
+      }
+    };
+  }
   BX.tabs['bot-dang'] = function (el, BX) {
     var body = head(el, 'Bot đăng bài', BX, 1), C = BX.C;
     Promise.all([BX.api('aiops'), BX.api('bot'), BX.api('pagelive', null, { noCache: true }).catch(function () { return null; })]).then(function (r) {
@@ -104,11 +141,13 @@
       var html = botCard({ icon: 'ti-brand-facebook', t: 'Lịch nội dung Page · Phố Remote BX', st: 'Theo lịch', p: 'Claude vẽ truyện Ghế đẩu (Gemini) + làm Reels (Veo) → hẹn giờ trên Business Suite. Bài đã đăng + lượt xem lấy trực tiếp từ Meta khi mở trang. Bấm vào ô để xem ảnh, caption.', fl: ['Truyện tranh: <b>12:00</b> mỗi ngày', 'Reels: <b>20:00</b> mỗi ngày', 'Nguồn: <b>' + (live && live.ok ? 'Meta trực tiếp' : 'bot Đo lường 21h') + '</b>', 'Bot 19h cũ: <b>đã tắt</b>'], nl: 'Bài tới', nv: up.length ? BX.esc(up[0].p.g + ' ' + dm(up[0].k)) : '—', ns: up.length ? (up[0].p.l === 'reel' ? 'Reels' : 'Truyện') + (up[0].p.t ? ' · ' + BX.esc(up[0].p.t.slice(0, 28)) : '') : 'chưa có bài hẹn' }) +
         '<div style="margin-top:12px">' + botCard({ icon: 'ti-users-group', t: 'Bot đăng bài group', st: cfg.TRANG_THAI === 'BẬT' ? 'Tự động' : 'Đang tắt', cls: cfg.TRANG_THAI === 'BẬT' ? '' : 'off', p: 'Claude dùng Chrome trên Mac, đăng tin tuyển CTV bằng Page vào group Marketing / Booking KOC, ghi link bài vào Nhật ký.', fl: ['Khung giờ: <b>' + BX.esc(cfg.KHUNG_GIO || '') + '</b>', '<b>' + BX.esc(cfg.SO_BAI_MOI_NGAY || '') + '</b> bài/đợt', 'Tối đa <b>' + BX.esc(cfg.MAX_BAI_GROUP_TUAN || '') + '</b> bài/group/tuần', 'Cần: <b>Mac + Chrome mở</b>'], nl: 'Đợt gần nhất', nv: BX.esc((lastRun.batDau || '—').slice(0, 16)), ns: 'đã đăng ' + (lastRun.daDang || 0) + '/' + (lastRun.keHoach || 0) }) + '</div>';
       if (!has) { body.innerHTML = html + '<div class="cd empty" style="margin-top:12px">Chưa có dữ liệu lịch đăng — bot Đo lường sẽ ghi lúc 21h.</div>'; return; }
+      var RV = reelsView(L, next7, days);
       html += '<div class="kp" style="margin-top:12px">' + BX.kcard({ icon: 'ti-calendar-week', label: 'Đã hẹn 7 ngày tới', value: filled + '/14', hl: 1, pill: filled < 14 ? (14 - filled) + ' suất còn trống' : 'Đủ lịch' }) +
         BX.kcard({ icon: 'ti-circle-check', label: 'Đã đăng 14 ngày', value: dangDays + '/14 ngày', pill: dangDays < 14 ? 'thiếu ' + (14 - dangDays) + ' ngày' : 'Không sót ngày', pc: dangDays < 14 ? 'dn' : 'up' }) +
         BX.kcard({ icon: 'ti-eye', label: 'Lượt xem TB/bài', value: vv.length ? BX.n(avg(vv)) : '—', pill: vR && vT ? 'Reels gấp ' + BX.n(vR / vT, 1) + ' lần truyện' : vv.length + ' bài có số liệu', pc: vR && vT ? 'up' : '' }) +
         BX.kcard({ icon: 'ti-alert-triangle', label: 'Ngày trống gần nhất', value: gap ? dm(gap) : 'Không có', pill: gap ? miss(gap).join(' · ') : '14 ngày tới đủ lịch', pc: gap ? 'w' : 'up' }) + '</div>' +
         '<div class="cd" style="margin-top:12px"><h3>Lịch đăng<small><span class="nvw"><button data-w="-7" title="Tuần trước">‹</button><span id="wk-lb"></span><button data-w="7" title="Tuần sau">›</button></span></small></h3><div class="wk" id="wk"></div><div id="wk-dt"></div><div id="wk-ai"></div></div>' +
+        RV.html +
         '<div class="g2" style="margin-top:12px">' + BX.card('Bài đã đăng 14 ngày', 'g1', 'Page có bài <b>' + dangDays + '/14</b> ngày' + (dangDays < 14 ? ' (thiếu ' + (14 - dangDays) + ' ngày)' : '') + '. Group: <b>' + g14 + '</b> bài' + (r14 ? ', <b>' + r14 + '</b> bài bị admin gỡ (' + BX.pct(r14, g14 + r14, 0) + ').' : '.'), { note: 'đen: truyện · cam: Reels · xám: group · đỏ: bị gỡ' }) +
         BX.card('Lượt xem theo bài', 'g2', vv.length ? (function () { var a = vv.slice().sort(function (x, y) { return y.p.v - x.p.v; }); return 'Xem nhiều nhất: <b>' + (a[0].p.l === 'reel' ? 'Reels' : 'Truyện') + ' "' + BX.esc(a[0].p.t.slice(0, 40)) + '"</b> (' + BX.n(a[0].p.v) + ')' + (a.length > 1 ? '. Thấp nhất: "' + BX.esc(a[a.length - 1].p.t.slice(0, 40)) + '" (' + BX.n(a[a.length - 1].p.v) + ').' : '.'); })() : 'Chưa có lượt xem theo bài.', { note: '10 bài gần nhất' }) + '</div>';
       body.innerHTML = html;
@@ -131,6 +170,7 @@
       }
       el.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { off += +b.dataset.w; week(); }; });
       week();
+      RV.draw();
       BX.chart('g1', { grid: { left: 30, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: days.map(dm) }, BX.ax), yAxis: Object.assign({ type: 'value', minInterval: 1 }, BX.ay),
         series: [{ name: 'Truyện', type: 'bar', stack: 'a', barWidth: '50%', data: days.map(function (k) { return cnt(k, isTruyen); }), itemStyle: { color: C.ink } }, { name: 'Reels', type: 'bar', stack: 'a', data: days.map(function (k) { return cnt(k, function (p) { return p.l === 'reel'; }); }), itemStyle: { color: C.or } },
           { name: 'Group', type: 'bar', stack: 'a', data: days.map(function (k) { return grp[k] || 0; }), itemStyle: { color: C.sand } }, { name: 'Bị gỡ', type: 'bar', stack: 'a', data: days.map(function (k) { return rm[k] || 0; }), itemStyle: { color: C.bad, borderRadius: [5, 5, 0, 0] } }] });
