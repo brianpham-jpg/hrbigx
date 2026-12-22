@@ -65,7 +65,7 @@
     if (live && live.ok) { Object.keys(D).forEach(function (k) { D[k] = D[k].filter(function (p) { return p.s !== 'dang'; }); }); (live.posts || []).forEach(function (p) { (D[p.ngay] = D[p.ngay] || []).push(Object.assign({ s: 'dang' }, p)); }); }
     Object.keys(D).concat(Object.keys(H)).forEach(function (k) {
       var a = (D[k] || []).filter(function (p) { return p.s === 'dang' || k > today || (k === today && p.g > hm); });
-      (H[k] || []).forEach(function (p) { var reel = p.l === 'reel'; if ((k > today || (k === today && p.g > hm)) && !a.some(function (q) { return (q.l === 'reel') === reel; })) a.push(p); });
+      (H[k] || []).forEach(function (p) { var reel = p.l === 'reel'; if ((k > today || (k === today && p.g > hm)) && !a.some(function (q) { return (q.l === 'reel') === reel && q.g === p.g; })) a.push(p); });
       o[k] = a;
     });
     return o;
