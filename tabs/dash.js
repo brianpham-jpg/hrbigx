@@ -1,7 +1,7 @@
-/* Bảng điều khiển: KPI (CTV 50/tuần · Page 100k view/tháng) + phễu CTV + nhận CTV theo tuần + Page + tuyển dụng nội bộ. In/PDF bằng nút Xuất báo cáo. */
+/* Bảng điều khiển: KPI (CTV 50/tuần · Page 100k view cộng dồn) + phễu CTV + nhận CTV theo tuần + Page + tuyển dụng nội bộ. In/PDF bằng nút Xuất báo cáo. */
 (function () {
   'use strict';
-  var KPI_VIEW_THANG = 100000, POLL; /* KPI nhận CTV: dùng chung BX.CTV (KPI tháng → tuần) như tab CTV */
+  var POLL; /* KPI nhận CTV: dùng chung BX.CTV (KPI tháng → tuần) như tab CTV */
   BX.tabs.dash = function (el, BX) {
     var C = BX.C, now = new Date();
     el.innerHTML = '<div class="hd"><h1>Chào anh, <span>' + BX.esc((BX.user || '').split('@')[0].split('.')[0].replace(/^\w/, function (c) { return c.toUpperCase(); })) + '.</span></h1><div class="sp"></div>' +
@@ -15,7 +15,11 @@
       if (document.hidden || base === null) return;
       Promise.all([BX.api('ctv', { fresh: 1 }, { fast: false }), tdF({ fast: false })]).then(function (r) { if (document.body.contains(dBody) && sigOf(r[0], r[1]) !== base) BX.rerender(); }).catch(function () { /* lỗi mạng: thử lại lượt sau */ });
     }, 60000);
-    Promise.all([BX.api('ctv', { fresh: 1 }, { fast: 1 }), BX.api('aiops', null, { fast: 1 }), tdF()]).then(function (r) { base = sigOf(r[0], r[2]); draw(r[0], r[1], r[2]); })
+    /* số Page trực tiếp từ Meta tải chậm hơn: vẽ trước bằng số bot lưu, có số Meta thì vẽ lại */
+    var live = null, got = null;
+    BX.api('pagelive', null, { fast: 1 }).then(function (d) { live = d; if (got && document.body.contains(dBody)) { BX.clearCharts(); draw(got[0], got[1], got[2]); } })
+      .catch(function (e) { BX.toast('Chưa lấy được số Page trực tiếp (' + e.message + ') — đang hiện số bot lưu.'); });
+    Promise.all([BX.api('ctv', { fresh: 1 }, { fast: 1 }), BX.api('aiops', null, { fast: 1 }), tdF()]).then(function (r) { base = sigOf(r[0], r[2]); got = r; draw(r[0], r[1], r[2]); })
       .catch(function (e) { el.querySelector('#d-body').innerHTML = '<div class="cd empty">Không tải được số liệu: ' + BX.esc(e.message) + '</div>'; });
 
     function draw(ctv, ops, td) {
@@ -36,11 +40,9 @@
         { name: 'Đã liên hệ', n: R.filter(function (r) { return r.lienHe && r.lienHe !== 'Loại'; }).length },
         { name: 'Nhận CTV', n: nhan.length }, { name: 'Có KOC đầu tiên', n: Object.keys(koc).length }];
       var noKoc = !F[4].n, drop = BX.drop(noKoc ? F.slice(0, 4) : F);
-      /* --- Page: lượt xem theo ngày (30 ngày) + tháng này --- */
-      var pv = {}; ops.metrics.forEach(function (m) { if (m.nguon === 'Page' && m.chiSo === 'Lượt xem nội dung') pv[m.ngay] = Number(m.giaTri) || 0; });
-      var days = [], vals = []; for (var j = 29; j >= 0; j--) { var dd = new Date(now); dd.setDate(dd.getDate() - j - 1); var key = BX.key(dd); days.push(key.slice(8) + '/' + key.slice(5, 7)); vals.push(pv[key] || 0); }
-      var ym = BX.key(now).slice(0, 7), viewMonth = 0; Object.keys(pv).forEach(function (k) { if (k.slice(0, 7) === ym) viewMonth += pv[k]; });
-      var dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), dayIdx = Math.max(1, now.getDate() - 1);
+      /* --- Page: lượt xem theo ngày (30 ngày) + tổng từ khi mở Page --- */
+      var PV = BX.pageViews(ops, live), pv = PV.V, from = PV.start.slice(8) + '/' + PV.start.slice(5, 7) + '/' + PV.start.slice(0, 4);
+      var days = [], vals = []; for (var j = 29; j >= 0; j--) { var dd = new Date(PV.today + 'T12:00:00'); dd.setDate(dd.getDate() - j - 1); var key = BX.key(dd); days.push(key.slice(8) + '/' + key.slice(5, 7)); vals.push(pv[key] || 0); }
       var peak = vals.indexOf(Math.max.apply(null, vals));
       /* --- tuyển dụng nội bộ (lịch sử, vị trí đang đóng) --- */
       var T = td.tuyendung || [], P = { hr: 'SCAN CV PASS', lm: 'PHÙ HỢP', r1: 'PASS', r2: 'PASS', fin: 'TRÚNG TUYỂN' };
@@ -51,21 +53,20 @@
       el.querySelector('#d-up').textContent = 'Cập nhật ' + (ctv.updated || '');
       el.querySelector('#d-body').innerHTML =
         '<div class="kp">' + BX.kpi({ label: '<i class="ti ti-users"></i> Nhận CTV tuần ' + cwLbl, value: thisWeek, target: kpiW, unit: 'người', period: 'tuần', elapsed: wEl }) +
-        BX.kpi({ label: '<i class="ti ti-eye"></i> Lượt xem Page tháng ' + (now.getMonth() + 1), value: viewMonth, target: KPI_VIEW_THANG, unit: 'lượt', period: 'tháng', elapsed: dayIdx / dim }) +
+        BX.kpi({ label: '<i class="ti ti-eye"></i> Tổng lượt xem Page', value: PV.total, target: BX.PAGE_KPI, unit: 'lượt', note: PV.note }) +
         BX.kcard({ icon: 'ti-user-plus', label: 'CTV đăng ký', value: BX.n(R.length), pill: BX.pct(F[3].n, R.length) + ' được nhận', pc: 'up' }) +
         BX.kcard({ icon: 'ti-building', label: 'Vị trí nội bộ', value: '0', pill: 'Đang đóng', pc: 'w' }) + '</div>' +
         '<div class="g2">' + BX.card('Nhận CTV theo tuần', 'd1', 'Tuần này <b>' + thisWeek + '/' + kpiW + '</b> (KPI tháng ' + MW.K + ' chia theo ngày làm việc). ' + weekNote(weeks, wk, wkT), { note: 'đường đỏ: KPI tuần (theo KPI tháng)' }) +
         BX.card('Phễu CTV Booking KOC', 'd2', (drop ? 'Rơi mạnh nhất ở <b>' + drop.from + ' → ' + drop.to + '</b>: chỉ giữ ' + BX.n(drop.keep * 100, 0) + '% (mất ' + BX.n(drop.lost) + ' người).' : '') + (noKoc ? ' Cột <b>KOC đầu tiên</b> trong Theo dõi Group chưa có dữ liệu nên chưa đo được bước cuối.' : ''), { note: BX.n(F[0].n) + ' → ' + BX.n(F[4].n) }) + '</div>' +
-        '<div class="g2">' + BX.card('Lượt xem Page 30 ngày', 'd3', 'Đỉnh <b>' + days[peak] + '</b> (' + BX.n(vals[peak]) + ' lượt). Tháng này đạt <b>' + BX.pct(viewMonth, KPI_VIEW_THANG) + '</b> KPI, trung bình cần <b>' + BX.n(KPI_VIEW_THANG / dim) + '</b> lượt/ngày.') +
+        '<div class="g2">' + BX.card('Lượt xem Page 30 ngày', 'd3', 'Đỉnh <b>' + days[peak] + '</b> (' + BX.n(vals[peak]) + ' lượt). Tổng từ ' + from + ' đạt <b>' + BX.pct(PV.total, BX.PAGE_KPI) + '</b> mốc ' + BX.n(BX.PAGE_KPI) + '.') +
         BX.card('Tuyển dụng nội bộ (đang đóng)', 'd4', tdrop ? 'Lịch sử ' + BX.n(TF[0].n) + ' CV: rơi mạnh nhất ở <b>' + tdrop.from + ' → ' + tdrop.to + '</b>, giữ ' + BX.n(tdrop.keep * 100, 0) + '%.' : '', { note: 'tất cả vị trí đang đóng' }) + '</div>';
       BX.animate(el);
       BX.chart('d1', { grid: { left: 30, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: weeks.map(function (w) { return w.slice(8) + '/' + w.slice(5, 7); }) }, BX.ax), yAxis: Object.assign({ type: 'value' }, BX.ay),
         series: [{ type: 'bar', barWidth: '48%', data: weeks.map(function (w, i) { var v = wk[w]; return { value: v, itemStyle: { color: i === weeks.length - 1 ? C.or : wkT[w] != null && v >= wkT[w] ? C.ink : C.or3, borderRadius: [6, 6, 0, 0] } }; }) },
           { name: 'KPI tuần', type: 'line', step: 'middle', symbol: 'none', data: weeks.map(function (w) { return wkT[w]; }), lineStyle: { color: C.bad, type: 'dashed', width: 1.5 }, itemStyle: { color: C.bad } }] });
       BX.funnel('d2', F, drop); BX.funnel('d4', TF, tdrop);
-      BX.chart('d3', { grid: { left: 44, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: days }, BX.ax), yAxis: Object.assign({ type: 'value', max: BX.kmax(KPI_VIEW_THANG / dim) }, BX.ay),
-        series: [{ type: 'line', data: vals, smooth: true, symbol: 'none', lineStyle: { color: C.or, width: 2.4 }, areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(242,107,58,.3)' }, { offset: 1, color: 'rgba(242,107,58,0)' }] } },
-          markLine: { symbol: 'none', data: [{ yAxis: Math.round(KPI_VIEW_THANG / dim) }], lineStyle: { color: C.bad, type: 'dashed' }, label: { formatter: 'cần/ngày', color: C.bad, fontSize: 10 } } }] });
+      BX.chart('d3', { grid: { left: 44, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: days }, BX.ax), yAxis: Object.assign({ type: 'value' }, BX.ay),
+        series: [{ type: 'line', data: vals, smooth: true, symbol: 'none', lineStyle: { color: C.or, width: 2.4 }, areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(242,107,58,.3)' }, { offset: 1, color: 'rgba(242,107,58,0)' }] } } }] });
     }
     function weekNote(weeks, wk, wkT) {
       var past = weeks.slice(0, -1).filter(function (w) { return wkT[w] != null; }), hit = past.filter(function (w) { return wk[w] >= wkT[w]; }).length;
