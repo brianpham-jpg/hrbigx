@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '29';
+  var VER = '30';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -137,9 +137,22 @@
   BX.card = function (title, id, ai, opt) { opt = opt || {}; return '<div class="cd' + (opt.cls ? ' ' + opt.cls : '') + '"><h3>' + title + (opt.note ? '<small>' + opt.note + '</small>' : '') + '</h3><div class="ch' + (opt.size ? ' ' + opt.size : '') + '" id="' + id + '"></div>' + (ai ? BX.ai(ai) : '') + '</div>'; };
   BX.kcard = function (o) { return '<div class="k' + (o.hl ? ' or' : '') + '"><div class="t"><i class="ti ' + o.icon + '"></i>' + o.label + '</div><b>' + o.value + '</b>' + (o.pill ? '<span class="pill ' + (o.pc || '') + '">' + o.pill + '</span>' : '')  + '</div>'; };
   /* KPI tiến độ: thực tế / mục tiêu, kèm dự báo cuối kỳ theo nhịp hiện tại */
+  /* Lượt xem Page theo ngày: số bot lưu trong Sheet + số Meta trực tiếp đè lên (36 ngày gần nhất). KPI = cộng dồn từ khi mở Page */
+  BX.PAGE_KPI = 100000;
+  BX.pageViews = function (ops, live) {
+    var V = {}; (ops.metrics || []).forEach(function (m) { if (m.nguon === 'Page' && m.chiSo === 'Lượt xem nội dung') V[m.ngay] = Number(m.giaTri) || 0; });
+    if (live) Object.keys(live.days || {}).forEach(function (k) { V[k] = Number(live.days[k].V) || 0; });
+    /* ngày số liệu = ngày giờ Mỹ (như Meta); hôm nay chưa đủ ngày nên nhịp tính 7 ngày kết thúc hôm qua */
+    var la = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date()), l7 = 0;
+    for (var i = 1; i <= 7; i++) { var d = new Date(la + 'T12:00:00'); d.setDate(d.getDate() - i); l7 += V[BX.key(d)] || 0; }
+    var ks = Object.keys(V).sort(), start = ks.filter(function (k) { return V[k] > 0; })[0] || la, total = ks.reduce(function (a, k) { return a + V[k]; }, 0);
+    var left = Math.max(0, BX.PAGE_KPI - total), pace = l7 / 7;
+    var note = !left ? 'Đã đạt mốc.' : 'Còn thiếu <b>' + BX.n(left) + '</b>. ' + (pace ? 'Nhịp 7 ngày qua ' + BX.n(pace) + ' lượt/ngày: còn khoảng <b>' + BX.n(Math.ceil(left / pace)) + ' ngày</b>.' : 'Chưa có lượt xem trong 7 ngày qua.');
+    return { V: V, total: total, start: start, today: la, note: note };
+  };
   BX.kpi = function (o) {
     var p = o.target ? Math.min(100, o.value / o.target * 100) : 0, fc = o.elapsed > 0 && o.target ? o.value / o.elapsed / o.target : 0, cls = fc >= 1 ? 'up' : fc >= .8 ? 'w' : 'dn';
-    var dub = o.elapsed > 0 ? 'Dự báo cuối ' + o.period + ': <b>' + BX.n(o.value / o.elapsed) + '</b> / ' + BX.n(o.target) + (fc >= 1 ? ' — đạt KPI.' : ' — thiếu ' + BX.n(o.target - o.value / o.elapsed) + ', cần tăng tốc.') : '';
+    var dub = o.elapsed > 0 ? 'Dự báo cuối ' + o.period + ': <b>' + BX.n(o.value / o.elapsed) + '</b> / ' + BX.n(o.target) + (fc >= 1 ? ' — đạt KPI.' : ' — thiếu ' + BX.n(o.target - o.value / o.elapsed) + ', cần tăng tốc.') : (o.note || '');
     return '<div class="kpi"><div class="r"><span>' + o.label + '</span></div><div class="r"><b>' + BX.n(o.value) + '</b><small>/ ' + BX.n(o.target) + ' ' + (o.unit || '') + '</small><span class="pill ' + cls + '">' + BX.n(p, 0) + '%</span></div>' +
       '<div class="bar"><i style="width:0" data-w="' + p + '"></i></div><p>' + dub + '</p></div>';
   };
@@ -156,6 +169,7 @@
         data: steps.map(function (f, i) { return { name: f.name, value: f.n, itemStyle: { color: drop && f.name === drop.to ? C.bad : i === steps.length - 1 ? C.ink : cols[i % 5] } }; }) }] });
   };
   function disposeCharts() { BX.charts.forEach(function (c) { try { c.dispose(); } catch (e) { /* đã huỷ */ } }); BX.charts = []; }
+  BX.clearCharts = disposeCharts;
   window.addEventListener('resize', function () { BX.charts.forEach(function (c) { c.resize(); }); });
 
   /* ---------- menu + điều hướng ---------- */
