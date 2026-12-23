@@ -6,7 +6,7 @@
   var SRI = { 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js': 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js': 'sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG' };
   var LIB = { pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', worker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', zip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js' };
   var KL = { 'ĐẠT': ['Đạt', 'up', '#2E7D4F'], 'XEM TAY': ['Xem tay', 'w', '#A55A0A'], 'KHÔNG ĐẠT': ['Không đạt', 'dn', '#C8362A'] };
-  var S = { sub: 'nap', files: [], result: '', ai: null, f: { vt: '', kl: '', q: '' }, sel: null, msg: '' };
+  var S = { sub: 'nap', files: [], vt: '', busy: false, st: '', result: '', ai: null, f: { vt: '', kl: '', q: '' }, sel: null, msg: '' };
   var libs = {};
   function load(src) { return libs[src] || (libs[src] = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; if (SRI[src]) { s.integrity = SRI[src]; s.crossOrigin = 'anonymous'; } s.onload = res; s.onerror = function () { delete libs[src]; rej(new Error('Không tải được thư viện đọc CV')); }; document.head.appendChild(s); })); }
   function b64(file) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1]); }; r.onerror = rej; r.readAsDataURL(file); }); }
@@ -94,12 +94,12 @@
 
   function nap(body, viTri, BX) {
     body.innerHTML = '<div class="cd"><h3>Nạp hồ sơ ứng viên<small>file vào đúng thư mục vị trí trên Drive · thêm dòng vào file Tuyển dụng</small></h3>' +
-      '<div class="fbar"><select class="in" id="k-vt"><option value="">— Chọn vị trí —</option>' + viTri.map(function (v) { return '<option>' + BX.esc(v) + '</option>'; }).join('') + '</select>' +
+      '<div class="fbar"><select class="in" id="k-vt"><option value="">— Chọn vị trí —</option>' + viTri.map(function (v) { return '<option' + (S.vt === v ? ' selected' : '') + '>' + BX.esc(v) + '</option>'; }).join('') + '</select>' +
       '<label class="btn ghost"><i class="ti ti-upload"></i>Chọn file CV<input type="file" id="k-f" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" hidden></label>' +
       '<button class="btn or" id="k-go" disabled><i class="ti ti-cloud-upload"></i>Nạp vào Tuyển dụng</button><span id="k-st" class="pill"></span></div>' +
       '<div id="k-list"></div></div><div id="k-res">' + S.result + '</div>';
     var vt = body.querySelector('#k-vt'), go = body.querySelector('#k-go');
-    function valid() { go.disabled = !(vt.value && S.files.length && S.files.every(function (f) { return String(f.hoTen).trim(); })); }
+    function valid() { go.disabled = S.busy || !(vt.value && S.files.length && S.files.every(function (f) { return String(f.hoTen).trim(); })); }
     function redraw() {
       body.querySelector('#k-list').innerHTML = S.files.length ? '<table class="t"><thead><tr><th>File</th><th>Họ tên</th><th>Email</th><th>Giới tính</th><th>SĐT</th><th></th></tr></thead><tbody>' + S.files.map(function (f, i) {
         var a = f.auto || {}, hl = function (k) { return a[k] ? ' style="border-color:#F26B3A" title="Tự điền từ CV — kiểm tra lại"' : ''; };
@@ -112,24 +112,26 @@
     }
     body.querySelector('#k-list').addEventListener('input', function (e) { var t = e.target; if (t.dataset.i == null) return; var f = S.files[t.dataset.i]; f[t.dataset.k] = t.value; if (f.auto) delete f.auto[t.dataset.k]; valid(); });
     body.querySelector('#k-list').addEventListener('click', function (e) { var b = e.target.closest('[data-x]'); if (b) { S.files.splice(+b.dataset.x, 1); redraw(); } });
-    vt.onchange = valid;
+    vt.onchange = function () { S.vt = vt.value; valid(); };
+    /* trang tự vẽ lại giữa chừng (có số liệu mới) → việc đang chạy ghi vào màn hình hiện tại, không ghi vào bản cũ */
+    S.paint = function () { var st = body.querySelector('#k-st'); st.textContent = S.st; st.className = 'pill' + (/^Lỗi/.test(S.st) ? ' dn' : ''); body.querySelector('#k-res').innerHTML = S.result; redraw(); };
     body.querySelector('#k-f').onchange = function (e) {
-      [].forEach.call(e.target.files, function (file) { var f = { file: file, hoTen: file.name.replace(/\.[^.]+$/, '') }; S.files.push(f); scan(f, redraw); });
+      [].forEach.call(e.target.files, function (file) { var f = { file: file, hoTen: file.name.replace(/\.[^.]+$/, '') }; S.files.push(f); scan(f, function () { S.paint(); }); });
       e.target.value = ''; redraw();
     };
     go.onclick = function () {
-      var st = body.querySelector('#k-st'); go.disabled = true; st.textContent = 'Đang tải lên…';
+      if (S.busy) return; S.busy = true; S.st = 'Đang tải lên…'; S.paint();
       Promise.all(S.files.map(function (f) { return b64(f.file).then(function (b) { return { hoTen: f.hoTen.trim(), email: String(f.email || '').trim(), gioiTinh: f.gt || '', sdt: String(f.sdt || '').trim(), fileName: f.file.name, mimeType: f.file.type || 'application/octet-stream', b64: b, text: f.text && f.text.length > 150 ? f.text.slice(0, 45000) : undefined }; }); }))
         .then(function (items) { return BX.post({ viTri: vt.value, items: items }); })
         .then(function (d) {
-          st.textContent = '';
+          S.st = ''; S.busy = false;
           S.result = '<div class="cd"><h3><i class="ti ti-circle-check" style="color:#2E7D4F"></i> Đã nạp ' + d.added.length + ' CV</h3><table class="t"><thead><tr><th>Mã UV</th><th>Họ tên</th><th>Vị trí</th><th>CV</th></tr></thead><tbody>' +
             d.added.map(function (a) { return '<tr><td>' + BX.esc(a.maUV) + '</td><td>' + BX.esc(a.hoTen) + '</td><td>' + BX.esc(a.viTri) + '</td><td><a href="' + BX.url(a.url) + '" target="_blank" rel="noopener">Mở CV</a></td></tr>'; }).join('') + '</tbody></table></div>';
-          body.querySelector('#k-res').innerHTML = S.result; S.files = []; redraw(); BX.td(true);
+          S.files = []; S.paint(); BX.td(true);
         })
-        .catch(function (e) { st.textContent = 'Lỗi: ' + e.message; st.className = 'pill dn'; valid(); });
+        .catch(function (e) { S.busy = false; S.st = 'Lỗi: ' + e.message; S.paint(); });
     };
-    redraw();
+    S.paint();
   }
 
   function ai(body, BX) {

@@ -183,13 +183,17 @@
           .catch(function (e) { if (I.conf && I.conf.key === key) I.conf = { key: key, error: e.message }; }).then(function () { if (I.conf && I.conf.key === key) draw(); });
       }, 600);
     }
+    function rowsHtml(L) { return L.length ? L.map(function (r) { var d = BX.dmy(r.ngay); return '<tr><td><input type="checkbox" data-m="' + BX.esc(r.maCtv) + '"' + (I.sel[r.maCtv] ? ' checked' : '') + '></td><td>' + BX.esc(r.maCtv) + '</td><td>' + BX.esc(r.ten) + '</td><td>' + (d ? BX.key(d).slice(8) + '/' + BX.key(d).slice(5, 7) : '—') + '</td><td>' + BX.esc(r.kinhNghiem || '—') + '</td></tr>'; }).join('') : '<tr><td colspan="5" class="empty">Không có ai chờ gửi thư mời.</td></tr>'; }
+    function allOn(L) { return !!L.length && L.every(function (r) { return I.sel[r.maCtv]; }); }
     function draw() {
+      /* vẽ lại cả khung: giữ con trỏ ở ô chữ đang gõ */
+      var act = document.activeElement, keep = act && body.contains(act) && /^i-(q|title|desc)$/.test(act.id) ? { id: act.id, a: act.selectionStart, b: act.selectionEnd, y: act.scrollTop } : null;
       var L = list(), SEL = sel(), t = String(I.start || '').split(':'), m0 = (+t[0]) * 60 + (+t[1] || 0), gap = +I.gap || 0, ds = (I.date || '').split('-'), dl = ds.length === 3 ? ds[2] + '/' + ds[1] : '—';
       var cf = I.conf && I.conf.list ? I.conf.list.filter(function (x) { return !x.error; }) : [], over = I.conf && I.conf.load ? I.conf.load.filter(function (x) { return !x.error && x.total > MAXDAY; }) : [];
       var end = m0 + SEL.length * (MIN + gap) - gap, badge = function (g) { var D = I.day; if (!D || D.date !== I.date || D.loading) return '…'; if (D.error) return '?'; var n = (D.counts[g] || 0) + (I.guests[g] ? SEL.length : 0); return n + '/' + MAXDAY + (n > MAXDAY ? ' ⚠' : ''); };
       body.innerHTML = '<div class="g11"><div class="cd"><h3>1 · Chọn người nhận<small>HR PASS · Đã liên hệ · chưa có lịch</small></h3><div class="fbar"><input class="in" id="i-q" placeholder="Tìm tên / mã CTV" value="' + BX.esc(I.q) + '"><span class="pill">Đã chọn ' + SEL.length + '</span></div>' +
-        '<div class="tw" style="max-height:320px"><table class="t"><thead><tr><th><input type="checkbox" id="i-all"' + (L.length && L.every(function (r) { return I.sel[r.maCtv]; }) ? ' checked' : '') + '></th><th>Mã CTV</th><th>Ứng viên</th><th>Ngày gửi</th><th>Kinh nghiệm</th></tr></thead><tbody>' +
-        (L.length ? L.map(function (r) { var d = BX.dmy(r.ngay); return '<tr><td><input type="checkbox" data-m="' + BX.esc(r.maCtv) + '"' + (I.sel[r.maCtv] ? ' checked' : '') + '></td><td>' + BX.esc(r.maCtv) + '</td><td>' + BX.esc(r.ten) + '</td><td>' + (d ? BX.key(d).slice(8) + '/' + BX.key(d).slice(5, 7) : '—') + '</td><td>' + BX.esc(r.kinhNghiem || '—') + '</td></tr>'; }).join('') : '<tr><td colspan="5" class="empty">Không có ai chờ gửi thư mời.</td></tr>') + '</tbody></table></div></div>' +
+        '<div class="tw" style="max-height:320px"><table class="t"><thead><tr><th><input type="checkbox" id="i-all"' + (allOn(L) ? ' checked' : '') + '></th><th>Mã CTV</th><th>Ứng viên</th><th>Ngày gửi</th><th>Kinh nghiệm</th></tr></thead><tbody id="i-rows">' +
+        rowsHtml(L) + '</tbody></table></div></div>' +
         '<div class="cd"><h3>2 · Thời gian & người tham gia<small>15 phút/người · gửi từ hr@bigx.vn · brian luôn tham gia</small></h3>' +
         '<div class="fbar"><input class="in" style="flex:1" id="i-title" value="' + BX.esc(I.title) + '"></div><div class="fbar"><input class="in" type="date" id="i-date" value="' + BX.esc(I.date) + '"><input class="in" type="time" step="300" id="i-start" value="' + BX.esc(I.start) + '">' +
         '<select class="in" id="i-gap"><option value="0"' + (gap ? '' : ' selected') + '>Nối liền</option><option value="5"' + (gap === 5 ? ' selected' : '') + '>Nghỉ 5 phút</option></select></div>' +
@@ -203,9 +207,11 @@
         (I.confirm ? '<button class="btn ghost" id="i-cancel">Huỷ</button><button class="btn or" id="i-send">Xác nhận gửi ' + SEL.length + ' thư mời</button>' : '<button class="btn or" id="i-ask"' + (I.sending || !SEL.length || SEL.length > 40 ? ' disabled' : '') + '>' + (I.sending ? 'Đang gửi…' : 'Gửi ' + SEL.length + ' thư mời') + '</button>') + '</div>' +
         '<small style="color:#8C847B">Gửi xong, file Đăng ký tự ghi Ngày phỏng vấn cho người đã gửi; các cột khác giữ nguyên.</small></div>';
       var $ = function (s) { return body.querySelector(s); }, set = function (k, v) { I[k] = v; I.confirm = false; };
-      $('#i-q').oninput = function (e) { I.q = e.target.value; clearTimeout(I.qt); I.qt = setTimeout(draw, 250); };
+      /* tìm: chỉ vẽ lại các dòng, không đụng ô đang gõ */
+      $('#i-q').oninput = function (e) { I.q = e.target.value; clearTimeout(I.qt); I.qt = setTimeout(function () { var rows = $('#i-rows'); if (!rows) return; L = list(); rows.innerHTML = rowsHtml(L); $('#i-all').checked = allOn(L); bindRows(); }, 250); };
       $('#i-all').onchange = function (e) { L.forEach(function (r) { if (e.target.checked) I.sel[r.maCtv] = 1; else delete I.sel[r.maCtv]; }); check(); draw(); };
-      body.querySelectorAll('[data-m]').forEach(function (c) { c.onchange = function () { if (c.checked) I.sel[c.dataset.m] = 1; else delete I.sel[c.dataset.m]; I.confirm = false; check(); draw(); }; });
+      function bindRows() { body.querySelectorAll('[data-m]').forEach(function (c) { c.onchange = function () { if (c.checked) I.sel[c.dataset.m] = 1; else delete I.sel[c.dataset.m]; I.confirm = false; check(); draw(); }; }); }
+      bindRows();
       body.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { I.guests[b.dataset.g] = !I.guests[b.dataset.g]; I.confirm = false; check(); draw(); }; });
       $('#i-title').oninput = function (e) { set('title', e.target.value); }; $('#i-desc').oninput = function (e) { set('desc', e.target.value); };
       $('#i-date').onchange = function (e) { set('date', e.target.value); dayLoad(); check(); draw(); }; $('#i-start').onchange = function (e) { set('start', e.target.value); check(); draw(); }; $('#i-gap').onchange = function (e) { set('gap', +e.target.value); check(); draw(); };
@@ -213,6 +219,7 @@
       if ($('#i-cancel')) $('#i-cancel').onclick = function () { I.confirm = false; draw(); };
       if ($('#i-send')) $('#i-send').onclick = function () { send(false); };
       $('#i-test').onclick = function () { send(true); };
+      if (keep) { var k = $('#' + keep.id); k.focus({ preventScroll: true }); k.setSelectionRange(keep.a, keep.b); k.scrollTop = keep.y; }
     }
     function send(test) {
       var SEL = sel(); if (!SEL.length || I.sending) return;

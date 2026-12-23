@@ -4,7 +4,7 @@
   var P = { hr: 'SCAN CV PASS', lm: 'PHÙ HỢP', r1: 'PASS', r2: 'PASS', fin: 'TRÚNG TUYỂN' };
   var STEPS = [['hrReview', 'hr', 'HR duyệt'], ['lmReview', 'lm', 'LM duyệt'], ['r1', 'r1', 'Vòng 1'], ['r2', 'r2', 'Vòng 2'], ['final', 'fin', 'Trúng tuyển']];
   function stage(c) {
-    for (var i = STEPS.length - 1; i >= 0; i--) { var v = String(c[STEPS[i][0]] || '').trim(); if (v) return { i: i + 1, t: STEPS[i][2] + ' · ' + v, ok: v === P[STEPS[i][1]] }; }
+    for (var i = STEPS.length - 1; i >= 0; i--) { var v = String(c[STEPS[i][0]] || '').trim(); if (!v) continue; var ok = v === P[STEPS[i][1]], fin = i === STEPS.length - 1; return { i: i + 1, t: fin ? (ok ? 'Trúng tuyển' : 'Kết quả cuối · ' + v) : STEPS[i][2] + ' · ' + v, ok: ok }; }
     return { i: 0, t: 'Mới nộp', ok: true };
   }
   var F = { q: '', vt: '' }, POLL;
