@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '30';
+  var VER = '31';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -131,7 +131,10 @@
   BX.chart = function (el, opt) {
     if (typeof el === 'string') el = document.getElementById(el);
     if (!el || !window.echarts) return null;
-    var c = echarts.init(el); c.setOption(Object.assign({}, base, opt)); BX.charts.push(c); return c;
+    var c = echarts.init(el); c.setOption(Object.assign({}, base, opt)); BX.charts.push(c);
+    /* khung đổi kích thước sau khi vẽ (nội dung bên dưới hiện ra) → co biểu đồ theo khung, không đè lên chữ */
+    if (window.ResizeObserver) { c._ro = new ResizeObserver(function () { if (!c.isDisposed() && el.clientWidth && el.clientHeight && (c.getWidth() !== el.clientWidth || c.getHeight() !== el.clientHeight)) c.resize(); }); c._ro.observe(el); }
+    return c;
   };
   BX.ai = function (html) { return '<div class="ai"><i class="ti ti-sparkles"></i><span>' + html + '</span></div>'; };
   BX.card = function (title, id, ai, opt) { opt = opt || {}; return '<div class="cd' + (opt.cls ? ' ' + opt.cls : '') + '"><h3>' + title + (opt.note ? '<small>' + opt.note + '</small>' : '') + '</h3><div class="ch' + (opt.size ? ' ' + opt.size : '') + '" id="' + id + '"></div>' + (ai ? BX.ai(ai) : '') + '</div>'; };
@@ -168,7 +171,7 @@
       series: [{ type: 'funnel', left: 6, right: right || 160, top: 6, bottom: 6, minSize: '8%', gap: 3, sort: 'none', label: { position: 'right', color: C.ink, formatter: function (p) { return p.name + '  ' + BX.n(p.value); } }, labelLine: { show: false },
         data: steps.map(function (f, i) { return { name: f.name, value: f.n, itemStyle: { color: drop && f.name === drop.to ? C.bad : i === steps.length - 1 ? C.ink : cols[i % 5] } }; }) }] });
   };
-  function disposeCharts() { BX.charts.forEach(function (c) { try { c.dispose(); } catch (e) { /* đã huỷ */ } }); BX.charts = []; }
+  function disposeCharts() { BX.charts.forEach(function (c) { if (c._ro) c._ro.disconnect(); try { c.dispose(); } catch (e) { /* đã huỷ */ } }); BX.charts = []; }
   BX.clearCharts = disposeCharts;
   window.addEventListener('resize', function () { BX.charts.forEach(function (c) { c.resize(); }); });
 
