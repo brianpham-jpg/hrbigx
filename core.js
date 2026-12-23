@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '33';
+  var VER = '34';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -214,7 +214,10 @@
   firebase.initializeApp({ apiKey: 'AIzaSyBX9fCTBfE0Z7WWtJaZu_n8F4NySn1Dq1U', authDomain: 'bigx-chamcong-hr.firebaseapp.com', projectId: 'bigx-chamcong-hr', appId: '1:576164766996:web:37dcc1e67b61ac661cce01' });
   var WHO = 'bx2_who';
   /* xoá bộ nhớ tạm của web trên máy (all: cả thông tin đăng nhập; không thì chỉ dọn mục cũ thừa: khoá có tham số kiểu cũ, whoami) */
+  /* dữ liệu tạm của các bản web cũ (trước 03/12/2026), không còn dùng: xoá đích danh, không đụng khoá khác */
+  var OLD = ['bigx_hr_cache_v1', 'bigx_ctv_cache_v1', 'bigx_ctv_cal_v1', 'bigx_cvai_cache_v1', 'bigx_bot_cache_v1', 'bigx_pai_state_v1', 'bigx_pai_health_v1', 'bx_who_v1', 'bx_theme_v5'];
   function clearCache(all) {
+    OLD.forEach(function (k) { localStorage.removeItem(k); });
     var ks = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('bx2_') === 0) ks.push(k); }
     ks.forEach(function (k) { if (all || k.indexOf('{') > -1 || k === 'bx2_whoami') localStorage.removeItem(k); });
   }
