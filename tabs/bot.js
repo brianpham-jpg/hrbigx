@@ -1,9 +1,8 @@
-/* Bot tuyển dụng: Tổng quan · Đội AI · Bot đăng bài · Số liệu Page (KPI 100k view cộng dồn) · Sức khoẻ hệ thống.
+/* Bot tuyển dụng: Tổng quan · Bot đăng bài · Số liệu Page (KPI 100k view cộng dồn) · Sức khoẻ hệ thống.
    Nguồn: action=aiops (Sheet AI Ops), action=bot (bot đăng group), action=health (giám sát tác vụ). */
 (function () {
   'use strict';
   var BAD = /lỗi|loi|fail|thất bại|error|dừng/i;
-  var TT = { 'dang-chay': ['Tự động', ''], 'sap-co': ['Sắp có', 'w'], 'chua-cau-hinh': ['Chưa cấu hình', 'off'], 'tam-dung': ['Tạm dừng', 'off'] };
   function pv(ops, chiSo) { var o = {}; (ops.metrics || []).forEach(function (m) { if (m.nguon === 'Page' && m.chiSo === chiSo) o[m.ngay] = Number(m.giaTri) || 0; }); return o; }
   function lastDays(n, today) { var a = []; for (var i = today ? n - 1 : n; i >= (today ? 0 : 1); i--) { var d = new Date(); d.setDate(d.getDate() - i); a.push(BX.key(d)); } return a; }
   function dm(k) { return k.slice(8) + '/' + k.slice(5, 7); }
@@ -27,31 +26,11 @@
         BX.kcard({ icon: 'ti-player-play', label: 'Lượt chạy 14 ngày', value: runN, pill: errN ? errN + ' lượt lỗi' : 'Không lỗi', pc: errN ? 'dn' : 'up' }) +
         BX.kcard({ icon: 'ti-heartbeat', label: 'Sức khoẻ hệ thống', value: bad.length ? bad.length + ' cảnh báo' : 'Ổn định', pc: bad.length ? 'dn' : 'up', pill: (h.jobs || []).length + ' tác vụ được giám sát' }) +
         BX.kcard({ icon: 'ti-gauge', label: 'Hạn mức dùng hôm nay', value: (ops.quota || []).reduce(function (a, q) { return a + (+q.dung || 0); }, 0) + ' lượt' }) + '</div>' +
-        '<div class="g2">' + BX.card('Lượt chạy bot theo ngày', 'o1', errN ? 'Có <b>' + errN + '</b> lượt lỗi trong 14 ngày — xem Nhật ký ở tab Đội AI.' : 'Không có lượt lỗi trong 14 ngày.', { note: 'đỏ: lỗi' }) +
+        '<div class="g2">' + BX.card('Lượt chạy bot theo ngày', 'o1', errN ? 'Có <b>' + errN + '</b> lượt lỗi trong 14 ngày — xem ở tab Sức khoẻ hệ thống.' : 'Không có lượt lỗi trong 14 ngày.', { note: 'đỏ: lỗi' }) +
         BX.card('Bot chạy nhiều nhất', 'o2', bk.length ? '<b>' + BX.esc(names[bk[0]] || bk[0]) + '</b> chạy nhiều nhất (' + byBot[bk[0]] + ' lượt gần đây).' : 'Chưa có nhật ký.') + '</div>';
       BX.chart('o1', { grid: { left: 30, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: days.map(dm) }, BX.ax), yAxis: Object.assign({ type: 'value', minInterval: 1 }, BX.ay),
         series: [{ name: 'Thành công', type: 'bar', stack: 'a', barWidth: '50%', data: days.map(function (d) { return cnt[d] - err[d]; }), itemStyle: { color: C.or } }, { name: 'Lỗi', type: 'bar', stack: 'a', data: days.map(function (d) { return err[d]; }), itemStyle: { color: C.bad, borderRadius: [5, 5, 0, 0] } }] });
       BX.chart('o2', { tooltip: { trigger: 'item' }, legend: { type: 'scroll', bottom: 0, textStyle: { color: C.mu, fontSize: 11 } }, series: [{ type: 'pie', radius: ['42%', '66%'], center: ['50%', '45%'], padAngle: 2, itemStyle: { borderRadius: 5 }, label: { show: false }, data: bk.slice(0, 6).map(function (k, i) { return { name: names[k] || k, value: byBot[k], itemStyle: { color: [C.or, C.ink, C.or2, C.gr, C.sand, C.or3][i] } }; }) }] });
-    }).catch(function (e) { fail(body, e); });
-  };
-
-  /* ---------- Đội AI: bảng phân công + hạn mức + nhật ký ---------- */
-  BX.tabs['doi-ai'] = function (el, BX) {
-    var body = head(el, 'Đội AI', BX), up0 = el.querySelector('#b-up');
-    /* số CV chờ chấm: lỗi cũ của AI chấm CV không còn đúng khi mọi CV đã chấm xong; không lấy được thì giữ nguyên báo lỗi */
-    Promise.all([BX.api('aiops'), BX.api('cvai').catch(function () { return {}; })]).then(function (rs) {
-      var ops = rs[0], cvDone = rs[1].pending === 0, reg = ops.registry || [], q = {}; (ops.quota || []).forEach(function (x) { q[x.id] = Math.max(q[x.id] || 0, +x.dung || 0); });
-      /* trạng thái thật: lần chạy gần nhất trong nhật ký bị lỗi thì báo lỗi, không ghi "Tự động" */
-      var lastRun = {}; (ops.log || []).forEach(function (l) { var m = String(l.luc || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s*(\d{1,2}:\d{2})?/); if (!m) return; var k = m[3] + m[2].padStart(2, '0') + m[1].padStart(2, '0') + (m[4] || '00:00').padStart(5, '0'); if (!lastRun[l.id] || k > lastRun[l.id].k) lastRun[l.id] = { k: k, l: l }; });
-      up0.textContent = 'Sửa phân công ở agents.yaml · ' + (ops.at || '');
-      var ph = {}; reg.forEach(function (a) { (ph[a.phong] = ph[a.phong] || []).push(a); });
-      body.innerHTML = Object.keys(ph).map(function (p) {
-        return '<div class="cd"><h3>Phòng ' + BX.esc(p) + '<small>' + ph[p].length + ' bot</small></h3><div class="tw"><table class="t"><thead><tr><th>Bot</th><th>Trạng thái</th><th>Chạy ở</th><th>Model</th><th>Lịch</th><th>Đầu vào → Đầu ra</th><th>Hạn mức hôm nay</th></tr></thead><tbody>' +
-          ph[p].map(function (a) { var t = TT[a.trangThai] || [a.trangThai, 'off'], lr = lastRun[a.id]; if (a.trangThai === 'dang-chay' && lr && BAD.test(lr.l.ketQua) && !(a.id === 'cvai' && cvDone)) t = ['Lỗi ' + BX.esc(String(lr.l.luc).slice(0, 5)), 'bad']; var lim = +a.hanMuc || 0, used = q[a.id] || 0;
-            return '<tr><td><b>' + BX.esc(a.ten) + '</b><br><small style="color:#8C847B">' + BX.esc(a.vaiTro) + '</small></td><td><span class="st ' + t[1] + '">' + t[0] + '</span></td><td>' + BX.esc(a.chayO) + '</td><td>' + BX.esc(a.model) + '</td><td>' + BX.esc(a.lich) + '</td><td>' + BX.esc(a.dauVao) + ' → ' + BX.esc(a.dauRa) + '</td>' +
-              '<td>' + (lim ? '<div class="bar" style="width:90px"><i style="width:' + Math.min(100, used / lim * 100) + '%"></i></div>' + used + '/' + lim + ' ' + BX.esc(a.donVi) : '—') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
-      }).join('') + '<div class="cd"><h3>Nhật ký chạy<small>' + (ops.log || []).length + ' lượt gần nhất</small></h3><div class="tw" style="max-height:360px"><table class="t"><thead><tr><th>Lúc</th><th>Bot</th><th>Kết quả</th><th>Ghi chú</th></tr></thead><tbody>' +
-        (ops.log || []).map(function (l) { var ok = !BAD.test(l.ketQua); return '<tr><td>' + BX.esc(l.luc) + '</td><td>' + BX.esc(l.id) + '</td><td><span class="pill ' + (ok ? 'up' : 'dn') + '">' + BX.esc(l.ketQua) + '</span></td><td>' + BX.esc(l.ghiChu) + (l.link ? ' · <a href="' + BX.url(l.link) + '" target="_blank" rel="noopener">mở</a>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
     }).catch(function (e) { fail(body, e); });
   };
 
