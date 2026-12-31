@@ -101,7 +101,7 @@
   }
   BX.tabs['bot-dang'] = function (el, BX) {
     var body = head(el, 'Bot đăng bài'), up0 = el.querySelector('#b-up'), C = BX.C;
-    Promise.all([BX.api('aiops'), BX.api('bot'), BX.api('pagelive', null, { noCache: true }).catch(function () { return null; })]).then(function (r) {
+    Promise.all([BX.api('aiops'), BX.api('bot'), BX.api('pagelive').catch(function () { return null; })]).then(function (r) {
       var ops = r[0], bot = r[1], live = r[2], L = lichPage(ops, live), has = Object.keys(L).length > 0, cfg = bot.config || {}, posts = bot.posts || [];
       var today = BX.key(new Date()), days = lastDays(14, 1), next7 = []; for (var i = 0; i < 14; i++) { var d = new Date(); d.setDate(d.getDate() + i); next7.push(BX.key(d)); }
       var miss = function (k) { var a = L[k] || [], m = []; if (!a.some(isTruyen)) m.push('Truyện 12:00'); if (!a.some(function (p) { return p.l === 'reel'; })) m.push('Reels 20:00'); return m; };
@@ -167,27 +167,36 @@
   function addDay(k, n) { var d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return BX.key(d); }
   BX.tabs['so-lieu-page'] = function (el, BX) {
     var body = head(el, 'Số liệu Page'), up0 = el.querySelector('#b-up'), C = BX.C, at = location.hash, ops = null, live = null, busy = false, sig = '';
-    var get = function (fresh) { return BX.api('pagelive', fresh ? { fresh: 1 } : null, { noCache: true }); };
+    var get = function (fresh) { return BX.api('pagelive', fresh ? { fresh: 1 } : null, { fast: false }); };
     clearInterval(SP_POLL);
     SP_POLL = setInterval(function () {
       if (location.hash !== at || !document.body.contains(body)) { clearInterval(SP_POLL); return; }
       if (document.hidden || busy || !ops) return;
       busy = true;
       get(1).then(function (d) {
-        if (!document.body.contains(body)) return;
-        /* Meta trả thiếu chỉ số (vd chạm giới hạn gọi): giữ số cũ, không hiện thành 0 */
-        var thieu = (d.warn || []).filter(function (w) { return !/^(post|token)/.test(w); })[0]; if (thieu && live) throw new Error('Meta trả thiếu số');
-        live = d; var s = JSON.stringify([d.days, d.posts, d.uniq]), a = document.activeElement;
-        if (s === sig || (a && a.type === 'date' && body.contains(a))) { stamp(); return; } /* số không đổi, hoặc đang chọn ngày: không vẽ lại */
-        var tw = body.querySelector('.tw'), y1 = tw ? tw.scrollTop : 0, y2 = el.scrollTop;
-        sig = s; draw(); el.scrollTop = y2; tw = body.querySelector('.tw'); if (tw) tw.scrollTop = y1;
+        if (document.body.contains(body)) nhan(d);
       }).catch(function (e) { stamp(e.message); }).then(function () { busy = false; });
     }, 60000);
-    Promise.all([BX.api('aiops'), get().catch(function (e) { return { ok: false, error: e.message }; })]).then(function (r) {
-      ops = r[0]; live = r[1] && r[1].ok ? r[1] : null; if (live) sig = JSON.stringify([live.days, live.posts, live.uniq]);
-      draw(r[1] && r[1].error);
-    }).catch(function (e) { fail(body, e); });
+    var key = function (d) { return JSON.stringify([d.days, d.posts, d.uniq]); };
+    /* có bản lưu: vẽ ngay rồi hỏi Meta ngầm; chưa có: chờ lượt tải đầu */
+    var o0 = BX.saved('aiops'), l0 = BX.saved('pagelive');
+    if (o0 && l0 && l0.ok) { ops = o0; live = l0; sig = key(live); draw(); up0.textContent = 'Số lúc ' + live.at + ' · đang lấy số mới…'; }
+    busy = true;
+    Promise.all([BX.api('aiops', null, { fast: false }), get(ops ? 1 : 0).catch(function (e) { return { ok: false, error: e.message }; })]).then(function (r) {
+      if (!document.body.contains(body)) return;
+      var doi = !ops || JSON.stringify(ops.metrics) !== JSON.stringify(r[0].metrics); ops = r[0];
+      if (r[1].ok) nhan(r[1], doi); else if (live) { if (doi) draw(); stamp(r[1].error); } else draw(r[1].error);
+    }).catch(function (e) { if (live) stamp(e.message); else fail(body, e); }).then(function () { busy = false; });
 
+    /* nhận số mới: khác số đang hiện thì vẽ lại, giữ chỗ đang cuộn */
+    function nhan(d, ep) {
+      /* Meta trả thiếu chỉ số (vd chạm giới hạn gọi): giữ số cũ, không hiện thành 0 */
+      var thieu = (d.warn || []).filter(function (w) { return !/^(post|token)/.test(w); })[0]; if (thieu && live) { if (ep) draw(); stamp('Meta trả thiếu số'); return; }
+      var moi = key(d), a = document.activeElement; live = d;
+      if ((moi === sig && !ep) || (a && a.type === 'date' && body.contains(a))) { stamp(); return; }
+      var tw = body.querySelector('.tw'), y1 = tw ? tw.scrollTop : 0, y2 = el.scrollTop;
+      sig = moi; draw(); el.scrollTop = y2; tw = body.querySelector('.tw'); if (tw) tw.scrollTop = y1;
+    }
     function stamp(err) { up0.textContent = err ? 'Chưa làm mới được (' + err + ')' + (live ? ' · số lúc ' + live.at : '') : live ? 'Trực tiếp từ Meta · ' + live.at + ' · tự làm mới mỗi phút' : 'Bot Đo lường cập nhật 21h mỗi ngày · ' + (ops.at || ''); }
     function draw(err) {
       var PV = BX.pageViews(ops, live), T = PV.today, MIN = PV.start < T ? PV.start : T, D = {}, posts = (live && live.posts || []).slice();
@@ -262,22 +271,23 @@
   BX.tabs['lich-su-group'] = function (el, BX) {
     var body = head(el, 'Lịch sử group'), up0 = el.querySelector('#b-up'), C = BX.C, at = location.hash, posts = null, sig = '', busy = false;
     var TT = [['Đã đăng', 'up', C.or], ['Chờ duyệt', 'w', C.sand], ['Bị gỡ', 'dn', C.bad], ['Thất bại', '', C.ink]];
-    var load = function () {
-      return BX.api('bot', { fresh: 1 }, { noCache: true }).then(function (d) {
-        if (!document.body.contains(body)) return;
-        up0.textContent = 'Nhật ký bot · ' + (d.updated || '') + ' · tự làm mới mỗi phút';
-        var a = document.activeElement, s = JSON.stringify(d.posts); if (s === sig || (a && a.type === 'date' && body.contains(a))) return;
-        sig = s; posts = (d.posts || []).map(function (p) { var x = BX.dmy(p.thoiGian); return x ? Object.assign({ k: BX.key(x), g: String(p.thoiGian).slice(11, 16) }, p) : null; }).filter(Boolean).reverse();
-        var tw = body.querySelector('.tw'), y1 = tw ? tw.scrollTop : 0, y2 = el.scrollTop; draw(); el.scrollTop = y2; tw = body.querySelector('.tw'); if (tw) tw.scrollTop = y1;
-      });
+    var nhan = function (d) {
+      if (!document.body.contains(body)) return;
+      up0.textContent = 'Nhật ký bot · ' + (d.updated || '') + ' · tự làm mới mỗi phút';
+      var a = document.activeElement, s = JSON.stringify(d.posts); if (s === sig || (a && a.type === 'date' && body.contains(a))) return;
+      sig = s; posts = (d.posts || []).map(function (p) { var x = BX.dmy(p.thoiGian); return x ? Object.assign({ k: BX.key(x), g: String(p.thoiGian).slice(11, 16) }, p) : null; }).filter(Boolean).reverse();
+      var tw = body.querySelector('.tw'), y1 = tw ? tw.scrollTop : 0, y2 = el.scrollTop; draw(); el.scrollTop = y2; tw = body.querySelector('.tw'); if (tw) tw.scrollTop = y1;
     };
+    var load = function () { return BX.api('bot', { fresh: 1 }, { fast: false }).then(nhan); };
     clearInterval(GP_POLL);
     GP_POLL = setInterval(function () {
       if (location.hash !== at || !document.body.contains(body)) { clearInterval(GP_POLL); return; }
       if (document.hidden || busy) return;
       busy = true; load().catch(function (e) { up0.textContent = 'Chưa làm mới được (' + e.message + ')'; }).then(function () { busy = false; });
     }, 60000);
-    load().catch(function (e) { fail(body, e); });
+    /* có bản lưu: hiện ngay rồi tải bản mới ngầm */
+    var cu = BX.saved('bot'); if (cu && cu.posts) { nhan(cu); up0.textContent = 'Nhật ký lúc ' + (cu.updated || '') + ' · đang lấy số mới…'; }
+    busy = true; load().catch(function (e) { if (posts) up0.textContent = 'Chưa làm mới được (' + e.message + ')'; else fail(body, e); }).then(function () { busy = false; });
 
     function draw() {
       var T = BX.key(new Date()), MIN = posts.length ? posts.reduce(function (m, p) { return p.k < m ? p.k : m; }, T) : T;
@@ -309,9 +319,13 @@
 
   /* ---------- Sức khoẻ hệ thống (giám sát tác vụ, admin tạm dừng / chạy lại) ---------- */
   BX.tabs['suc-khoe'] = function (el, BX) {
-    var body = head(el, 'Sức khoẻ hệ thống'), up0 = el.querySelector('#b-up');
+    var body = head(el, 'Sức khoẻ hệ thống'), up0 = el.querySelector('#b-up'), co = false, cu = BX.saved('health');
     function load() {
-      BX.api('health', null, { noCache: true }).then(function (h) {
+      BX.api('health', null, { fast: false }).then(ve).catch(function (e) { if (co) up0.textContent = 'Chưa làm mới được (' + e.message + ')'; else fail(body, e); });
+    }
+    function ve(h) {
+        if (!document.body.contains(body)) return;
+        co = true;
         var J = h.jobs || [], bad = J.filter(function (j) { return j.status !== 'run'; });
         up0.textContent = 'Kiểm tra lúc ' + (h.checkedAt || '') + ' · mỗi ' + (h.every || '?') + ' phút';
         body.innerHTML = (bad.length ? BX.ai('<b>' + bad.length + ' tác vụ đang dừng/lỗi</b>: ' + bad.map(function (j) { return BX.esc(j.name) + (j.err ? ' — ' + BX.esc(j.err) : ''); }).join(' · ')) : BX.ai('Tất cả ' + J.length + ' tác vụ đang chạy bình thường.')) +
@@ -320,8 +334,8 @@
             '<td>' + (BX.role === 'admin' && j.canPause ? '<button class="btn ghost" data-a="' + (ok ? 'guardPause' : 'guardResume') + '" data-id="' + BX.esc(j.id) + '">' + (ok ? 'Tạm dừng' : 'Chạy lại') + '</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
           ((h.log || []).length ? '<div class="cd"><h3>Sự kiện gần đây</h3><table class="t"><tbody>' + h.log.map(function (l) { return '<tr><td>' + BX.esc(l.at || '') + '</td><td>' + BX.esc(l.msg || l.text || l.note || '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '');
         body.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { b.disabled = true; BX.post({ action: b.dataset.a, job: b.dataset.id }).then(function () { BX.toast('Đã thực hiện.'); load(); }).catch(function (e) { BX.toast('Lỗi: ' + e.message); b.disabled = false; }); }; });
-      }).catch(function (e) { fail(body, e); });
     }
+    if (cu && cu.jobs) ve(cu);
     load();
   };
 })();
