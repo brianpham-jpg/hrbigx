@@ -216,7 +216,7 @@
         '<div class="fbar pbar"><div class="chips noprint">' + KY.map(function (x) { return '<button data-ky="' + x[0] + '"' + (x[0] === SP.ky ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
         '<span class="rp"><span class="lb">Từ</span><input class="in" type="date" id="p-a" min="' + MIN + '" max="' + T + '" value="' + SP.a + '"><span class="lb">đến</span><input class="in" type="date" id="p-b" min="' + MIN + '" max="' + T + '" value="' + SP.b + '"></span>' +
         '<button class="btn or noprint" id="p-in"><i class="ti ti-file-export"></i>Xuất báo cáo PDF</button></div>' +
-        '<div class="kp">' + BX.kpi({ label: '<i class="ti ti-target"></i> Tổng lượt xem Page', value: PV.total, target: BX.PAGE_KPI, unit: 'lượt', note: PV.note }) +
+        '<div class="kp k5">' + BX.kpi({ label: '<i class="ti ti-target"></i> Tổng lượt xem Page', value: PV.total, target: BX.PAGE_KPI, unit: 'lượt', note: PV.note }) +
         BX.kcard({ icon: 'ti-eye', label: 'Lượt xem · ' + rng, value: BX.n(V), hl: 1, pill: SP.b === T ? 'gồm hôm nay, chưa hết ngày' : dl == null ? 'chưa có kỳ trước để so' : (dl >= 0 ? '▲ ' : '▼ ') + BX.n(Math.abs(dl)) + '% so với kỳ trước' }) +
         (uqv != null ? BX.kcard({ icon: 'ti-users', label: 'Người xem · ' + rng, value: BX.n(uqv), pill: 'không trùng' }) : BX.kcard({ icon: 'ti-users', label: 'Người xem TB/ngày', value: BX.n(sum(ks, 'U') / N), pill: rng })) +
         BX.kcard({ icon: 'ti-circle-check', label: 'Số bài đã đăng', value: live ? ps.length : '—', pill: live ? rl.length + ' Reels · ' + im.length + ' ảnh' : 'chưa có số trực tiếp' }) +
