@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '38';
+  var VER = '39';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -95,12 +95,20 @@
     /* fast: có bản lưu thì trả ngay, bản mới tải ngầm để lần mở sau dùng */
     if (c && opt.fast !== false && !opt.noCache) {
       var at = location.hash, old = JSON.stringify(c);
-      p.then(function (d) { if (JSON.stringify(d) !== old && location.hash === at) softRerender(at); })
+      p.then(function (d) {
+        if (location.hash !== at || JSON.stringify(d) === old) return;
+        if (coreOf(d) !== coreOf(c)) { softRerender(at); return; }
+        /* số không đổi, chỉ khác giờ cập nhật: sửa dòng giờ, không vẽ lại cả trang */
+        document.querySelectorAll('#content .hd small').forEach(function (s) { ['at', 'updated'].forEach(function (f) { if (c[f] && d[f]) s.textContent = s.textContent.replace(c[f], d[f]); }); });
+      })
         .catch(function (e) { if (location.hash === at) BX.toast('Chưa làm mới được số liệu (' + e.message + ') — đang hiện bản lưu gần nhất.'); });
       return Promise.resolve(c);
     }
     return p;
   };
+  function coreOf(d) { return JSON.stringify(Object.assign({}, d, { at: 0, updated: 0 })); }
+  /* bản lưu gần nhất trên máy (null nếu chưa có): tab vẽ ngay bản này rồi tải số mới ngầm */
+  BX.saved = function (action) { try { return JSON.parse(localStorage.getItem('bx2_' + action) || 'null'); } catch (e) { return null; } };
   /* có số liệu mới khi đang gõ trong ô nhập → chờ rời ô rồi mới vẽ lại (không mất chữ đang gõ) */
   function softRerender(at) {
     var a = document.activeElement, box = $('#content');
@@ -225,7 +233,7 @@
     $('#gate').classList.add('hide'); $('#app').classList.remove('hide');
     $('#uname').textContent = who.name || who.email.split('@')[0]; $('#urole').textContent = who.role === 'admin' ? 'Quản trị' : 'Chỉ xem';
     $('#uava').textContent = (who.name || who.email).split(/[\s.@]+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase();
-    if (!BX._booted) { BX._booted = true; route(); setTimeout(function () { ['ctv', 'aiops', 'bot', 'cvai'].forEach(function (a) { BX.api(a, null, { fast: false }).catch(function () { /* tải trước: lỗi thì tab tự tải lại khi mở */ }); }); }, 1500); }
+    if (!BX._booted) { BX._booted = true; route(); setTimeout(function () { ['ctv', 'aiops', 'bot', 'cvai', 'pagelive', 'health'].forEach(function (a) { BX.api(a, null, { fast: false }).catch(function () { /* tải trước: lỗi thì tab tự tải lại khi mở */ }); }); }, 1500); }
   }
   function gate(msg) { $('#app').classList.add('hide'); $('#gate').classList.remove('hide'); var e = $('#gerr'); e.textContent = msg || ''; e.classList.toggle('hide', !msg); }
   firebase.auth().onAuthStateChanged(function (u) {
