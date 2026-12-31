@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '39';
+  var VER = '40';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -58,6 +58,8 @@
   })();
 
   /* ---------- API ---------- */
+  /* Meta trả thiếu chỉ số (vd chạm giới hạn gọi) → câu báo lỗi; các API khác không có warn → undefined. Bản thiếu không được lưu, không đè số đúng */
+  BX.thieuSo = function (d) { return (d && d.warn || []).filter(function (m) { return !/^(post|token)/.test(m); })[0]; };
   function token() { var u = firebase.auth().currentUser; return u ? u.getIdToken() : Promise.resolve(null); }
   function withAuth(url) { return token().then(function (t) { return url + (url.indexOf('?') > -1 ? '&' : '?') + 'auth=' + encodeURIComponent(t || ''); }); }
   function getJSON(url, tries) {
@@ -86,7 +88,7 @@
       f.p.catch(function () { if (INFLIGHT[key] === f) delete INFLIGHT[key]; });
     }
     var p = f.p.then(function (d) {
-      if (!opt.noCache) { try { localStorage.setItem(sk, JSON.stringify(spJ ? { p: spJ, d: d } : d)); } catch (e) { /* đầy bộ nhớ: bỏ qua lưu tạm */ } }
+      if (!opt.noCache && !BX.thieuSo(d)) { try { localStorage.setItem(sk, JSON.stringify(spJ ? { p: spJ, d: d } : d)); } catch (e) { /* đầy bộ nhớ: bỏ qua lưu tạm */ } }
       return d;
     });
     var c = null; try { c = JSON.parse(localStorage.getItem(sk) || 'null'); } catch (e) { localStorage.removeItem(sk); }
@@ -98,17 +100,34 @@
       p.then(function (d) {
         if (location.hash !== at || JSON.stringify(d) === old) return;
         if (coreOf(d) !== coreOf(c)) { softRerender(at); return; }
-        /* số không đổi, chỉ khác giờ cập nhật: sửa dòng giờ, không vẽ lại cả trang */
-        document.querySelectorAll('#content .hd small').forEach(function (s) { ['at', 'updated'].forEach(function (f) { if (c[f] && d[f]) s.textContent = s.textContent.replace(c[f], d[f]); }); });
+        doiGio(c, d);
       })
         .catch(function (e) { if (location.hash === at) BX.toast('Chưa làm mới được số liệu (' + e.message + ') — đang hiện bản lưu gần nhất.'); });
       return Promise.resolve(c);
     }
     return p;
   };
-  function coreOf(d) { return JSON.stringify(Object.assign({}, d, { at: 0, updated: 0 })); }
+  function coreOf(d) { return JSON.stringify(Object.assign({}, d, { at: 0, updated: 0, checkedAt: 0 })); }
+  /* số không đổi, chỉ khác giờ cập nhật: sửa dòng giờ, không vẽ lại cả trang */
+  function doiGio(c, d) { document.querySelectorAll('#content .hd small').forEach(function (s) { ['at', 'updated'].forEach(function (f) { if (c[f] && d[f]) s.textContent = s.textContent.replace(c[f], d[f]); }); }); }
+  /* realtime dùng chung: tab khai báo nguồn cần theo dõi [[action, params]], mỗi 60 giây hỏi lại bản mới, số đổi mới vẽ lại. Đổi tab thì route() xoá. */
+  var WATCH = null;
+  BX.watch = function (list) { WATCH = { list: list, last: {}, busy: false }; };
+  setInterval(function () {
+    var w = WATCH; if (!w || w.busy || document.hidden || !BX.role) return;
+    w.busy = true;
+    Promise.all(w.list.map(function (x, i) {
+      var cu = w.last[i] || BX.saved(x[0], x[1]);
+      return BX.api(x[0], Object.assign({ fresh: 1 }, x[1]), { fast: false }).then(function (d) {
+        if (BX.thieuSo(d)) return false;
+        w.last[i] = d; if (!cu) return false; if (coreOf(cu) !== coreOf(d)) return true; doiGio(cu, d); return false;
+      }).catch(function () { return false; /* lỗi mạng: thử lại lượt sau */ });
+    })).then(function (a) { w.busy = false; if (WATCH === w && a.some(Boolean)) softRerender(location.hash); });
+  }, 60000);
   /* bản lưu gần nhất trên máy (null nếu chưa có): tab vẽ ngay bản này rồi tải số mới ngầm */
-  BX.saved = function (action) { try { return JSON.parse(localStorage.getItem('bx2_' + action) || 'null'); } catch (e) { return null; } };
+  BX.saved = function (action, params) {
+    try { var o = JSON.parse(localStorage.getItem('bx2_' + action + (params ? '_p' : '')) || 'null'); return !params || !o ? o : o.p === JSON.stringify(params) ? o.d : null; } catch (e) { return null; }
+  };
   /* có số liệu mới khi đang gõ trong ô nhập → chờ rời ô rồi mới vẽ lại (không mất chữ đang gõ) */
   function softRerender(at) {
     var a = document.activeElement, box = $('#content');
@@ -116,7 +135,8 @@
       a.addEventListener('blur', function () { setTimeout(function () { if (location.hash === at) softRerender(at); }, 300); }, { once: true });
       return;
     }
-    BX.rerender();
+    var y = box ? box.scrollTop : 0; BX.rerender();
+    if (y) setTimeout(function () { if (location.hash === at) box.scrollTop = y; }, 250); /* giữ chỗ đang cuộn */
   }
   BX.post = function (body) {
     if (BX.role !== 'admin') { BX.toast('Tài khoản chỉ có quyền xem.'); return Promise.reject(new Error('viewer')); }
@@ -205,7 +225,7 @@
     return loaded[f];
   }
   function route() {
-    var id = cur(), el = $('#content'); renderNav(id); disposeCharts();
+    var id = cur(), el = $('#content'); renderNav(id); disposeCharts(); WATCH = null;
     el.innerHTML = '<div class="load">Đang tải…</div>';
     loadFile(FILE[id]).then(function () {
       var t = BX.tabs[id]; if (!t) throw new Error('Tab chưa có: ' + id);
