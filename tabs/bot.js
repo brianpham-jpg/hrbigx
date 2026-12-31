@@ -1,4 +1,4 @@
-/* Bot tuyển dụng: Tổng quan · Bot đăng bài · Số liệu Page (KPI 100k view cộng dồn) · Sức khoẻ hệ thống.
+/* Bot tuyển dụng: Tổng quan · Bot đăng bài · Số liệu Page (KPI 100k view cộng dồn) · Lịch sử group · Sức khoẻ hệ thống.
    Nguồn: action=aiops (Sheet AI Ops), action=bot (bot đăng group), action=health (giám sát tác vụ). */
 (function () {
   'use strict';
@@ -6,14 +6,13 @@
   function pv(ops, chiSo) { var o = {}; (ops.metrics || []).forEach(function (m) { if (m.nguon === 'Page' && m.chiSo === chiSo) o[m.ngay] = Number(m.giaTri) || 0; }); return o; }
   function lastDays(n, today) { var a = []; for (var i = today ? n - 1 : n; i >= (today ? 0 : 1); i--) { var d = new Date(); d.setDate(d.getDate() - i); a.push(BX.key(d)); } return a; }
   function dm(k) { return k.slice(8) + '/' + k.slice(5, 7); }
-  var PAGE_SUB = '<div class="tg"><button data-go="bot-dang">Bài đăng</button><button data-go="so-lieu-page">Số liệu Page</button></div>';
-  function head(el, t, BX, sub) { el.innerHTML = '<div class="hd"><h1>' + t + '</h1>' + (sub ? PAGE_SUB : '') + '<div class="sp"></div><small id="b-up"></small></div><div id="b-body"><div class="load">Đang tải…</div></div>'; var h = location.hash.replace(/^#\/?/, ''); el.querySelectorAll('.tg [data-go]').forEach(function (b) { b.classList.toggle('on', b.dataset.go === h); }); return el.querySelector('#b-body'); }
+  function head(el, t) { el.innerHTML = '<div class="hd"><h1>' + t + '</h1><div class="sp"></div><small id="b-up"></small></div><div id="b-body"><div class="load">Đang tải…</div></div>'; return el.querySelector('#b-body'); }
   function fail(body, e) { body.innerHTML = '<div class="cd empty">' + BX.esc(e.message) + '</div>'; }
   function botCard(o) { return '<div class="bot"><div class="ic"><i class="ti ' + o.icon + '"></i></div><div><h3>' + o.t + ' <span class="st ' + (o.cls || '') + '">' + o.st + '</span></h3><p>' + o.p + '</p><div class="fl">' + o.fl.map(function (f) { return '<span>' + f + '</span>'; }).join('') + '</div></div><div class="nx"><small>' + o.nl + '</small><b>' + o.nv + '</b><small>' + (o.ns || '') + '</small></div></div>'; }
 
   /* ---------- Tổng quan ---------- */
   BX.tabs['bot-tong'] = function (el, BX) {
-    var body = head(el, 'Bot tuyển dụng · Tổng quan', BX), up0 = el.querySelector('#b-up'), C = BX.C;
+    var body = head(el, 'Bot tuyển dụng · Tổng quan'), up0 = el.querySelector('#b-up'), C = BX.C;
     Promise.all([BX.api('aiops'), BX.api('health')]).then(function (r) {
       var ops = r[0], h = r[1], reg = ops.registry || [], log = ops.log || [], run = reg.filter(function (a) { return a.trangThai === 'dang-chay'; });
       var days = lastDays(14, 1), cnt = {}, err = {}; days.forEach(function (d) { cnt[d] = 0; err[d] = 0; });
@@ -101,7 +100,7 @@
     };
   }
   BX.tabs['bot-dang'] = function (el, BX) {
-    var body = head(el, 'Bot đăng bài', BX, 1), up0 = el.querySelector('#b-up'), C = BX.C;
+    var body = head(el, 'Bot đăng bài'), up0 = el.querySelector('#b-up'), C = BX.C;
     Promise.all([BX.api('aiops'), BX.api('bot'), BX.api('pagelive', null, { noCache: true }).catch(function () { return null; })]).then(function (r) {
       var ops = r[0], bot = r[1], live = r[2], L = lichPage(ops, live), has = Object.keys(L).length > 0, cfg = bot.config || {}, posts = bot.posts || [];
       var today = BX.key(new Date()), days = lastDays(14, 1), next7 = []; for (var i = 0; i < 14; i++) { var d = new Date(); d.setDate(d.getDate() + i); next7.push(BX.key(d)); }
@@ -167,7 +166,7 @@
   var SP = { ky: '28', a: '', b: '', v: 'bai' }, SP_POLL = null;
   function addDay(k, n) { var d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return BX.key(d); }
   BX.tabs['so-lieu-page'] = function (el, BX) {
-    var body = head(el, 'Bot đăng bài', BX, 1), up0 = el.querySelector('#b-up'), C = BX.C, at = location.hash, ops = null, live = null, busy = false, sig = '';
+    var body = head(el, 'Số liệu Page'), up0 = el.querySelector('#b-up'), C = BX.C, at = location.hash, ops = null, live = null, busy = false, sig = '';
     var get = function (fresh) { return BX.api('pagelive', fresh ? { fresh: 1 } : null, { noCache: true }); };
     clearInterval(SP_POLL);
     SP_POLL = setInterval(function () {
@@ -258,9 +257,59 @@
     }
   };
 
+  /* ---------- Lịch sử đăng bài group: từng bài bot đã đăng (Nhật ký đăng), lọc theo kỳ + trạng thái ---------- */
+  var GP = { ky: '7', a: '', b: '', tt: '' }, GP_POLL = null;
+  BX.tabs['lich-su-group'] = function (el, BX) {
+    var body = head(el, 'Lịch sử group'), up0 = el.querySelector('#b-up'), C = BX.C, at = location.hash, posts = null, sig = '', busy = false;
+    var TT = [['Đã đăng', 'up', C.or], ['Chờ duyệt', 'w', C.sand], ['Bị gỡ', 'dn', C.bad], ['Thất bại', '', C.ink]];
+    var load = function () {
+      return BX.api('bot', { fresh: 1 }, { noCache: true }).then(function (d) {
+        if (!document.body.contains(body)) return;
+        up0.textContent = 'Nhật ký bot · ' + (d.updated || '') + ' · tự làm mới mỗi phút';
+        var a = document.activeElement, s = JSON.stringify(d.posts); if (s === sig || (a && a.type === 'date' && body.contains(a))) return;
+        sig = s; posts = (d.posts || []).map(function (p) { var x = BX.dmy(p.thoiGian); return x ? Object.assign({ k: BX.key(x), g: String(p.thoiGian).slice(11, 16) }, p) : null; }).filter(Boolean).reverse();
+        var tw = body.querySelector('.tw'), y1 = tw ? tw.scrollTop : 0, y2 = el.scrollTop; draw(); el.scrollTop = y2; tw = body.querySelector('.tw'); if (tw) tw.scrollTop = y1;
+      });
+    };
+    clearInterval(GP_POLL);
+    GP_POLL = setInterval(function () {
+      if (location.hash !== at || !document.body.contains(body)) { clearInterval(GP_POLL); return; }
+      if (document.hidden || busy) return;
+      busy = true; load().catch(function (e) { up0.textContent = 'Chưa làm mới được (' + e.message + ')'; }).then(function () { busy = false; });
+    }, 60000);
+    load().catch(function (e) { fail(body, e); });
+
+    function draw() {
+      var T = BX.key(new Date()), MIN = posts.length ? posts.reduce(function (m, p) { return p.k < m ? p.k : m; }, T) : T;
+      var KY = [['1', 'Hôm nay', T, T], ['7', '7 ngày', addDay(T, -6), T], ['28', '28 ngày', addDay(T, -27), T], ['thang', 'Tháng này', T.slice(0, 8) + '01', T], ['all', 'Tất cả', MIN, T]];
+      var ky = KY.filter(function (x) { return x[0] === GP.ky; })[0]; if (ky) { GP.a = ky[2]; GP.b = ky[3]; } if (GP.a < MIN) GP.a = MIN;
+      var ks = []; for (var k = GP.a; k <= GP.b && ks.length < 3660; k = addDay(k, 1)) ks.push(k);
+      var ps = posts.filter(function (p) { return p.k >= GP.a && p.k <= GP.b; }), dem = function (t) { return ps.filter(function (p) { return p.trangThai === t; }).length; };
+      var ok = dem('Đã đăng'), go = dem('Bị gỡ'), cho = dem('Chờ duyệt'), loi = dem('Thất bại'), list = GP.tt ? ps.filter(function (p) { return p.trangThai === GP.tt; }) : ps, nhom = {}; ps.forEach(function (p) { if (p.trangThai !== 'Thất bại') nhom[p.maGroup || p.tenGroup] = 1; });
+      body.innerHTML = '<div class="fbar pbar"><div class="chips noprint">' + KY.map(function (x) { return '<button data-ky="' + x[0] + '"' + (x[0] === GP.ky ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<span class="rp"><span class="lb">Từ</span><input class="in" type="date" id="p-a" min="' + MIN + '" max="' + T + '" value="' + GP.a + '"><span class="lb">đến</span><input class="in" type="date" id="p-b" min="' + MIN + '" max="' + T + '" value="' + GP.b + '"></span>' +
+        '<button class="btn or noprint" id="p-in"><i class="ti ti-file-export"></i>Xuất báo cáo PDF</button></div>' +
+        '<div class="kp k5">' + BX.kcard({ icon: 'ti-circle-check', label: 'Đã đăng', value: ok, hl: 1, pill: 'bài đang còn trong group' }) + BX.kcard({ icon: 'ti-users-group', label: 'Số group đã đăng', value: Object.keys(nhom).length, pill: 'không tính lượt lỗi' }) +
+        BX.kcard({ icon: 'ti-clock', label: 'Chờ duyệt', value: cho, pill: 'admin group chưa duyệt' }) + BX.kcard({ icon: 'ti-x', label: 'Bị gỡ', value: go, pill: ok + go ? BX.pct(go, ok + go, 0) + ' số bài đã lên' : '', pc: go ? 'dn' : '' }) + BX.kcard({ icon: 'ti-alert-triangle', label: 'Đăng lỗi', value: loi, pill: 'bài chưa lên group' }) + '</div>' +
+        BX.card('Bài đăng group theo ngày', 'h1', ps.length ? '<b>' + ps.length + '</b> lượt đăng: <b>' + ok + '</b> bài còn trong group' + (go ? ', <b>' + go + '</b> bài bị gỡ' : '') + (loi ? ', <b>' + loi + '</b> lượt lỗi' : '') + '.' : 'Kỳ này bot chưa đăng bài nào.', { size: 's', note: 'cam: đã đăng · be: chờ duyệt · đỏ: bị gỡ · đen: lỗi' }) +
+        '<div class="cd"><h3>Lịch sử đăng bài<div class="chips noprint" style="margin-left:auto">' + [['', 'Tất cả', ps.length]].concat(TT.map(function (t) { return [t[0], t[0] === 'Thất bại' ? 'Đăng lỗi' : t[0], dem(t[0])]; })).map(function (x) { return '<button data-tt="' + x[0] + '"' + (x[0] === GP.tt ? ' class="on"' : '') + '>' + x[1] + ' ' + x[2] + '</button>'; }).join('') + '</div></h3>' +
+        '<div class="tw"><table class="t"><thead><tr><th>Ngày</th><th>Giờ</th><th>Group</th><th>Mẫu bài</th><th>Trạng thái</th><th class="n">Bình luận</th><th>Link bài</th></tr></thead><tbody>' + (list.length ? list.map(function (p) {
+          var t = TT.filter(function (x) { return x[0] === p.trangThai; })[0] || ['', ''], co = /^https?:/i.test(p.linkBai || '');
+          return '<tr><td>' + dm(p.k) + '</td><td>' + BX.esc(p.g) + '</td><td>' + BX.esc(p.tenGroup) + '</td><td>' + BX.esc(p.mau) + '</td><td><span class="pill ' + t[1] + '">' + BX.esc(p.trangThai === 'Thất bại' ? 'Đăng lỗi' : p.trangThai) + '</span></td><td class="n">' + (p.comment === '' || p.comment == null ? '—' : BX.esc(p.comment)) + '</td><td>' + (co ? '<a href="' + BX.url(p.linkBai) + '" target="_blank" rel="noopener">Xem bài</a>' : '—') + '</td></tr>';
+        }).join('') : '<tr><td colspan="7" class="empty">Không có bài nào.</td></tr>') + '</tbody></table></div><p class="src">Nguồn: nhật ký bot đăng group. Trạng thái và bình luận là số lần bot kiểm tra gần nhất.</p></div>';
+      body.querySelectorAll('[data-ky]').forEach(function (b) { b.onclick = function () { GP.ky = b.dataset.ky; draw(); }; });
+      body.querySelectorAll('[data-tt]').forEach(function (b) { b.onclick = function () { GP.tt = b.dataset.tt; var y = el.scrollTop; draw(); el.scrollTop = y; }; });
+      [['p-a', 'a'], ['p-b', 'b']].forEach(function (x) { var i = body.querySelector('#' + x[0]); i.onchange = function () { if (!i.value || i.value < MIN || i.value > T) { draw(); return; } GP.ky = ''; GP[x[1]] = i.value; if (GP.a > GP.b) GP[x[1] === 'a' ? 'b' : 'a'] = i.value; draw(); }; });
+      body.querySelector('#p-in').onclick = function () { window.print(); };
+      BX.clearCharts();
+      BX.chart('h1', { grid: { left: 34, right: 10, top: 14, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: ks.map(dm) }, BX.ax), yAxis: Object.assign({ type: 'value', minInterval: 1 }, BX.ay),
+        series: TT.map(function (t) { return { name: t[0] === 'Thất bại' ? 'Đăng lỗi' : t[0], type: 'bar', stack: 'a', barWidth: '50%', barMaxWidth: 30, itemStyle: { color: t[2] }, data: ks.map(function (x) { return ps.filter(function (p) { return p.k === x && p.trangThai === t[0]; }).length; }) }; }) });
+    }
+  };
+
   /* ---------- Sức khoẻ hệ thống (giám sát tác vụ, admin tạm dừng / chạy lại) ---------- */
   BX.tabs['suc-khoe'] = function (el, BX) {
-    var body = head(el, 'Sức khoẻ hệ thống', BX), up0 = el.querySelector('#b-up');
+    var body = head(el, 'Sức khoẻ hệ thống'), up0 = el.querySelector('#b-up');
     function load() {
       BX.api('health', null, { noCache: true }).then(function (h) {
         var J = h.jobs || [], bad = J.filter(function (j) { return j.status !== 'run'; });
