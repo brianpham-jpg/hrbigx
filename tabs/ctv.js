@@ -235,7 +235,8 @@
   /* ---- Tiến độ phỏng vấn: số buổi theo ngày/host từ lịch hr@bigx.vn (KPI 50 buổi/tuần) ---- */
   function tienDo(body, BX) {
     var C = BX.C, ws = BX.weekStart(new Date()), from = new Date(ws); from.setDate(from.getDate() - 21); var to = new Date(ws); to.setDate(to.getDate() + 13);
-    BX.api('ctvStats', { from: BX.key(from), to: BX.key(to) }).then(function (d) {
+    var ky = { from: BX.key(from), to: BX.key(to) }; BX.watch([['ctvStats', ky]]);
+    BX.api('ctvStats', ky).then(function (d) {
       var E = d.events || [], hosts = (d.hosts || []).map(function (h) { return h.split('@')[0]; }), today = BX.key(new Date());
       var weeks = [], wk = {}; for (var i = 0; i < 5; i++) { var x = new Date(from); x.setDate(x.getDate() + i * 7); var k = BX.key(x); weeks.push(k); wk[k] = 0; }
       E.forEach(function (e) { var k = BX.key(BX.weekStart(new Date(e.d + 'T00:00'))); if (k in wk) wk[k]++; });

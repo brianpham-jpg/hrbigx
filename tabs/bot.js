@@ -13,6 +13,7 @@
   /* ---------- Tổng quan ---------- */
   BX.tabs['bot-tong'] = function (el, BX) {
     var body = head(el, 'Bot tuyển dụng · Tổng quan'), up0 = el.querySelector('#b-up'), C = BX.C;
+    BX.watch([['aiops'], ['health']]);
     Promise.all([BX.api('aiops'), BX.api('health')]).then(function (r) {
       var ops = r[0], h = r[1], reg = ops.registry || [], log = ops.log || [], run = reg.filter(function (a) { return a.trangThai === 'dang-chay'; });
       var days = lastDays(14, 1), cnt = {}, err = {}; days.forEach(function (d) { cnt[d] = 0; err[d] = 0; });
@@ -99,8 +100,10 @@
       }
     };
   }
+  var LP = { off: 0, mo: '' }; /* tuần đang xem + ô đang mở, giữ khi số mới về */
   BX.tabs['bot-dang'] = function (el, BX) {
     var body = head(el, 'Bot đăng bài'), up0 = el.querySelector('#b-up'), C = BX.C;
+    BX.watch([['aiops'], ['bot'], ['pagelive']]);
     Promise.all([BX.api('aiops'), BX.api('bot'), BX.api('pagelive').catch(function () { return null; })]).then(function (r) {
       var ops = r[0], bot = r[1], live = r[2], L = lichPage(ops, live), has = Object.keys(L).length > 0, cfg = bot.config || {}, posts = bot.posts || [];
       var today = BX.key(new Date()), days = lastDays(14, 1), next7 = []; for (var i = 0; i < 14; i++) { var d = new Date(); d.setDate(d.getDate() + i); next7.push(BX.key(d)); }
@@ -133,9 +136,9 @@
         BX.card('Lượt xem theo bài', 'g2', vv.length ? (function () { var a = vv.slice().sort(function (x, y) { return y.p.v - x.p.v; }); return 'Xem nhiều nhất: <b>' + (a[0].p.l === 'reel' ? 'Reels' : 'Truyện') + ' "' + BX.esc(a[0].p.t.slice(0, 40)) + '"</b> (' + BX.n(a[0].p.v) + ')' + (a.length > 1 ? '. Thấp nhất: "' + BX.esc(a[a.length - 1].p.t.slice(0, 40)) + '" (' + BX.n(a[a.length - 1].p.v) + ').' : '.'); })() : 'Chưa có lượt xem theo bài.', { note: '10 bài gần nhất' }) + '</div>';
       body.innerHTML = html;
       /* lịch tuần: 7 ngày bắt đầu từ hôm nay, ‹ › lùi/tiến 7 ngày trong khoảng bot có dữ liệu */
-      var off = 0, IDX = {};
+      var IDX = {};
       function week() {
-        var ks = []; for (var i = 0; i < 7; i++) { var d = new Date(); d.setDate(d.getDate() + off + i); ks.push({ k: BX.key(d), d: d }); }
+        var ks = []; for (var i = 0; i < 7; i++) { var d = new Date(); d.setDate(d.getDate() + LP.off + i); ks.push({ k: BX.key(d), d: d }); }
         el.querySelector('#wk-lb').textContent = dm(ks[0].k) + ' – ' + dm(ks[6].k);
         el.querySelector('#wk').innerHTML = ks.map(function (x) {
           var a = (L[x.k] || []).slice().sort(function (p, q) { return p.g.localeCompare(q.g); }), fut = x.k >= today, m = miss(x.k); a.forEach(function (p, i) { p._k = x.k + '#' + i; IDX[p._k] = { k: x.k, p: p }; });
@@ -145,11 +148,11 @@
         var em = ks.filter(function (x) { return x.k >= today; }).map(function (x) { return { k: x.k, m: miss(x.k) }; }).filter(function (x) { return x.m.length; });
         var nT = ks.filter(function (x) { return (L[x.k] || []).some(isTruyen); }).length, nR = ks.filter(function (x) { return (L[x.k] || []).some(function (p) { return p.l === 'reel'; }); }).length;
         el.querySelector('#wk-ai').innerHTML = BX.ai('7 ngày đang xem: truyện <b>' + nT + '/7</b> ngày, Reels <b>' + nR + '/7</b> ngày. ' + (em.length ? 'Còn trống: ' + em.map(function (x) { return '<b>' + dm(x.k) + '</b> (' + x.m.join(', ') + ')'; }).join(' · ') + '.' : 'Không còn suất trống.'));
-        el.querySelectorAll('[data-w]').forEach(function (b) { var n = off + +b.dataset.w; b.disabled = n < -14 || n > 7; });
+        el.querySelectorAll('[data-w]').forEach(function (b) { var n = LP.off + +b.dataset.w; b.disabled = n < -14 || n > 7; });
         el.querySelector('#wk-dt').innerHTML = '';
-        el.querySelectorAll('#wk .sl[data-k]').forEach(function (b) { b.onclick = function () { var x = IDX[b.dataset.k], on = b.classList.contains('on'); el.querySelectorAll('#wk .sl.on').forEach(function (y) { y.classList.remove('on'); }); el.querySelector('#wk-dt').innerHTML = on || !x ? '' : detailHtml(x.k, x.p); if (!on) b.classList.add('on'); }; });
+        el.querySelectorAll('#wk .sl[data-k]').forEach(function (b) { b.onclick = function () { var x = IDX[b.dataset.k], on = b.classList.contains('on'); el.querySelectorAll('#wk .sl.on').forEach(function (y) { y.classList.remove('on'); }); el.querySelector('#wk-dt').innerHTML = on || !x ? '' : detailHtml(x.k, x.p); LP.mo = on ? '' : b.dataset.k; if (!on) b.classList.add('on'); }; if (LP.mo === b.dataset.k) b.click(); });
       }
-      el.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { off += +b.dataset.w; week(); }; });
+      el.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { LP.off += +b.dataset.w; LP.mo = ''; week(); }; });
       week();
       RV.draw();
       BX.chart('g1', { grid: { left: 30, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: days.map(dm) }, BX.ax), yAxis: Object.assign({ type: 'value', minInterval: 1 }, BX.ay),
@@ -191,7 +194,7 @@
     /* nhận số mới: khác số đang hiện thì vẽ lại, giữ chỗ đang cuộn */
     function nhan(d, ep) {
       /* Meta trả thiếu chỉ số (vd chạm giới hạn gọi): giữ số cũ, không hiện thành 0 */
-      var thieu = (d.warn || []).filter(function (w) { return !/^(post|token)/.test(w); })[0]; if (thieu && live) { if (ep) draw(); stamp('Meta trả thiếu số'); return; }
+      if (BX.thieuSo(d) && live) { if (ep) draw(); stamp('Meta trả thiếu số'); return; }
       var moi = key(d), a = document.activeElement; live = d;
       if ((moi === sig && !ep) || (a && a.type === 'date' && body.contains(a))) { stamp(); return; }
       var tw = body.querySelector('.tw'), y1 = tw ? tw.scrollTop : 0, y2 = el.scrollTop;
@@ -318,24 +321,27 @@
   };
 
   /* ---------- Sức khoẻ hệ thống (giám sát tác vụ, admin tạm dừng / chạy lại) ---------- */
+  var SK_POLL = null;
   BX.tabs['suc-khoe'] = function (el, BX) {
-    var body = head(el, 'Sức khoẻ hệ thống'), up0 = el.querySelector('#b-up'), co = false, cu = BX.saved('health');
+    var body = head(el, 'Sức khoẻ hệ thống'), up0 = el.querySelector('#b-up'), co = false, cu = BX.saved('health'), at = location.hash, sig = '';
     function load() {
       BX.api('health', null, { fast: false }).then(ve).catch(function (e) { if (co) up0.textContent = 'Chưa làm mới được (' + e.message + ')'; else fail(body, e); });
     }
     function ve(h) {
         if (!document.body.contains(body)) return;
-        co = true;
+        co = true; up0.textContent = 'Kiểm tra lúc ' + (h.checkedAt || '') + ' · mỗi ' + (h.every || '?') + ' phút';
+        var s = JSON.stringify([h.jobs, h.log]); if (s === sig) return; sig = s;
         var J = h.jobs || [], bad = J.filter(function (j) { return j.status !== 'run'; });
-        up0.textContent = 'Kiểm tra lúc ' + (h.checkedAt || '') + ' · mỗi ' + (h.every || '?') + ' phút';
         body.innerHTML = (bad.length ? BX.ai('<b>' + bad.length + ' tác vụ đang dừng/lỗi</b>: ' + bad.map(function (j) { return BX.esc(j.name) + (j.err ? ' — ' + BX.esc(j.err) : ''); }).join(' · ')) : BX.ai('Tất cả ' + J.length + ' tác vụ đang chạy bình thường.')) +
           '<div class="cd"><h3>Tác vụ được giám sát' + (BX.role === 'admin' ? '<small><button class="btn ghost" data-a="guardCheckNow">Kiểm tra ngay</button></small>' : '') + '</h3><table class="t"><thead><tr><th>Tác vụ</th><th>Trạng thái</th><th>Lần chạy gần nhất</th><th>Kiểm tra</th><th></th></tr></thead><tbody>' +
           J.map(function (j) { var ok = j.status === 'run'; return '<tr><td><b>' + BX.esc(j.name) + '</b><br><small style="color:#8C847B">' + BX.esc(j.sub || '') + '</small></td><td><span class="st ' + (ok ? '' : 'bad') + '">' + (ok ? 'Đang chạy' : j.status === 'stop' ? 'Đã dừng' : 'Có lỗi') + '</span>' + (j.err ? '<br><small style="color:#C8362A">' + BX.esc(j.err) + '</small>' : '') + '</td><td>' + BX.esc(j.last || '—') + '</td><td>' + BX.esc(j.check || '') + (j.note ? '<br><small>' + BX.esc(j.note) + '</small>' : '') + '</td>' +
             '<td>' + (BX.role === 'admin' && j.canPause ? '<button class="btn ghost" data-a="' + (ok ? 'guardPause' : 'guardResume') + '" data-id="' + BX.esc(j.id) + '">' + (ok ? 'Tạm dừng' : 'Chạy lại') + '</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
           ((h.log || []).length ? '<div class="cd"><h3>Sự kiện gần đây</h3><table class="t"><tbody>' + h.log.map(function (l) { return '<tr><td>' + BX.esc(l.at || '') + '</td><td>' + BX.esc(l.msg || l.text || l.note || '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '');
-        body.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { b.disabled = true; BX.post({ action: b.dataset.a, job: b.dataset.id }).then(function () { BX.toast('Đã thực hiện.'); load(); }).catch(function (e) { BX.toast('Lỗi: ' + e.message); b.disabled = false; }); }; });
+        body.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { b.disabled = true; BX.post({ action: b.dataset.a, job: b.dataset.id }).then(function () { BX.toast('Đã thực hiện.'); sig = ''; load(); }).catch(function (e) { BX.toast('Lỗi: ' + e.message); b.disabled = false; }); }; });
     }
     if (cu && cu.jobs) ve(cu);
     load();
+    clearInterval(SK_POLL);
+    SK_POLL = setInterval(function () { if (location.hash !== at || !document.body.contains(body)) { clearInterval(SK_POLL); return; } if (!document.hidden) load(); }, 60000);
   };
 })();

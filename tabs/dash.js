@@ -17,6 +17,7 @@
     }, 60000);
     /* số Page trực tiếp từ Meta tải chậm hơn: vẽ trước bằng số bot lưu, có số Meta thì vẽ lại */
     var live = null, got = null;
+    BX.watch([['pagelive'], ['aiops']]);
     BX.api('pagelive', null, { fast: 1 }).then(function (d) { live = d; if (got && document.body.contains(dBody)) { BX.clearCharts(); draw(got[0], got[1], got[2]); } })
       .catch(function (e) { BX.toast('Chưa lấy được số Page trực tiếp (' + e.message + ') — đang hiện số bot lưu.'); });
     Promise.all([BX.api('ctv', { fresh: 1 }, { fast: 1 }), BX.api('aiops', null, { fast: 1 }), tdF()]).then(function (r) { base = sigOf(r[0], r[2]); got = r; draw(r[0], r[1], r[2]); })

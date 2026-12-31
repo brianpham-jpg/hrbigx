@@ -136,6 +136,7 @@
 
   function ai(body, BX) {
     body.innerHTML = '<div class="load">Đang tải kết quả chấm CV…</div>';
+    if (!S.running) BX.watch([['cvai']]);
     BX.api('cvai', S.fresh ? { fresh: 1 } : null, { cached: function (c) { S.ai = c; } }).then(function (d) { S.ai = d; S.fresh = false; draw(); })
       .catch(function (e) { if (S.ai) draw(); else body.innerHTML = '<div class="cd empty">' + BX.esc(e.message) + '</div>'; });
     function draw() {
