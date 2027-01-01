@@ -45,8 +45,8 @@
       var PV = BX.pageViews(ops, live), pv = PV.V, from = PV.start.slice(8) + '/' + PV.start.slice(5, 7) + '/' + PV.start.slice(0, 4);
       var days = [], vals = []; for (var j = 29; j >= 0; j--) { var dd = new Date(PV.today + 'T12:00:00'); dd.setDate(dd.getDate() - j - 1); var key = BX.key(dd); days.push(key.slice(8) + '/' + key.slice(5, 7)); vals.push(pv[key] || 0); }
       var peak = vals.indexOf(Math.max.apply(null, vals));
-      /* --- tuyển dụng nội bộ (lịch sử, vị trí đang đóng) --- */
-      var T = td.tuyendung || [], P = { hr: 'SCAN CV PASS', lm: 'PHÙ HỢP', r1: 'PASS', r2: 'PASS', fin: 'TRÚNG TUYỂN' };
+      /* --- tuyển dụng nội bộ (lịch sử + vị trí đang tuyển) --- */
+      var VT = BX.viTriMo(td), T = td.tuyendung || [], P = { hr: 'SCAN CV PASS', lm: 'PHÙ HỢP', r1: 'PASS', r2: 'PASS', fin: 'TRÚNG TUYỂN' };
       var TF = [{ name: 'CV nộp', n: T.length }, { name: 'HR duyệt', n: T.filter(function (c) { return c.hrReview === P.hr; }).length }, { name: 'LM duyệt', n: T.filter(function (c) { return c.lmReview === P.lm; }).length },
         { name: 'Vòng 1', n: T.filter(function (c) { return c.r1 === P.r1; }).length }, { name: 'Vòng 2', n: T.filter(function (c) { return c.r2 === P.r2; }).length }, { name: 'Trúng tuyển', n: T.filter(function (c) { return c.final === P.fin; }).length }];
       var tdrop = BX.drop(TF);
@@ -56,11 +56,11 @@
         '<div class="kp">' + BX.kpi({ label: '<i class="ti ti-users"></i> Nhận CTV tuần ' + cwLbl, value: thisWeek, target: kpiW, unit: 'người', period: 'tuần', elapsed: wEl }) +
         BX.kpi({ label: '<i class="ti ti-eye"></i> Tổng lượt xem Page', value: PV.total, target: BX.PAGE_KPI, unit: 'lượt', note: PV.note }) +
         BX.kcard({ icon: 'ti-user-plus', label: 'CTV đăng ký', value: BX.n(R.length), pill: BX.pct(F[3].n, R.length) + ' được nhận', pc: 'up' }) +
-        BX.kcard({ icon: 'ti-building', label: 'Vị trí nội bộ', value: '0', pill: 'Đang đóng', pc: 'w' }) + '</div>' +
+        BX.kcard({ icon: 'ti-building', label: 'Vị trí nội bộ đang tuyển', value: VT.mo.length + ' <span class="sub2">/ ' + VT.tong + '</span>', pill: VT.ten || 'Tất cả đang đóng', pc: VT.mo.length ? 'up' : 'w' }) + '</div>' +
         '<div class="g2">' + BX.card('Nhận CTV theo tuần', 'd1', 'Tuần này <b>' + thisWeek + '/' + kpiW + '</b> (KPI tháng ' + MW.K + ' chia theo số ngày). ' + weekNote(weeks, wk, wkT), { note: 'đường đỏ: KPI tuần (theo KPI tháng)' }) +
         BX.card('Phễu CTV Booking KOC', 'd2', (drop ? 'Rơi mạnh nhất ở <b>' + drop.from + ' → ' + drop.to + '</b>: chỉ giữ ' + BX.n(drop.keep * 100, 0) + '% (mất ' + BX.n(drop.lost) + ' người).' : '') + (noKoc ? ' Cột <b>KOC đầu tiên</b> trong Theo dõi Group chưa có dữ liệu nên chưa đo được bước cuối.' : ''), { note: BX.n(F[0].n) + ' → ' + BX.n(F[4].n) }) + '</div>' +
         '<div class="g2">' + BX.card('Lượt xem Page 30 ngày', 'd3', 'Đỉnh <b>' + days[peak] + '</b> (' + BX.n(vals[peak]) + ' lượt). Tổng từ ' + from + ' đạt <b>' + BX.pct(PV.total, BX.PAGE_KPI) + '</b> mốc ' + BX.n(BX.PAGE_KPI) + '.') +
-        BX.card('Tuyển dụng nội bộ (đang đóng)', 'd4', tdrop ? 'Lịch sử ' + BX.n(TF[0].n) + ' CV: rơi mạnh nhất ở <b>' + tdrop.from + ' → ' + tdrop.to + '</b>, giữ ' + BX.n(tdrop.keep * 100, 0) + '%.' : '', { note: 'tất cả vị trí đang đóng' }) + '</div>';
+        BX.card('Tuyển dụng nội bộ', 'd4', tdrop ? 'Lịch sử ' + BX.n(TF[0].n) + ' CV: rơi mạnh nhất ở <b>' + tdrop.from + ' → ' + tdrop.to + '</b>, giữ ' + BX.n(tdrop.keep * 100, 0) + '%.' : '', { note: VT.mo.length ? VT.mo.length + ' vị trí đang tuyển' : 'tất cả vị trí đang đóng' }) + '</div>';
       BX.animate(el);
       BX.chart('d1', { grid: { left: 30, right: 10, top: 16, bottom: 22 }, xAxis: Object.assign({ type: 'category', data: weeks.map(function (w) { return w.slice(8) + '/' + w.slice(5, 7); }) }, BX.ax), yAxis: Object.assign({ type: 'value' }, BX.ay),
         series: [{ type: 'bar', barWidth: '48%', data: weeks.map(function (w, i) { var v = wk[w]; return { value: v, itemStyle: { color: i === weeks.length - 1 ? C.or : wkT[w] != null && v >= wkT[w] ? C.ink : C.or3, borderRadius: [6, 6, 0, 0] } }; }) },

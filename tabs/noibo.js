@@ -1,4 +1,4 @@
-/* Tuyển dụng nội bộ › Tuyển dụng: phễu, CV theo tháng, theo vị trí (trạng thái Đang đóng), danh sách ứng viên (tên viết tắt). */
+/* Tuyển dụng nội bộ › Tuyển dụng: phễu, CV theo tháng, theo vị trí (đang tuyển = có CV trong 30 ngày), danh sách ứng viên (tên viết tắt). */
 (function () {
   'use strict';
   var P = { hr: 'SCAN CV PASS', lm: 'PHÙ HỢP', r1: 'PASS', r2: 'PASS', fin: 'TRÚNG TUYỂN' };
@@ -10,7 +10,7 @@
   var F = { q: '', vt: '' }, POLL;
   BX.tabs['tuyen-dung'] = function (el, BX) {
     var C = BX.C;
-    el.innerHTML = '<div class="hd"><h1>Tuyển dụng nội bộ</h1><span class="pill w">Tất cả vị trí đang đóng</span><div class="sp"></div><small id="t-up"></small></div><div id="t-body"><div class="load">Đang tải…</div></div>';
+    el.innerHTML = '<div class="hd"><h1>Tuyển dụng nội bộ</h1><span id="t-vtmo"></span><div class="sp"></div><small id="t-up"></small></div><div id="t-body"><div class="load">Đang tải…</div></div>';
     /* luôn lấy bản mới từ file (hiện bản lưu ngay cho nhanh) + tự kiểm tra mỗi 60 giây, file đổi thì vẽ lại (bỏ qua lượt đang gõ tìm kiếm) */
     var at = location.hash, tBody = el.querySelector('#t-body'), base = null, sigOf = function (d) { return JSON.stringify(d.tuyendung); };
     clearInterval(POLL);
@@ -24,6 +24,8 @@
     function draw(d) {
       var T = d.tuyendung || [];
       el.querySelector('#t-up').textContent = 'Cập nhật ' + (d.updated || '');
+      var VT = BX.viTriMo(d), nMo = VT.mo.length, st = el.querySelector('#t-vtmo');
+      st.className = 'pill ' + (nMo ? 'up' : 'w'); st.innerHTML = nMo ? 'Đang tuyển ' + nMo + ' vị trí: ' + VT.ten : 'Tất cả vị trí đang đóng'; st.title = 'Vị trí có CV nộp trong 30 ngày gần nhất';
       var fn = [{ name: 'CV nộp', n: T.length }].concat(STEPS.map(function (s) { return { name: s[2], n: T.filter(function (c) { return String(c[s[0]] || '').trim() === P[s[1]]; }).length }; }));
       var drop = BX.drop(fn), hire = fn[5].n;
       /* theo tháng (12 tháng gần nhất có dữ liệu) */
@@ -36,8 +38,8 @@
       var best = rate[0], worst = rate[rate.length - 1];
       el.querySelector('#t-body').innerHTML =
         '<div class="kp">' + BX.kcard({ icon: 'ti-file-cv', label: 'CV đã nhận', value: BX.n(T.length), hl: 1 }) + BX.kcard({ icon: 'ti-user-check', label: 'Trúng tuyển', value: BX.n(hire), pill: BX.pct(hire, T.length) + ' tỷ lệ đậu', pc: 'up' }) +
-        BX.kcard({ icon: 'ti-briefcase', label: 'Vị trí đã tuyển', value: vt.length, pill: 'Đang đóng', pc: 'w' }) + BX.kcard({ icon: 'ti-hourglass', label: 'Còn treo ở các bước', value: BX.n(T.filter(function (c) { var s = stage(c); return s.ok && s.i < 5; }).length) }) + '</div>' +
-        '<div class="g2">' + BX.card('CV theo tháng', 't1', peak ? 'Nhiều CV nhất tháng <b>' + peak.slice(5) + '/' + peak.slice(0, 4) + '</b> (' + m[peak].cv + ' CV). Tất cả vị trí hiện đang đóng nên không nhận CV mới.' : '', { note: 'cột: CV · đường: trúng tuyển' }) +
+        BX.kcard({ icon: 'ti-briefcase', label: 'Vị trí đã tuyển', value: vt.length, pill: nMo ? nMo + ' đang tuyển · ' + (vt.length - nMo) + ' đóng' : 'Đang đóng', pc: nMo ? 'up' : 'w' }) + BX.kcard({ icon: 'ti-hourglass', label: 'Còn treo ở các bước', value: BX.n(T.filter(function (c) { var s = stage(c); return s.ok && s.i < 5; }).length) }) + '</div>' +
+        '<div class="g2">' + BX.card('CV theo tháng', 't1', peak ? 'Nhiều CV nhất tháng <b>' + peak.slice(5) + '/' + peak.slice(0, 4) + '</b> (' + m[peak].cv + ' CV).' + (nMo ? '' : ' 30 ngày qua không có CV mới nên tất cả vị trí tính là đang đóng.') : '', { note: 'cột: CV · đường: trúng tuyển' }) +
         BX.card('Phễu tuyển dụng', 't2', drop ? 'Điểm nghẽn: <b>' + drop.from + ' → ' + drop.to + '</b>, chỉ giữ ' + BX.n(drop.keep * 100, 0) + '% (rơi ' + BX.n(drop.lost) + ' ứng viên).' : '', { note: BX.n(T.length) + ' → ' + hire }) + '</div>' +
         '<div class="g11">' + BX.card('CV theo vị trí', 't3', vt.length ? '<b>' + BX.esc(vt[0]) + '</b> nhiều CV nhất (' + BX.pct(v[vt[0]].cv, T.length, 0) + ').' : '') +
         BX.card('Tỷ lệ đậu theo vị trí', 't4', best ? 'Đậu cao nhất <b>' + BX.esc(best.k) + '</b> (' + BX.n(best.r, 1) + '%), thấp nhất <b>' + BX.esc(worst.k) + '</b> (' + BX.n(worst.r, 1) + '%) — vị trí này cần lọc CV kỹ hơn.' : '', { note: 'vị trí ≥ 10 CV' }) + '</div>' +

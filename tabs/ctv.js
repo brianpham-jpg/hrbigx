@@ -93,8 +93,8 @@
     weeks.forEach(function (k) { wkK[k] = BX.CTV.weekK(k); });
     var regCur = cntIn(R0, 'ngay', CW.a, CW.b);
     var last4 = [1, 2, 3, 4].map(function (i) { return BX.key(addD(BX.weekStart(today), -7 * i)); }), avgReg = last4.reduce(function (a, k) { return a + cntIn(R0, 'ngay', new Date(k + 'T00:00'), addD(new Date(k + 'T00:00'), 6)); }, 0) / 4;
-    /* biểu đồ tháng */
-    var MK = [], mm = new Date(2026, 9, 1); while (MK.length < 9) { MK.push(new Date(mm)); mm = new Date(mm.getFullYear(), mm.getMonth() + 1, 1); }
+    /* biểu đồ tháng: tự trượt, 3 tháng trước + tháng này + 5 tháng tới */
+    var MK = [], mm = new Date(today.getFullYear(), today.getMonth() - 3, 1); while (MK.length < 9) { MK.push(new Date(mm)); mm = new Date(mm.getFullYear(), mm.getMonth() + 1, 1); }
     var F = [{ name: 'Đăng ký form', n: R.length }, { name: 'HR PASS', n: R.filter(function (r) { return hrOf(r) === 'pass'; }).length },
       { name: 'Đã liên hệ', n: R.filter(function (r) { var l = lhOf(r); return l !== 'chua' && l !== 'loai'; }).length }, { name: 'Nhận CTV', n: R.filter(function (r) { return lhOf(r) === 'nhan'; }).length }];
     var drop = BX.drop(F);
@@ -121,10 +121,11 @@
     var kyBox = function (o) { return '<div class="kpi"><div class="r"><span><i class="ti ' + o.icon + ' ic"></i> ' + o.label + ' · ' + kyLbl + '</span></div><div class="r"><b>' + BX.n(o.v) + '</b><small>' + o.unit + '</small>' + o.pill + '</div>' +
       '<div class="bar"><i style="width:0" data-w="' + Math.min(100, o.w || 0) + '"></i></div><div class="mt"><span>' + o.l + '</span><span>' + o.rt + '</span></div><p>' + o.note + '</p></div>'; };
     function nhanBox(meet) {
-      var chot = meet ? Math.min(100, nhan.length / meet * 100) : 0;
-      return kyBox({ icon: 'ti-user-check', label: 'CTV đã nhận', v: nhan.length, unit: 'người', w: chot,
-        pill: meet ? '<span class="pill ' + (chot >= 50 ? 'up' : chot >= 30 ? 'w' : 'dn') + '">Tỷ lệ chốt ' + BX.n(nhan.length / meet * 100, 0) + '% (nhận / meeting)</span>' : cmpPill(nhan.length, nhanPrev),
-        l: 'Kỳ trước ' + BX.n(nhanPrev), rt: 'Tổng từ trước tới nay ' + BX.n(nhan0.length), note: 'Đếm theo Ngày bắt đầu (OBD) rơi vào kỳ đang chọn.' });
+      /* tỷ lệ chốt: đúng những người có buổi hẹn trong kỳ, bao nhiêu người đã được nhận → không bao giờ quá 100% */
+      var ch = R0.filter(function (r) { return lhOf(r) === 'nhan' && inR(BX.dmy(r.ngayLienHe)); }).length, tl = meet ? ch / meet * 100 : 0;
+      return kyBox({ icon: 'ti-user-check', label: 'CTV đã nhận', v: nhan.length, unit: 'người', w: tl,
+        pill: meet ? '<span class="pill ' + (tl >= 50 ? 'up' : tl >= 30 ? 'w' : 'dn') + '">Tỷ lệ chốt ' + BX.n(tl, 0) + '% (' + ch + '/' + meet + ' meeting)</span>' : cmpPill(nhan.length, nhanPrev),
+        l: 'Kỳ trước ' + BX.n(nhanPrev), rt: 'Tổng từ trước tới nay ' + BX.n(nhan0.length), note: 'Số người đếm theo Ngày bắt đầu (OBD). Tỷ lệ chốt: người có Ngày PV trong kỳ đã được nhận.' });
     }
     /* Meeting đã set: đếm theo cột Ngày PV (ngayLienHe) trong file Đăng ký — có sẵn, không gọi Calendar */
     var cntPV = function (a, b) { return R0.filter(function (r) { var d = BX.dmy(r.ngayLienHe); return d && d >= a && d <= b; }).length; };
