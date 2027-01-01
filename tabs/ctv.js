@@ -1,4 +1,4 @@
-/* Remote JOB › CTV Booking KOC: Tổng quan (KPI tháng 60–100 + tiến độ tuần, chọn kỳ, phễu, nguồn) · Gửi thư mời (admin) · Tiến độ phỏng vấn (lịch hr@bigx.vn). */
+/* Remote JOB › CTV Booking KOC: Tổng quan (KPI tháng +15%/tháng + tiến độ tuần, chọn kỳ, phễu, nguồn) · Gửi thư mời (admin) · Tiến độ phỏng vấn (lịch hr@bigx.vn). */
 (function () {
   'use strict';
   var KPI = 50, GUESTS = ['kim.nguyen@bigx.vn', 'uyen.nguyen@bigx.vn', 'nam.nguyen@bigx.vn', 'huy.nguyen@bigx.vn', 'dung.tong@bigx.vn', 'ecom-drive@bigx.vn', 'an.nguyen@bigx.vn'], MIN = 15, MAXDAY = 6;
@@ -53,7 +53,7 @@
     function go() { el.querySelector('#c-up').textContent = 'Cập nhật ' + (S.d.updated || ''); if (S.sub === 'moi' && BX.role === 'admin') moi(body, BX); else tong(body, BX); }
   };
 
-  /* ---- KPI tháng (60–100 CTV tuỳ mùa) · KPI tuần = KPI tháng × ngày làm việc của tuần ---- */
+  /* ---- KPI tháng (T12/2026 = 70, mỗi tháng sau +15%) · KPI tuần = KPI tháng × ngày làm việc của tuần ---- */
   /* bảng KPI + lịch nghỉ nằm ở core.js (BX.CTV) để Bảng điều khiển dùng chung */
   var KPI_M = BX.CTV.KPI_M, ym = BX.CTV.ym, workDays = BX.CTV.workDays;
   function addD(d, n) { d = new Date(d); d.setDate(d.getDate() + n); return d; }
@@ -112,7 +112,6 @@
     var past = M.W.filter(function (w) { return w.past || w.cur; }), pR = past.reduce(function (a, w) { return a + w.r; }, 0), pNeed = past.reduce(function (a, w) { return a + w.need; }, 0);
     var tblAi = !M.K ? '' : pR >= pNeed ? 'Đầu phễu đủ: các tuần đã qua có <b>' + pR + '</b> đăng ký, mức cần ' + pNeed + '. Giữ nhịp đăng tin.' : 'Điểm nghẽn ở <b>đầu phễu</b>: các tuần đã qua có ' + pR + ' đăng ký, thiếu ' + (pNeed - pR) + ' so với mức cần (' + pNeed + '). Tỷ lệ nhận ' + BX.pct(nhan0.length, R0.length) + ', cần thêm khoảng <b>' + BX.n((pNeed - pR) / Math.max(1, past.length), 0) + ' đăng ký/tuần</b>.';
     var mVals = MK.map(function (x) { return cntIn(nhan0, 'batDau', x, new Date(x.getFullYear(), x.getMonth() + 1, 0)); });
-    var hiM = MK.filter(function (x) { return KPI_M[ym(x)] === 100 && x > today; }).map(function (x) { return 'T' + String(x.getMonth() + 1).padStart(2, '0'); });
     /* Số liệu theo kỳ đang chọn: Meeting đã set (Ngày PV file Đăng ký) · CTV đã nhận (theo Ngày bắt đầu) — so với kỳ liền trước cùng độ dài */
     var kyLbl = dm(A) + '–' + dm(B), pA, pB, kyM = A.getDate() === 1 && addD(B, 1).getDate() === 1 ? (B.getFullYear() - A.getFullYear()) * 12 + B.getMonth() - A.getMonth() + 1 : 0;
     if (kyM) { pA = new Date(A.getFullYear(), A.getMonth() - kyM, 1); pB = addD(A, -1); } /* kỳ trọn tháng → so với các tháng liền trước */
@@ -144,7 +143,7 @@
       '<div class="g11"><div class="cd"><h3>Tiến độ KPI tháng ' + mLbl + ' theo tuần<small>KPI tuần = KPI tháng × ngày làm việc của tuần</small></h3><div class="tw"><table class="t"><thead><tr><th>Tuần</th><th class="n">Ngày làm</th><th class="n">KPI tuần</th><th class="n">Đã nhận</th><th>Tiến độ</th><th class="n">Đăng ký cần</th><th class="n">Đăng ký thật</th></tr></thead><tbody>' +
       M.W.map(function (w) { var fut = w.a > today; return '<tr' + (w.cur ? ' class="cur"' : '') + '><td>' + dm(w.a) + '–' + dm(w.b) + (w.cur ? ' <span class="pill">' + (isNow ? 'Tuần này' : 'Tuần cuối kỳ') + '</span>' : '') + '</td><td class="n">' + w.wd + '</td><td class="n">' + w.k + '</td><td class="n"><b>' + (fut && !w.n ? '—' : w.n) + '</b></td><td>' + (fut ? '<span class="pill">Chưa tới</span>' : !w.k ? '<span class="pill">—</span>' : '<span class="pill ' + cls(w.n, w.cur ? Math.round(w.k * wDone / Math.max(1, w.wd)) : w.k) + '">' + BX.n(pc(w.n, w.k), 0) + '%</span>') + '</td><td class="n">' + w.need + '</td><td class="n">' + (fut ? '—' : w.r) + '</td></tr>'; }).join('') +
       '<tr class="tot"><td>Cả tháng</td><td class="n">' + M.tot + '</td><td class="n">' + M.K + '</td><td class="n">' + mN + '</td><td><span class="pill ' + cls(mN, mExp) + '">' + BX.n(pc(mN, M.K), 0) + '%</span></td><td class="n">' + M.W.reduce(function (a, w) { return a + w.need; }, 0) + '</td><td class="n">' + M.W.reduce(function (a, w) { return a + (w.a > today ? 0 : w.r); }, 0) + '</td></tr></tbody></table></div>' + (tblAi ? BX.ai(tblAi) : '') + '</div>' +
-      BX.card('KPI theo tháng', 'c0', 'KPI 60–100 CTV tuỳ mùa: T02 thấp nhất (<b>60</b>, có Tết 06/02)' + (hiM.length ? ', cao điểm <b>' + hiM.join(', ') + '</b>: <b>100</b>' : '') + '. Tháng ' + mLbl + ': <b>' + mN + '/' + M.K + '</b>.', { note: 'cột xám: KPI · cột đậm: đã nhận' }) + '</div>' +
+      BX.card('KPI theo tháng', 'c0', 'KPI từ T12/2026 là <b>70</b> CTV, mỗi tháng sau tăng <b>15%</b>. Tháng ' + mLbl + ': <b>' + mN + '/' + M.K + '</b>.', { note: 'cột xám: KPI · cột đậm: đã nhận' }) + '</div>' +
       '<div class="g2">' + BX.card('Đăng ký và nhận CTV theo tuần', 'c1', (isNow ? 'Nhận tuần này' : 'Nhận tuần cuối kỳ') + ' <b>' + CW.n + '/' + CW.k + '</b>. Để đạt KPI tuần cần khoảng <b>' + CW.need + '</b> lượt đăng ký với tỷ lệ nhận hiện tại (' + BX.pct(nhan0.length, R0.length) + '), đang có trung bình ' + BX.n(avgReg, 1) + '.', { note: 'đường đỏ: KPI tuần (theo KPI tháng)' }) +
       BX.card('Phễu CTV', 'c2', drop ? 'Rơi mạnh nhất ở <b>' + drop.from + ' → ' + drop.to + '</b>: giữ ' + BX.n(drop.keep * 100, 0) + '%. ' + (wait ? '<b>' + wait + '</b> người đang nghẽn ở bước gửi thư mời.' : '') : 'Chưa có dữ liệu trong kỳ.') + '</div>' +
       '<div class="g11">' + BX.card('Kinh nghiệm của người đăng ký', 'c3', bestKn ? 'Nhóm <b>' + BX.esc(bestKn) + '</b> có tỷ lệ được nhận cao nhất (' + BX.pct(kn[bestKn].p, kn[bestKn].n, 0) + ') — ưu tiên đăng tin nhắm nhóm này.' : '', { note: 'cột cam: được nhận' }) +
