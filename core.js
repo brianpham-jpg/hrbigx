@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '41';
+  var VER = '42';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -33,9 +33,9 @@
   BX.toast = function (msg) { var t = $('#toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(BX._tt); BX._tt = setTimeout(function () { t.classList.add('hide'); }, 3500); };
   BX.key = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   BX.weekStart = function (d) { d = new Date(d); var w = (d.getDay() + 6) % 7; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - w); return d; };
-  /* KPI nhận CTV dùng chung (tab CTV + Bảng điều khiển): KPI tháng 60–100 tuỳ mùa, KPI tuần = KPI tháng × ngày làm việc của tuần */
+  /* KPI nhận CTV dùng chung (tab CTV + Bảng điều khiển): KPI tháng từ T12/2026 = 70, mỗi tháng sau +15%, KPI tuần = KPI tháng × ngày làm việc của tuần */
   BX.CTV = (function () {
-    var KPI_M = { '2026-11': 100, '2026-12': 70, '2027-01': 80, '2027-02': 60, '2027-03': 100, '2027-04': 90, '2027-05': 70, '2027-06': 100 };
+    var KPI_M = { '2026-11': 100, '2026-12': 70, '2027-01': 81, '2027-02': 93, '2027-03': 106, '2027-04': 122, '2027-05': 141, '2027-06': 162 };
     var OFF = { '2027-01-01': 1, '2027-02-04': 1, '2027-02-05': 1, '2027-02-08': 1, '2027-02-09': 1, '2027-02-10': 1, '2027-04-30': 1 };
     function ym(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
     function addD(d, n) { d = new Date(d); d.setDate(d.getDate() + n); return d; }
