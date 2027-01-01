@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '44';
+  var VER = '45';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -33,27 +33,27 @@
   BX.toast = function (msg) { var t = $('#toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(BX._tt); BX._tt = setTimeout(function () { t.classList.add('hide'); }, 3500); };
   BX.key = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   BX.weekStart = function (d) { d = new Date(d); var w = (d.getDay() + 6) % 7; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - w); return d; };
-  /* KPI nhận CTV dùng chung (tab CTV + Bảng điều khiển): T12/2026 = 70, mỗi tháng sau tự tăng 15%; KPI tuần = KPI tháng chia đều cho các tuần trong tháng */
+  /* KPI nhận CTV dùng chung (tab CTV + Bảng điều khiển): T12/2026 = 70, mỗi tháng sau tự tăng 15%; KPI tuần = KPI tháng chia theo số ngày của tuần trong tháng */
   BX.CTV = (function () {
     function addD(d, n) { d = new Date(d); d.setDate(d.getDate() + n); return d; }
     /* KPI của tháng chứa ngày d; T11/2026 = 100 (KPI cũ), trước đó chưa có KPI → null */
     function kpiM(d) { var i = (d.getFullYear() - 2026) * 12 + d.getMonth() - 11; return i === -1 ? 100 : i < 0 ? null : Math.round(70 * Math.pow(1.15, i)); }
     function days(a, b) { return Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5) + 1; }
-    /* các tuần (T2–CN) trong tháng, KPI chia đều, tổng luôn = KPI tháng */
+    /* các tuần (T2–CN) trong tháng, KPI chia đều theo ngày (tuần 3 ngày ít hơn tuần 7 ngày), tổng luôn = KPI tháng */
     function monthWeeks(m0) {
-      var m1 = new Date(m0.getFullYear(), m0.getMonth() + 1, 0), K = kpiM(m0) || 0, W = [], s = new Date(m0);
+      var m1 = new Date(m0.getFullYear(), m0.getMonth() + 1, 0), K = kpiM(m0) || 0, tot = days(m0, m1), cum = 0, W = [], s = new Date(m0);
       while (s <= m1) { var e = addD(BX.weekStart(s), 6); if (e > m1) e = new Date(m1); W.push({ a: new Date(s), b: e, wd: days(s, e) }); s = addD(e, 1); }
-      W.forEach(function (w, i) { w.k = Math.round(K * (i + 1) / W.length) - Math.round(K * i / W.length); });
-      return { K: K, tot: days(m0, m1), W: W, end: m1 };
+      W.forEach(function (w) { var c0 = cum; cum += w.wd; w.k = Math.round(K * cum / tot) - Math.round(K * c0 / tot); });
+      return { K: K, tot: tot, W: W, end: m1 };
     }
-    /* KPI của 1 tuần lịch (key = thứ 2). Tuần vắt qua 2 tháng → bình quân KPI tuần của 2 tháng theo số ngày; chưa có KPI → null */
+    /* KPI của 1 tuần lịch (key = thứ 2): tuần vắt qua 2 tháng = cộng KPI 2 đoạn; chưa có KPI → null */
     function weekK(k) {
-      var a = new Date(k + 'T00:00'), b = addD(a, 6), t = 0, n = 0;
+      var a = new Date(k + 'T00:00'), b = addD(a, 6), t = 0, has = false;
       (a.getMonth() === b.getMonth() ? [a] : [a, b]).forEach(function (x) {
         if (kpiM(x) == null) return;
-        monthWeeks(new Date(x.getFullYear(), x.getMonth(), 1)).W.forEach(function (w) { if (w.a >= a && w.b <= b) { t += w.k * w.wd; n += w.wd; } });
+        has = true; monthWeeks(new Date(x.getFullYear(), x.getMonth(), 1)).W.forEach(function (w) { if (w.a >= a && w.b <= b) t += w.k; });
       });
-      return n ? Math.round(t / n) : null;
+      return has ? t : null;
     }
     return { kpiM: kpiM, days: days, monthWeeks: monthWeeks, weekK: weekK };
   })();
