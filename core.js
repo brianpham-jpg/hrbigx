@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '45';
+  var VER = '46';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -151,6 +151,14 @@
   BX.td = function (fresh) {
     if (BX.data.td && !fresh) return Promise.resolve(BX.data.td);
     return BX.api('', fresh ? { fresh: 1 } : null, { fast: !fresh }).then(function (d) { BX.data.td = d; return d; });
+  };
+
+  /* vị trí nội bộ đang tuyển = có CV nộp trong 30 ngày gần nhất; ten: chữ hiện trên thẻ (tối đa 3 tên, đã escape) */
+  BX.viTriMo = function (td) {
+    var lim = new Date(), co = {}; lim.setHours(0, 0, 0, 0); lim.setDate(lim.getDate() - 30);
+    (td.tuyendung || []).forEach(function (c) { var d = BX.dmy(c.ngayNop); if (d && d >= lim && c.viTri) co[c.viTri] = 1; });
+    var mo = Object.keys(co).sort(function (a, b) { return a.localeCompare(b, 'vi'); });
+    return { mo: mo, tong: Math.max((td.viTriList || []).length, mo.length), ten: BX.esc(mo.slice(0, 3).join(' · ')) + (mo.length > 3 ? ' +' + (mo.length - 3) : '') };
   };
 
   /* ---------- biểu đồ + nhận xét + KPI ---------- */
