@@ -116,18 +116,22 @@
     /* trang tự vẽ lại giữa chừng (có số liệu mới) → việc đang chạy ghi vào màn hình hiện tại, không ghi vào bản cũ */
     S.paint = function () { var st = body.querySelector('#k-st'); st.textContent = S.st; st.className = 'pill' + (/^Lỗi/.test(S.st) ? ' dn' : ''); body.querySelector('#k-res').innerHTML = S.result; redraw(); };
     body.querySelector('#k-f').onchange = function (e) {
-      [].forEach.call(e.target.files, function (file) { var f = { file: file, hoTen: file.name.replace(/\.[^.]+$/, '') }; S.files.push(f); scan(f, function () { S.paint(); }); });
+      [].forEach.call(e.target.files, function (file) { var f = { rid: 'cv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), file: file, hoTen: file.name.replace(/\.[^.]+$/, '') }; S.files.push(f); scan(f, function () { S.paint(); }); });
       e.target.value = ''; redraw();
     };
     go.onclick = function () {
       if (S.busy) return; S.busy = true; S.st = 'Đang tải lên…'; S.paint();
-      Promise.all(S.files.map(function (f) { return b64(f.file).then(function (b) { return { hoTen: f.hoTen.trim(), email: String(f.email || '').trim(), gioiTinh: f.gt || '', sdt: String(f.sdt || '').trim(), fileName: f.file.name, mimeType: f.file.type || 'application/octet-stream', b64: b, text: f.text && f.text.length > 150 ? f.text.slice(0, 45000) : undefined }; }); }))
+      Promise.all(S.files.map(function (f) { return b64(f.file).then(function (b) { return { rid: f.rid, hoTen: f.hoTen.trim(), email: String(f.email || '').trim(), gioiTinh: f.gt || '', sdt: String(f.sdt || '').trim(), fileName: f.file.name, mimeType: f.file.type || 'application/octet-stream', b64: b, text: f.text && f.text.length > 150 ? f.text.slice(0, 45000) : undefined }; }); }))
         .then(function (items) { return BX.post({ viTri: vt.value, items: items }); })
         .then(function (d) {
-          S.st = ''; S.busy = false;
+          /* CV nào đã ghi thì bỏ khỏi danh sách, CV lỗi giữ lại để bấm nạp lại */
+          var loi = {}; (d.failed || []).forEach(function (x) { loi[x.rid] = x.error; });
+          var gui = {}; d.added.forEach(function (a) { gui[a.rid] = 1; });
+          S.files = S.files.filter(function (f) { if (loi[f.rid]) f.st = 'Chưa nạp được: ' + loi[f.rid]; return !gui[f.rid]; });
+          S.st = S.files.length ? 'Lỗi: ' + S.files.length + ' CV chưa nạp, bấm nạp lại' : ''; S.busy = false;
           S.result = '<div class="cd"><h3><i class="ti ti-circle-check" style="color:#2E7D4F"></i> Đã nạp ' + d.added.length + ' CV</h3><table class="t"><thead><tr><th>Mã UV</th><th>Họ tên</th><th>Vị trí</th><th>CV</th></tr></thead><tbody>' +
             d.added.map(function (a) { return '<tr><td>' + BX.esc(a.maUV) + '</td><td>' + BX.esc(a.hoTen) + '</td><td>' + BX.esc(a.viTri) + '</td><td><a href="' + BX.url(a.url) + '" target="_blank" rel="noopener">Mở CV</a></td></tr>'; }).join('') + '</tbody></table></div>';
-          S.files = []; S.paint(); BX.td(true);
+          S.paint(); BX.td(true);
         })
         .catch(function (e) { S.busy = false; S.st = 'Lỗi: ' + e.message; S.paint(); });
     };
