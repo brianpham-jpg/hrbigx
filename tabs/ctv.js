@@ -53,7 +53,7 @@
     function go() { el.querySelector('#c-up').textContent = 'Cập nhật ' + (S.d.updated || ''); if (S.sub === 'moi' && BX.role === 'admin') moi(body, BX); else tong(body, BX); }
   };
 
-  /* ---- KPI tháng (T12/2026 = 70, mỗi tháng sau +15%) · KPI tuần = KPI tháng chia đều các tuần ---- */
+  /* ---- KPI tháng (T12/2026 = 70, mỗi tháng sau +15%) · KPI tuần = KPI tháng chia theo số ngày của tuần ---- */
   /* công thức KPI nằm ở core.js (BX.CTV) để Bảng điều khiển dùng chung */
   var kpiM = BX.CTV.kpiM, days = BX.CTV.days;
   function addD(d, n) { d = new Date(d); d.setDate(d.getDate() + n); return d; }
@@ -140,7 +140,7 @@
       BX.kcard({ icon: 'ti-user-check', label: 'Đã nhận trong kỳ', value: BX.n(nhan.length), pill: dm(A) + '–' + dm(B) + ' · tổng ' + BX.n(nhan0.length), pc: 'up' }) +
       BX.kcard({ icon: 'ti-clock', label: 'Chờ gửi thư mời', value: wait, pill: wait ? 'HR PASS + đã liên hệ, chưa có lịch' : 'Không ai chờ', pc: wait ? 'w' : 'up' }) + '</div>' +
       '<div class="kp" id="c-ky" style="grid-template-columns:1fr 1fr">' + meetBox() + nhanBox(meet) + '</div>' +
-      '<div class="g11"><div class="cd"><h3>Tiến độ KPI tháng ' + mLbl + ' theo tuần<small>KPI tuần = KPI tháng chia đều các tuần</small></h3><div class="tw"><table class="t"><thead><tr><th>Tuần</th><th class="n">Số ngày</th><th class="n">KPI tuần</th><th class="n">Đã nhận</th><th>Tiến độ</th><th class="n">Đăng ký cần</th><th class="n">Đăng ký thật</th></tr></thead><tbody>' +
+      '<div class="g11"><div class="cd"><h3>Tiến độ KPI tháng ' + mLbl + ' theo tuần<small>KPI tuần chia theo số ngày của tuần</small></h3><div class="tw"><table class="t"><thead><tr><th>Tuần</th><th class="n">Số ngày</th><th class="n">KPI tuần</th><th class="n">Đã nhận</th><th>Tiến độ</th><th class="n">Đăng ký cần</th><th class="n">Đăng ký thật</th></tr></thead><tbody>' +
       M.W.map(function (w) { var fut = w.a > today; return '<tr' + (w.cur ? ' class="cur"' : '') + '><td>' + dm(w.a) + '–' + dm(w.b) + (w.cur ? ' <span class="pill">' + (isNow ? 'Tuần này' : 'Tuần cuối kỳ') + '</span>' : '') + '</td><td class="n">' + w.wd + '</td><td class="n">' + w.k + '</td><td class="n"><b>' + (fut && !w.n ? '—' : w.n) + '</b></td><td>' + (fut ? '<span class="pill">Chưa tới</span>' : !w.k ? '<span class="pill">—</span>' : '<span class="pill ' + cls(w.n, w.cur ? Math.round(w.k * wDone / Math.max(1, w.wd)) : w.k) + '">' + BX.n(pc(w.n, w.k), 0) + '%</span>') + '</td><td class="n">' + w.need + '</td><td class="n">' + (fut ? '—' : w.r) + '</td></tr>'; }).join('') +
       '<tr class="tot"><td>Cả tháng</td><td class="n">' + M.tot + '</td><td class="n">' + M.K + '</td><td class="n">' + mN + '</td><td><span class="pill ' + cls(mN, mExp) + '">' + BX.n(pc(mN, M.K), 0) + '%</span></td><td class="n">' + M.W.reduce(function (a, w) { return a + w.need; }, 0) + '</td><td class="n">' + M.W.reduce(function (a, w) { return a + (w.a > today ? 0 : w.r); }, 0) + '</td></tr></tbody></table></div>' + (tblAi ? BX.ai(tblAi) : '') + '</div>' +
       BX.card('KPI theo tháng', 'c0', 'KPI từ T12/2026 là <b>70</b> CTV, mỗi tháng sau tăng <b>15%</b>. Tháng ' + mLbl + ': <b>' + mN + '/' + M.K + '</b>.', { note: 'cột xám: KPI · cột đậm: đã nhận' }) + '</div>' +
