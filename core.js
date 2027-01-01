@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbwEnVeOgLI8DSnLjCWDGyCZx-878CJNVRWtobRX8AXadpiXfy4lXCQvXx0KMNUSm2AQ/exec';
-  var VER = '43';
+  var VER = '44';
   var C = { or: '#F26B3A', or2: '#F7A27F', or3: '#F9C9B2', ink: '#1E1A17', mu: '#8C847B', ln: '#F0EBE4', gr: '#A59C92', bad: '#C8362A', ok: '#2E7D4F', sand: '#E2D9CE' };
 
   var NAV = [
@@ -66,6 +66,8 @@
   function getJSON(url, tries) {
     return withAuth(url).then(function (u) { return fetch(u, { cache: 'no-store' }); })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      /* Google trục trặc thoáng qua, chưa phải hết phiên: thử lại, không đăng xuất */
+      .then(function (d) { if (d && d.error === 'unauthorized' && d.reason === 'exception') throw new Error('Google chưa xác nhận được đăng nhập, thử lại sau ít phút'); return d; })
       .catch(function (e) { if (tries > 0) return new Promise(function (r) { setTimeout(r, 1200); }).then(function () { return getJSON(url, tries - 1); }); throw e; });
   }
   /* api('ctv') → API_URL?action=ctv ; api('') → dữ liệu tuyển dụng. Lưu bản gần nhất để mở nhanh lần sau. */
