@@ -29,10 +29,10 @@
       for (var i = 7; i >= 0; i--) { var d = new Date(ws); d.setDate(d.getDate() - i * 7); var k = BX.key(d); weeks.push(k); wk[k] = 0; }
       var nhan = ctv.group.filter(function (g) { return g.trangThai === 'Nhận CTV'; });
       nhan.forEach(function (g) { var d = BX.dmy(g.batDau); if (!d) return; var k = BX.key(BX.weekStart(d)); if (k in wk) wk[k]++; });
-      /* KPI tuần hiện tại: giống thẻ KPI tuần ở tab CTV (tuần trong tháng, chia theo ngày làm việc) */
+      /* KPI tuần hiện tại: giống thẻ KPI tuần ở tab CTV (KPI tháng chia đều các tuần) */
       var K = BX.CTV, t0 = new Date(now); t0.setHours(0, 0, 0, 0);
       var MW = K.monthWeeks(new Date(now.getFullYear(), now.getMonth(), 1)), CW = MW.W.filter(function (w) { return t0 >= w.a && t0 <= w.b; })[0] || MW.W[MW.W.length - 1];
-      var thisWeek = nhan.filter(function (g) { var d = BX.dmy(g.batDau); return d && d >= CW.a && d <= CW.b; }).length, kpiW = CW.k, wEl = CW.wd ? K.workDays(CW.a, t0 < CW.b ? t0 : CW.b) / CW.wd : 0;
+      var thisWeek = nhan.filter(function (g) { var d = BX.dmy(g.batDau); return d && d >= CW.a && d <= CW.b; }).length, kpiW = CW.k, wEl = K.days(CW.a, t0 < CW.b ? t0 : CW.b) / CW.wd;
       var wkT = {}; weeks.forEach(function (w) { wkT[w] = K.weekK(w); });
       var cwLbl = String(CW.a.getDate()).padStart(2, '0') + '/' + String(CW.a.getMonth() + 1).padStart(2, '0') + '–' + String(CW.b.getDate()).padStart(2, '0') + '/' + String(CW.b.getMonth() + 1).padStart(2, '0');
       /* --- phễu CTV --- */
@@ -57,7 +57,7 @@
         BX.kpi({ label: '<i class="ti ti-eye"></i> Tổng lượt xem Page', value: PV.total, target: BX.PAGE_KPI, unit: 'lượt', note: PV.note }) +
         BX.kcard({ icon: 'ti-user-plus', label: 'CTV đăng ký', value: BX.n(R.length), pill: BX.pct(F[3].n, R.length) + ' được nhận', pc: 'up' }) +
         BX.kcard({ icon: 'ti-building', label: 'Vị trí nội bộ', value: '0', pill: 'Đang đóng', pc: 'w' }) + '</div>' +
-        '<div class="g2">' + BX.card('Nhận CTV theo tuần', 'd1', 'Tuần này <b>' + thisWeek + '/' + kpiW + '</b> (KPI tháng ' + MW.K + ' chia theo ngày làm việc). ' + weekNote(weeks, wk, wkT), { note: 'đường đỏ: KPI tuần (theo KPI tháng)' }) +
+        '<div class="g2">' + BX.card('Nhận CTV theo tuần', 'd1', 'Tuần này <b>' + thisWeek + '/' + kpiW + '</b> (KPI tháng ' + MW.K + ' chia đều các tuần). ' + weekNote(weeks, wk, wkT), { note: 'đường đỏ: KPI tuần (theo KPI tháng)' }) +
         BX.card('Phễu CTV Booking KOC', 'd2', (drop ? 'Rơi mạnh nhất ở <b>' + drop.from + ' → ' + drop.to + '</b>: chỉ giữ ' + BX.n(drop.keep * 100, 0) + '% (mất ' + BX.n(drop.lost) + ' người).' : '') + (noKoc ? ' Cột <b>KOC đầu tiên</b> trong Theo dõi Group chưa có dữ liệu nên chưa đo được bước cuối.' : ''), { note: BX.n(F[0].n) + ' → ' + BX.n(F[4].n) }) + '</div>' +
         '<div class="g2">' + BX.card('Lượt xem Page 30 ngày', 'd3', 'Đỉnh <b>' + days[peak] + '</b> (' + BX.n(vals[peak]) + ' lượt). Tổng từ ' + from + ' đạt <b>' + BX.pct(PV.total, BX.PAGE_KPI) + '</b> mốc ' + BX.n(BX.PAGE_KPI) + '.') +
         BX.card('Tuyển dụng nội bộ (đang đóng)', 'd4', tdrop ? 'Lịch sử ' + BX.n(TF[0].n) + ' CV: rơi mạnh nhất ở <b>' + tdrop.from + ' → ' + tdrop.to + '</b>, giữ ' + BX.n(tdrop.keep * 100, 0) + '%.' : '', { note: 'tất cả vị trí đang đóng' }) + '</div>';

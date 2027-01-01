@@ -53,9 +53,9 @@
     function go() { el.querySelector('#c-up').textContent = 'Cập nhật ' + (S.d.updated || ''); if (S.sub === 'moi' && BX.role === 'admin') moi(body, BX); else tong(body, BX); }
   };
 
-  /* ---- KPI tháng (T12/2026 = 70, mỗi tháng sau +15%) · KPI tuần = KPI tháng × ngày làm việc của tuần ---- */
-  /* bảng KPI + lịch nghỉ nằm ở core.js (BX.CTV) để Bảng điều khiển dùng chung */
-  var KPI_M = BX.CTV.KPI_M, ym = BX.CTV.ym, workDays = BX.CTV.workDays;
+  /* ---- KPI tháng (T12/2026 = 70, mỗi tháng sau +15%) · KPI tuần = KPI tháng chia đều các tuần ---- */
+  /* công thức KPI nằm ở core.js (BX.CTV) để Bảng điều khiển dùng chung */
+  var kpiM = BX.CTV.kpiM, days = BX.CTV.days;
   function addD(d, n) { d = new Date(d); d.setDate(d.getDate() + n); return d; }
   function dm(d) { return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); }
   var monthWeeks = BX.CTV.monthWeeks;
@@ -80,8 +80,8 @@
     var isNow = today >= A && today <= B, anc = isNow ? today : B, M = monthWeeks(new Date(anc.getFullYear(), anc.getMonth(), 1));
     var cntIn = function (arr, f, a, b) { return arr.filter(function (x) { var d = BX.dmy(x[f]); return d && d >= a && d <= b; }).length; };
     M.W.forEach(function (w) { w.n = cntIn(nhan0, 'batDau', w.a, w.b); w.r = cntIn(R0, 'ngay', w.a, w.b); w.need = Math.ceil(w.k / Math.max(.01, rate)); w.cur = anc >= w.a && anc <= w.b; w.past = w.b < today; });
-    var m0 = new Date(anc.getFullYear(), anc.getMonth(), 1), mN = cntIn(nhan0, 'batDau', m0, isNow || anc > M.end ? M.end : anc), mDone = workDays(m0, anc < M.end ? anc : M.end), mExp = M.tot ? Math.round(M.K * mDone / M.tot) : 0, mLeft = M.tot - mDone;
-    var CW = M.W.filter(function (w) { return w.cur; })[0] || M.W[M.W.length - 1], wDone = workDays(CW.a, anc < CW.b ? anc : CW.b), wExp = CW.wd ? Math.round(CW.k * wDone / CW.wd) : 0;
+    var m0 = new Date(anc.getFullYear(), anc.getMonth(), 1), mN = cntIn(nhan0, 'batDau', m0, isNow || anc > M.end ? M.end : anc), mDone = days(m0, anc < M.end ? anc : M.end), mExp = M.tot ? Math.round(M.K * mDone / M.tot) : 0, mLeft = M.tot - mDone;
+    var CW = M.W.filter(function (w) { return w.cur; })[0] || M.W[M.W.length - 1], wDone = days(CW.a, anc < CW.b ? anc : CW.b), wExp = CW.wd ? Math.round(CW.k * wDone / CW.wd) : 0;
     var mLbl = String(m0.getMonth() + 1).padStart(2, '0') + '/' + m0.getFullYear();
     /* biểu đồ tuần: các tuần trong kỳ, tối thiểu 8 tuần kết thúc ở cuối kỳ */
     var wEnd = BX.weekStart(B), wStart = BX.weekStart(A), weeks = [], wk = {}, reg = {}, wkK = {};
@@ -105,9 +105,9 @@
     var wait = R0.filter(function (r) { return hrOf(r) === 'pass' && lhOf(r) === 'da' && !String(r.ngayLienHe || '').trim(); }).length;
     var pc = function (a, b) { return b ? Math.min(100, a / b * 100) : 0; }, cls = function (a, e) { return a >= e ? 'up' : a >= e * .8 ? 'w' : 'dn'; };
     var kpiBox = function (o) { return '<div class="kpi"><div class="r"><span><i class="ti ' + o.icon + ' ic"></i> ' + o.label + '</span></div><div class="r"><b>' + BX.n(o.v) + '</b><small>/ ' + BX.n(o.k) + ' người</small><span class="pill ' + (o.k ? cls(o.v, o.e) : '') + '">' + (o.k ? BX.n(pc(o.v, o.k), 0) + '%' : 'Chưa đặt KPI') + '</span></div>' +
-      '<div class="bar mkb"><i style="width:0" data-w="' + pc(o.v, o.k) + '"></i>' + (o.k ? '<span class="mk" style="left:' + pc(o.e, o.k) + '%"></span>' : '') + '</div><div class="mt"><span>Ngày làm việc ' + o.dn + '/' + o.dt + '</span><span>Đúng tiến độ: ' + BX.n(o.e) + '</span></div><p>' + o.note + '</p></div>'; };
+      '<div class="bar mkb"><i style="width:0" data-w="' + pc(o.v, o.k) + '"></i>' + (o.k ? '<span class="mk" style="left:' + pc(o.e, o.k) + '%"></span>' : '') + '</div><div class="mt"><span>Ngày ' + o.dn + '/' + o.dt + '</span><span>Đúng tiến độ: ' + BX.n(o.e) + '</span></div><p>' + o.note + '</p></div>'; };
     var gap = mN - mExp, need = Math.max(0, M.K - mN);
-    var mNote = !M.K ? 'Tháng này chưa đặt KPI.' : mN >= M.K ? 'Đã <b>đạt KPI tháng</b>.' : (gap >= 0 ? 'Vượt tiến độ <b>' + gap + '</b> người. ' : 'Chậm <b>' + (-gap) + '</b> người. ') + (mLeft > 0 ? 'Còn ' + mLeft + ' ngày làm việc, cần <b>' + BX.n(need / mLeft, 1) + ' người/ngày</b>.' : 'Tháng đã hết, thiếu <b>' + need + '</b> người.');
+    var mNote = !M.K ? 'Tháng này chưa đặt KPI.' : mN >= M.K ? 'Đã <b>đạt KPI tháng</b>.' : (gap >= 0 ? 'Vượt tiến độ <b>' + gap + '</b> người. ' : 'Chậm <b>' + (-gap) + '</b> người. ') + (mLeft > 0 ? 'Còn ' + mLeft + ' ngày, cần <b>' + BX.n(need / mLeft, 1) + ' người/ngày</b>.' : 'Tháng đã hết, thiếu <b>' + need + '</b> người.');
     var wg = CW.n - wExp, wNote = !CW.k ? 'Tuần này chưa đặt KPI.' : CW.n >= CW.k ? 'Đã <b>đạt KPI tuần</b>.' : wg >= 0 ? 'Vượt tiến độ <b>' + wg + '</b> người — giữ nhịp là đạt tuần.' : 'Chậm <b>' + (-wg) + '</b> người so với tiến độ tuần.';
     var past = M.W.filter(function (w) { return w.past || w.cur; }), pR = past.reduce(function (a, w) { return a + w.r; }, 0), pNeed = past.reduce(function (a, w) { return a + w.need; }, 0);
     var tblAi = !M.K ? '' : pR >= pNeed ? 'Đầu phễu đủ: các tuần đã qua có <b>' + pR + '</b> đăng ký, mức cần ' + pNeed + '. Giữ nhịp đăng tin.' : 'Điểm nghẽn ở <b>đầu phễu</b>: các tuần đã qua có ' + pR + ' đăng ký, thiếu ' + (pNeed - pR) + ' so với mức cần (' + pNeed + '). Tỷ lệ nhận ' + BX.pct(nhan0.length, R0.length) + ', cần thêm khoảng <b>' + BX.n((pNeed - pR) / Math.max(1, past.length), 0) + ' đăng ký/tuần</b>.';
@@ -140,7 +140,7 @@
       BX.kcard({ icon: 'ti-user-check', label: 'Đã nhận trong kỳ', value: BX.n(nhan.length), pill: dm(A) + '–' + dm(B) + ' · tổng ' + BX.n(nhan0.length), pc: 'up' }) +
       BX.kcard({ icon: 'ti-clock', label: 'Chờ gửi thư mời', value: wait, pill: wait ? 'HR PASS + đã liên hệ, chưa có lịch' : 'Không ai chờ', pc: wait ? 'w' : 'up' }) + '</div>' +
       '<div class="kp" id="c-ky" style="grid-template-columns:1fr 1fr">' + meetBox() + nhanBox(meet) + '</div>' +
-      '<div class="g11"><div class="cd"><h3>Tiến độ KPI tháng ' + mLbl + ' theo tuần<small>KPI tuần = KPI tháng × ngày làm việc của tuần</small></h3><div class="tw"><table class="t"><thead><tr><th>Tuần</th><th class="n">Ngày làm</th><th class="n">KPI tuần</th><th class="n">Đã nhận</th><th>Tiến độ</th><th class="n">Đăng ký cần</th><th class="n">Đăng ký thật</th></tr></thead><tbody>' +
+      '<div class="g11"><div class="cd"><h3>Tiến độ KPI tháng ' + mLbl + ' theo tuần<small>KPI tuần = KPI tháng chia đều các tuần</small></h3><div class="tw"><table class="t"><thead><tr><th>Tuần</th><th class="n">Số ngày</th><th class="n">KPI tuần</th><th class="n">Đã nhận</th><th>Tiến độ</th><th class="n">Đăng ký cần</th><th class="n">Đăng ký thật</th></tr></thead><tbody>' +
       M.W.map(function (w) { var fut = w.a > today; return '<tr' + (w.cur ? ' class="cur"' : '') + '><td>' + dm(w.a) + '–' + dm(w.b) + (w.cur ? ' <span class="pill">' + (isNow ? 'Tuần này' : 'Tuần cuối kỳ') + '</span>' : '') + '</td><td class="n">' + w.wd + '</td><td class="n">' + w.k + '</td><td class="n"><b>' + (fut && !w.n ? '—' : w.n) + '</b></td><td>' + (fut ? '<span class="pill">Chưa tới</span>' : !w.k ? '<span class="pill">—</span>' : '<span class="pill ' + cls(w.n, w.cur ? Math.round(w.k * wDone / Math.max(1, w.wd)) : w.k) + '">' + BX.n(pc(w.n, w.k), 0) + '%</span>') + '</td><td class="n">' + w.need + '</td><td class="n">' + (fut ? '—' : w.r) + '</td></tr>'; }).join('') +
       '<tr class="tot"><td>Cả tháng</td><td class="n">' + M.tot + '</td><td class="n">' + M.K + '</td><td class="n">' + mN + '</td><td><span class="pill ' + cls(mN, mExp) + '">' + BX.n(pc(mN, M.K), 0) + '%</span></td><td class="n">' + M.W.reduce(function (a, w) { return a + w.need; }, 0) + '</td><td class="n">' + M.W.reduce(function (a, w) { return a + (w.a > today ? 0 : w.r); }, 0) + '</td></tr></tbody></table></div>' + (tblAi ? BX.ai(tblAi) : '') + '</div>' +
       BX.card('KPI theo tháng', 'c0', 'KPI từ T12/2026 là <b>70</b> CTV, mỗi tháng sau tăng <b>15%</b>. Tháng ' + mLbl + ': <b>' + mN + '/' + M.K + '</b>.', { note: 'cột xám: KPI · cột đậm: đã nhận' }) + '</div>' +
@@ -150,8 +150,8 @@
       BX.card('Lý do rơi', 'c4', 'Loại <b>' + (lost.loai || 0) + '</b> · Từ chối <b>' + (lost.tuchoi || 0) + '</b> · Không phản hồi <b>' + (lost.khongph || 0) + '</b>. ' + (koc ? '' : 'Cột KOC đầu tiên trong Theo dõi Group chưa có dữ liệu nên chưa đo được mốc 7 ngày.')) + '</div>';
     BX.animate(body);
     BX.chart('c0', { grid: { left: 30, right: 10, top: 28, bottom: 22 }, legend: { top: 0, right: 0, textStyle: { color: C.mu, fontSize: 11 } }, xAxis: Object.assign({ type: 'category', data: MK.map(function (x) { return 'T' + String(x.getMonth() + 1).padStart(2, '0'); }) }, BX.ax), yAxis: Object.assign({ type: 'value' }, BX.ay),
-      series: [{ name: 'KPI', type: 'bar', barWidth: '42%', data: MK.map(function (x) { var v = KPI_M[ym(x)]; return v == null ? null : v; }), itemStyle: { color: C.sand, borderRadius: [5, 5, 0, 0] }, label: { show: true, position: 'top', color: C.mu, fontSize: 10 } },
-        { name: 'Đã nhận', type: 'bar', barWidth: '42%', barGap: '-100%', data: MK.map(function (x, i) { var y = ym(x); if (x > today) return null; return y === ym(today) ? { value: mVals[i], itemStyle: { color: C.or } } : mVals[i]; }), itemStyle: { color: C.ink, borderRadius: [5, 5, 0, 0] } }] });
+      series: [{ name: 'KPI', type: 'bar', barWidth: '42%', data: MK.map(function (x) { var v = kpiM(x); return v == null ? null : v; }), itemStyle: { color: C.sand, borderRadius: [5, 5, 0, 0] }, label: { show: true, position: 'top', color: C.mu, fontSize: 10 } },
+        { name: 'Đã nhận', type: 'bar', barWidth: '42%', barGap: '-100%', data: MK.map(function (x, i) { var y = BX.key(x).slice(0, 7); if (x > today) return null; return y === BX.key(today).slice(0, 7) ? { value: mVals[i], itemStyle: { color: C.or } } : mVals[i]; }), itemStyle: { color: C.ink, borderRadius: [5, 5, 0, 0] } }] });
     BX.chart('c1', { grid: { left: 30, right: 10, top: 28, bottom: 22 }, legend: { top: 0, right: 0, textStyle: { color: C.mu, fontSize: 11 } }, xAxis: Object.assign({ type: 'category', data: weeks.map(function (w) { return w.slice(8) + '/' + w.slice(5, 7); }) }, BX.ax), yAxis: Object.assign({ type: 'value' }, BX.ay),
       series: [{ name: 'Đăng ký', type: 'bar', barWidth: '30%', data: weeks.map(function (w) { return reg[w]; }), itemStyle: { color: C.sand, borderRadius: [5, 5, 0, 0] } },
         { name: 'Nhận CTV', type: 'bar', barWidth: '30%', data: weeks.map(function (w) { return wk[w]; }), itemStyle: { color: C.or, borderRadius: [5, 5, 0, 0] } },
